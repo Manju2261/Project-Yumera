@@ -1,5 +1,4 @@
-
-const mongoose = require("mongoose");
+import mongoose from "mongoose"
 
 const userSchema = new mongoose.Schema(
     {
@@ -16,7 +15,7 @@ const userSchema = new mongoose.Schema(
             lowercase: true,
             trim: true,
         },
-        
+
         phone: {
             type: String,
             required: function () {
@@ -39,9 +38,9 @@ const userSchema = new mongoose.Schema(
             default: "user",
         },
 
-        isBlocked : {
-            type : Boolean,
-            default : false
+        isBlocked: {
+            type: Boolean,
+            default: false
         },
 
         isVerified: {
@@ -55,7 +54,7 @@ const userSchema = new mongoose.Schema(
             default: "local"
         },
 
-        refreshTokenHash: 
+        refreshTokenHash:
         {
             type: String,
             default: null,
@@ -109,4 +108,5 @@ const userSchema = new mongoose.Schema(
     { timestamps: true }
 );
 
-module.exports = mongoose.model("User", userSchema);
+const User = mongoose.model("User", userSchema)
+export default User

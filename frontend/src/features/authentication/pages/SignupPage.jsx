@@ -28,7 +28,7 @@ function SignupPage() {
         mode: 'onTouched'
     })
 
-    // Sends the Google ID token to the backend for authentication
+    // send Google ID token to the backend for authentication
     const handleGoogleLogin = async (credentialResponse) => {
         try {
             setServerError('')
@@ -54,7 +54,8 @@ function SignupPage() {
 
     // Sends registration details to the backend
     const onSubmit = async (data) => {
-        try {
+        try 
+        {
             setServerError('')
             setIsLoading(true)
 
@@ -101,8 +102,8 @@ function SignupPage() {
                             validate: value => {
                                 const trimmed = value.trim()
                                 if (!trimmed) return 'Name cannot be empty'
-                                if (trimmed.length < 2) return 'Name must be at least 2 characters'
-                                if (trimmed.length > 50) return 'Name cannot exceed 50 characters'
+                                if (trimmed.length < 3) return 'Name must be at least 3 characters'
+                                if (trimmed.length > 20) return 'Name cannot exceed 20 characters'
                                 if (!/^[A-Za-z\s]+$/.test(trimmed)) return 'Name should contain only letters'
                                 return true
                             }
@@ -116,7 +117,6 @@ function SignupPage() {
                         type="tel"
                         maxLength={10}
                         onKeyDown={(e) => {
-                            // Only allow digits, Backspace, Delete, Tab, Arrow keys
                             if (
                                 !/[0-9]/.test(e.key) &&
                                 !['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight'].includes(e.key)

@@ -1,5 +1,5 @@
-const express = require("express");
-const {
+import express from "express";
+import {
     register,
     verifyEmailOTP,
     resendEmailOTP,
@@ -15,9 +15,10 @@ const {
     requestNewEmailChangeOTPController,
     verifyNewEmailChangeOTPController,
     changePasswordController
-} = require("../controllers/authController");
-const authMiddleware = require("../middleware/authMiddleware")
-const { getUserProfileImageUrlService } = require("../../user/userServices/userS3Service")
+} from "../controllers/authController.js";
+import authMiddleware from "../middleware/authMiddleware.js";
+import { getUserProfileImageUrlService } from "../../user/userServices/userS3Service.js";
+import HttpStatus from "../../../utils/httpStatus.js";
 
 const router = express.Router();
 
@@ -48,7 +49,7 @@ router.get("/profile", authMiddleware, async (req, res) => {
         const profileImageUrl = await getUserProfileImageUrlService(
             req.user.profileImageKey
         )
-        return res.status(200).json({
+        return res.status(HttpStatus.OK).json({
             success: true,
             message: "Authentication successful",
             user: {
@@ -61,7 +62,7 @@ router.get("/profile", authMiddleware, async (req, res) => {
             }
         })
     } catch {
-        return res.status(200).json({
+        return res.status(HttpStatus.OK).json({
             success: true,
             message: "Authentication successful",
             user: {
@@ -76,4 +77,4 @@ router.get("/profile", authMiddleware, async (req, res) => {
     }
 })
 
-module.exports = router;
+export default router;

@@ -62,7 +62,7 @@ function HomePage() {
                                 stroke="currentColor"
                                 strokeWidth="1.5"
                                 viewBox="0 0 24 24"
-                                style={{ width: '20px', height: '20px', color: '#102A43', pointerEvents: 'none' }}
+                                style={{ width: '20px', height: '20px', color: 'currentColor', pointerEvents: 'none' }}
                             >
                                 <path
                                     strokeLinecap="round"
@@ -77,6 +77,22 @@ function HomePage() {
 
             {/* Hero Section*/}
             <section className="hero">
+                <video
+                    className="hero-video"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    preload="auto"
+                    poster="https://yumera-user-uploads-2026.s3.ap-southeast-2.amazonaws.com/assets/hero-banner-clean.png"
+                >
+                    <source
+                        src="https://yumera-user-uploads-2026.s3.ap-southeast-2.amazonaws.com/assets/YUMERA_Hero+video.mp4"
+                        type="video/mp4"
+                    />
+                </video>
+                <div className="hero-overlay"></div>
+
                 <div className="hero-content">
                     <div className="hero-tagline-wrapper">
                         <span className="hero-tagline">DISCOVER YOUR SIGNATURE SCENT</span>
@@ -94,9 +110,11 @@ function HomePage() {
                     </p>
 
                     <div className="hero-cta-group">
-                        <Link to={isAuthenticated ? "/#shop" : "/signup"} className="hero-primary-btn">
-                            EXPLORE COLLECTION →
-                        </Link>
+                        {!isAuthenticated && (
+                            <Link to="/signup" className="hero-primary-btn">
+                                SIGN UP
+                            </Link>
+                        )}
                     </div>
                 </div>
             </section>

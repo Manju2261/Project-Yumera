@@ -1,4 +1,4 @@
-const multer = require("multer")
+import multer from "multer"
 
 const userUploadMiddleware = multer({
     storage: multer.memoryStorage(),
@@ -20,4 +20,4 @@ const userUploadMiddleware = multer({
     }
 })
 
-module.exports = userUploadMiddleware
+export default userUploadMiddleware

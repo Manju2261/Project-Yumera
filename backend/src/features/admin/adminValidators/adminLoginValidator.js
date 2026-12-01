@@ -16,6 +16,5 @@ const adminLoginValidator = (email, password) => {
     }
 }
 
-
 //-----------------------------------------------------------
-module.exports = adminLoginValidator
+export default adminLoginValidator

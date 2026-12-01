@@ -1,8 +1,5 @@
-// Validates the email and password received during login.
-
-const validateLogin = ({email, password}) => {
-    if (typeof email !== "string" || !email.trim() || typeof password !== "string" || !password)
-    {
+const validateLogin = ({ email, password }) => {
+    if (typeof email !== "string" || !email.trim() || typeof password !== "string" || !password) {
         return "Email and Password are required"
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
@@ -10,4 +7,4 @@ const validateLogin = ({email, password}) => {
     }
     return null
 }
-module.exports = validateLogin
+export default validateLogin

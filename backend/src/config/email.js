@@ -1,10 +1,11 @@
-const nodemailer = require("nodemailer")
-const emailTransporter = nodemailer.createTransport({
-    service : "gmail",
-    auth : {
-        user : process.env.EMAIL_USER,
-        pass : process.env.EMAIL_PASS,
-    },
+import nodemailer from "nodemailer"
+
+const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS
+    }
 })
 
-module.exports = emailTransporter
+export default transporter

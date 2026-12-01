@@ -1,5 +1,6 @@
-const validateRegistration = require("../validators/registerValidator");
-const { registerUser,
+import validateRegistration from "../validators/registerValidator.js";
+import {
+    registerUser,
     generateCurrentEmailOTP,
     verifyCurrentEmailOTP,
     generateNewEmailOTP,
@@ -15,10 +16,11 @@ const { registerUser,
     refreshUserAccessToken,
     logoutUser,
     changePasswordService
-} = require("../services/authService");
+} from "../services/authService.js";
 
-const validateLogin = require("../validators/loginValidator")
-
+import validateLogin from "../validators/loginValidator.js";
+import HttpStatus from "../../../utils/httpStatus.js";
+import { SuccessMessage, ErrorMessage } from "../../../utils/messages.js"
 
 //-------------------------------------------------------
 //Register Control
@@ -28,7 +30,7 @@ const register = async (req, res) => {
         const validationError = validateRegistration(req.body || {});
 
         if (validationError) {
-            return res.status(400).json({
+            return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
                 message: validationError,
             });
@@ -37,23 +39,22 @@ const register = async (req, res) => {
         // Sends an OTP instead of creating the user immediately.
 
         await generateAndSendOTP(req.body.email, req.body)
-        return res.status(200).json({
+        return res.status(HttpStatus.OK).json({
             success: true,
-            message: "OTP sent to your email. Please verify your email to complete registration"
+            message: SuccessMessage.OTP_SENT
         });
     } catch (error) {
         const statusCode =
-            error.code === 11000 ? 409 :
-                error.message === "Email already registered" ? 409 : 500;
+            error.code === 11000 ? HttpStatus.CONFLICT :
+                error.message === "Email already registered" ? HttpStatus.CONFLICT : HttpStatus.INTERNAL_SERVER_ERROR;
 
-        return res.status(statusCode).json({
-            success: false,
-            message:
-                statusCode === 500 ? "Registration failed" : error.message,
-        });
+        return res.status(statusCode).json(
+            {
+                success: false,
+                message: statusCode === HttpStatus.INTERNAL_SERVER_ERROR ? "Registration failed" : error.message,
+            });
     }
 };
-
 
 //--------------------------------------------------------
 // Verify Email OTP 
@@ -64,7 +65,7 @@ const verifyEmailOTP = async (req, res) => {
 
         // Checks whether email and OTP are provided in the request.
         if (!email || !otp) {
-            return res.status(400).json({
+            return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
                 message: "Email and OTP are required"
             })
@@ -72,7 +73,7 @@ const verifyEmailOTP = async (req, res) => {
 
         // Ensures that the OTP contains exactly 6 digits.
         if (!/^\d{6}$/.test(otp)) {
-            return res.status(400).json({
+            return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
                 message: "OTP must contain exactly 6 digits"
             })
@@ -87,9 +88,9 @@ const verifyEmailOTP = async (req, res) => {
             email
         })
 
-        return res.status(201).json({
+        return res.status(HttpStatus.CREATED).json({
             success: true,
-            message: "Registration successful",
+            message: SuccessMessage.REGISTER_SUCCESS,
             user: {
                 id: user._id,
                 name: user.name,
@@ -101,19 +102,18 @@ const verifyEmailOTP = async (req, res) => {
     } catch (error) {
         // Handles MongoDB duplicate key error (11000) duplicate email(409), client-side and unexpected server errors.
         const statusCode =
-            error.code === 11000 ? 409 :
+            error.code === 11000 ? HttpStatus.CONFLICT :
                 error.message === "OTP not found or expired" ||
                     error.message === "OTP has expired. Please request a new OTP." ||
                     error.message === "Invalid OTP" ||
-                    error.message === "Maximum OTP attempts exceeded. Please request a new OTP." ? 400 : 500
+                    error.message === "Maximum OTP attempts exceeded. Please request a new OTP." ? HttpStatus.BAD_REQUEST : HttpStatus.INTERNAL_SERVER_ERROR
 
         return res.status(statusCode).json({
             success: false,
-            message: statusCode === 500 ? "Email verification failed" : error.message
+            message: statusCode === HttpStatus.INTERNAL_SERVER_ERROR ? "Email verification failed" : error.message
         })
     }
 }
-
 
 //--------------------------------------------------------------
 // Resend Email OTP.
@@ -122,7 +122,7 @@ const resendEmailOTP = async (req, res) => {
     try {
         const { email } = req.body
         if (!email) {
-            return res.status(400).json({
+            return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
                 message: "Email is required"
             })
@@ -131,32 +131,31 @@ const resendEmailOTP = async (req, res) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
         if (!emailRegex.test(email.trim())) {
-            return res.status(400).json({
+            return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
                 message: "Please provide a valid email address"
             })
         }
 
         await resendOTP(email)
-        return res.status(200).json({
+        return res.status(HttpStatus.OK).json({
             success: true,
-            message: "A new OTP has been sent to your email"
+            message: SuccessMessage.OTP_RESENT
         })
     } catch (error) {
         if (error.message === "Registration session not found or expired. Please register again.") {
-            return res.status(404).json({
+            return res.status(HttpStatus.NOT_FOUND).json({
                 success: false,
                 message: error.message
             })
         }
 
-        return res.status(500).json({
+        return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
             success: false,
             message: "Failed to resend OTP. Please try again later."
         })
     }
 }
-
 
 //------------------------------------------------------------------
 // Send Email Change OTP
@@ -166,12 +165,12 @@ const requestCurrentEmailChangeOTPController = async (req, res) => {
     try {
         await generateCurrentEmailOTP(req.user._id);
 
-        return res.status(200).json({
+        return res.status(HttpStatus.OK).json({
             success: true,
             message: "Verification OTP sent to your current email"
         });
     } catch (error) {
-        return res.status(400).json({
+        return res.status(HttpStatus.BAD_REQUEST).json({
             success: false,
             message: error.message
         });
@@ -183,7 +182,7 @@ const verifyCurrentEmailChangeOTPController = async (req, res) => {
     try {
         const { otp } = req.body;
         if (!otp || !/^\d{6}$/.test(otp)) {
-            return res.status(400).json({
+            return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
                 message: "Please enter a valid 6-digit OTP"
             });
@@ -191,12 +190,12 @@ const verifyCurrentEmailChangeOTPController = async (req, res) => {
 
         await verifyCurrentEmailOTP(req.user._id, otp);
 
-        return res.status(200).json({
+        return res.status(HttpStatus.OK).json({
             success: true,
             message: "Current email verified successfully"
         });
     } catch (error) {
-        return res.status(400).json({
+        return res.status(HttpStatus.BAD_REQUEST).json({
             success: false,
             message: error.message
         });
@@ -208,7 +207,7 @@ const requestNewEmailChangeOTPController = async (req, res) => {
     try {
         const { newEmail } = req.body;
         if (!newEmail || !/^[a-zA-Z][a-zA-Z0-9._%+-]{4,}@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(newEmail.trim())) {
-            return res.status(400).json({
+            return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
                 message: "Please enter a valid new email address"
             });
@@ -216,12 +215,12 @@ const requestNewEmailChangeOTPController = async (req, res) => {
 
         await generateNewEmailOTP(req.user._id, newEmail);
 
-        return res.status(200).json({
+        return res.status(HttpStatus.OK).json({
             success: true,
             message: "Verification OTP sent to your new email"
         });
     } catch (error) {
-        return res.status(400).json({
+        return res.status(HttpStatus.BAD_REQUEST).json({
             success: false,
             message: error.message
         });
@@ -233,7 +232,7 @@ const verifyNewEmailChangeOTPController = async (req, res) => {
     try {
         const { otp } = req.body;
         if (!otp || !/^\d{6}$/.test(otp)) {
-            return res.status(400).json({
+            return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
                 message: "Please enter a valid 6-digit OTP"
             });
@@ -241,7 +240,7 @@ const verifyNewEmailChangeOTPController = async (req, res) => {
 
         const user = await verifyNewEmailOTP(req.user._id, otp);
 
-        return res.status(200).json({
+        return res.status(HttpStatus.OK).json({
             success: true,
             message: "Email updated successfully",
             user: {
@@ -255,7 +254,7 @@ const verifyNewEmailChangeOTPController = async (req, res) => {
             }
         });
     } catch (error) {
-        return res.status(400).json({
+        return res.status(HttpStatus.BAD_REQUEST).json({
             success: false,
             message: error.message
         });
@@ -270,7 +269,7 @@ const forgotPassword = async (req, res) => {
         const { email } = req.body
 
         if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            return res.status(400).json({
+            return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
                 message: "Please provide a valid email address"
             })
@@ -278,26 +277,24 @@ const forgotPassword = async (req, res) => {
 
         await generatePasswordResetOTP(email)
 
-        return res.status(200).json({
+        return res.status(HttpStatus.OK).json({
             success: true,
             message: "If the email is registered, a password reset OTP has been sent"
         })
     } catch (error) {
         if (error.message === "This account was created using Google. Please manage your account through your Google Account.") {
-            return res.status(400).json({
+            return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
                 message: error.message
             })
         }
 
-        return res.status(500).json({
+        return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
             success: false,
             message: "Unable to process password reset request"
         })
     }
 }
-
-
 
 //--------------------------------------------------------
 //Verify OTP - Password Reset
@@ -306,13 +303,13 @@ const verifyPasswordReset = async (req, res) => {
     try {
         const { email, otp } = req.body
         if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !otp || !/^\d{6}$/.test(otp)) {
-            return res.status(400).json({
+            return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
                 message: "Valid email and 6-digit OTP are required"
             })
         }
         await verifyPasswordResetOTP(email, otp)
-        return res.status(200).json({
+        return res.status(HttpStatus.OK).json({
             success: true,
             message: "OTP verified successfully"
         })
@@ -326,19 +323,18 @@ const verifyPasswordReset = async (req, res) => {
         ]
 
         if (clientErrors.includes(error.message)) {
-            return res.status(400).json({
+            return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
                 message: error.message
             })
         }
 
-        return res.status(500).json({
+        return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
             success: false,
-            message: "Internal server error"
+            message: ErrorMessage.INTERNAL_SERVER_ERROR
         })
     }
 }
-
 
 //---------------------------------------------------------------
 //Password Reset after OTP verification.
@@ -348,7 +344,7 @@ const resetPasswordController = async (req, res) => {
         const { email, newPassword } = req.body
 
         if (!email || !newPassword || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            return res.status(400).json({
+            return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
                 message: "Valid email and new password are required"
             })
@@ -362,7 +358,7 @@ const resetPasswordController = async (req, res) => {
             !/[0-9]/.test(newPassword) ||
             !/[^A-Za-z0-9]/.test(newPassword)
         ) {
-            return res.status(400).json({
+            return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
                 message: "Password must contain at least 8 characters, one uppercase letter, one number and one special symbol"
             })
@@ -370,7 +366,7 @@ const resetPasswordController = async (req, res) => {
 
         await resetPassword(email, newPassword)
 
-        return res.status(200).json({
+        return res.status(HttpStatus.OK).json({
             success: true,
             message: "Password reset successful. Please login with your new password."
         })
@@ -383,19 +379,18 @@ const resetPasswordController = async (req, res) => {
         ]
 
         if (clientErrors.includes(error.message)) {
-            return res.status(400).json({
+            return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
                 message: error.message
             })
         }
 
-        return res.status(500).json({
+        return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
             success: false,
-            message: "Internal server error"
+            message: ErrorMessage.INTERNAL_SERVER_ERROR
         })
     }
 }
-
 
 //--------------------------------------------------------------
 // Change Password
@@ -413,7 +408,7 @@ const changePasswordController = async (req, res) => {
             !/[0-9]/.test(newPassword) ||
             !/[^A-Za-z0-9]/.test(newPassword)
         ) {
-            return res.status(400).json({
+            return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
                 message: "Current password and a valid new password are required. New password must contain at least 8 characters, one uppercase letter, one number and one special symbol"
             })
@@ -425,18 +420,17 @@ const changePasswordController = async (req, res) => {
             newPassword
         );
 
-        return res.status(200).json({
+        return res.status(HttpStatus.OK).json({
             success: true,
             message: "Password changed successfully. Please login again."
         });
     } catch (error) {
-        return res.status(400).json({
+        return res.status(HttpStatus.BAD_REQUEST).json({
             success: false,
             message: error.message
         });
     }
 };
-
 
 //---------------------------------------------------------------
 //Login - Local User and sends the JWT through a secure HttpOnly cookie.
@@ -445,7 +439,7 @@ const login = async (req, res) => {
     try {
         const validationError = validateLogin(req.body || {})
         if (validationError) {
-            return res.status(400).json({
+            return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
                 message: validationError
             })
@@ -470,9 +464,9 @@ const login = async (req, res) => {
             maxAge: 7 * 24 * 60 * 60 * 1000
         })
 
-        return res.status(200).json({
+        return res.status(HttpStatus.OK).json({
             success: true,
-            message: "Login successful",
+            message: SuccessMessage.LOGIN_SUCCESS,
             user: {
                 id: user._id,
                 name: user.name,
@@ -484,7 +478,7 @@ const login = async (req, res) => {
         })
     } catch (error) {
         if (error.message === "Invalid email or password") {
-            return res.status(401).json({
+            return res.status(HttpStatus.UNAUTHORIZED).json({
                 success: false,
                 message: error.message
             })
@@ -493,26 +487,25 @@ const login = async (req, res) => {
         if (
             error.message === "This account was created using Google. Please login using Google."
         ) {
-            return res.status(400).json({
+            return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
                 message: error.message
             })
         }
 
         if (error.message === "Your account has been blocked. Please contact support.") {
-            return res.status(403).json({
+            return res.status(HttpStatus.FORBIDDEN).json({
                 success: false,
                 message: error.message
             })
         }
 
-        return res.status(500).json({
+        return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
             success: false,
-            message: "Internal server error"
+            message: ErrorMessage.INTERNAL_SERVER_ERROR
         })
     }
 }
-
 
 //------------------------------------------------------------------
 //Login - Google User
@@ -522,7 +515,7 @@ const googleLogin = async (req, res) => {
         const { idToken } = req.body
 
         if (!idToken) {
-            return res.status(400).json({
+            return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
                 message: "Google ID token is required"
             })
@@ -545,7 +538,7 @@ const googleLogin = async (req, res) => {
             maxAge: 7 * 24 * 60 * 60 * 1000
         })
 
-        return res.status(200).json({
+        return res.status(HttpStatus.OK).json({
             success: true,
             message: "Google login successful",
             user: {
@@ -560,7 +553,7 @@ const googleLogin = async (req, res) => {
         if (
             error.message === "This email is already registered. Please login using your email and password."
         ) {
-            return res.status(409).json({
+            return res.status(HttpStatus.CONFLICT).json({
                 success: false,
                 message: error.message
             })
@@ -569,14 +562,14 @@ const googleLogin = async (req, res) => {
         if (
             error.message === "Your account has been blocked. Please contact support."
         ) {
-            return res.status(403).json({
+            return res.status(HttpStatus.FORBIDDEN).json({
                 success: false,
                 message: error.message
             })
         }
 
         if (error.message === "Google email is not verified") {
-            return res.status(401).json({
+            return res.status(HttpStatus.UNAUTHORIZED).json({
                 success: false,
                 message: error.message
             })
@@ -584,14 +577,12 @@ const googleLogin = async (req, res) => {
 
         console.error("Google Login Error:", error)
 
-        return res.status(401).json({
+        return res.status(HttpStatus.UNAUTHORIZED).json({
             success: false,
             message: "Google authentication failed"
         })
     }
 }
-
-
 
 //--------------------------------------------------------
 //Logout the user
@@ -614,18 +605,17 @@ const logout = async (req, res) => {
             sameSite: "lax"
         })
 
-        return res.status(200).json({
+        return res.status(HttpStatus.OK).json({
             success: true,
-            message: "Logged out successfully"
+            message: SuccessMessage.LOGOUT_SUCCESS
         })
     } catch (error) {
-        return res.status(500).json({
+        return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
             success: false,
             message: "Logout failed"
         })
     }
 }
-
 
 //--------------------------------------------------------
 // Generates a new Access Token using the Refresh Token cookie.
@@ -635,7 +625,7 @@ const refreshUserTokenController = async (req, res) => {
         const refreshToken = req.cookies?.refreshToken
 
         if (!refreshToken) {
-            return res.status(401).json({
+            return res.status(HttpStatus.UNAUTHORIZED).json({
                 success: false,
                 message: "Refresh token required. Please login again."
             })
@@ -658,22 +648,21 @@ const refreshUserTokenController = async (req, res) => {
             maxAge: 7 * 24 * 60 * 60 * 1000
         })
 
-        return res.status(200).json({
+        return res.status(HttpStatus.OK).json({
             success: true,
             message: "Access and refresh tokens refreshed successfully"
         })
     } catch (error) {
         console.error("Refresh Token Error:", error)
-        return res.status(401).json({
+        return res.status(HttpStatus.UNAUTHORIZED).json({
             success: false,
             message: "Invalid or expired refresh token. Please login again."
         })
     }
 }
 
-
 //--------------------------------------------------------
-module.exports = {
+export {
     register,
     verifyEmailOTP,
     resendEmailOTP,

@@ -1,7 +1,7 @@
-const crypto = require("crypto")
-const bcrypt = require("bcryptjs")
-const jwt = require("jsonwebtoken")
-const User = require("../../authentication/models/User")
+import crypto from "crypto"
+import bcrypt from "bcryptjs"
+import jwt from "jsonwebtoken"
+import User from "../../authentication/models/User.js"
 
 //-----------------------------------------------------------
 // Generate Admin Access Token
@@ -101,7 +101,6 @@ const adminLogoutService = async (refreshToken) => {
     )
 }
 
-
 //-----------------------------------------------------------
 // Refresh Admin Tokens
 
@@ -157,7 +156,6 @@ const refreshAdminAccessToken = async (refreshToken) => {
     }
 }
 
-
 //----------------------------------------------------------
 // Block a user account.
 
@@ -183,7 +181,6 @@ const adminBlockUserService = async (userId) => {
     return user
 }
 
-
 //----------------------------------------------------------
 // Unblocks a user account.
 
@@ -208,7 +205,6 @@ const adminUnblockUserService = async (userId) => {
 
     return user
 }
-
 
 //----------------------------------------------------------
 // Get All Users - Search with Pagination.
@@ -250,7 +246,7 @@ const adminGetAllUsersService = async (page, limit, search) => {
 }
 
 //----------------------------------------------------------
-module.exports = {
+export {
     adminLoginService,
     refreshAdminAccessToken,
     adminLogoutService,

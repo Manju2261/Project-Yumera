@@ -1,56 +1,51 @@
-// Verifies the JWT cookie and handles authentication and database errors separately.
-const jwt = require("jsonwebtoken")
-const User = require("../models/User")
+import jwt from "jsonwebtoken"
+import User from "../models/User.js"
+import HttpStatus from "../../../utils/httpStatus.js"
+import { ErrorMessage } from "../../../utils/messages.js"
 
 const authMiddleware = async (req, res, next) => {
     const accessToken = req.cookies?.accessToken
 
-    if (!accessToken) 
-    {
-        return res.status(401).json({
+    if (!accessToken) {
+        return res.status(HttpStatus.UNAUTHORIZED).json({
             success: false,
-            message: "Authentication required. Please login."
+            message: ErrorMessage.UNAUTHORIZED
         })
     }
 
     let decoded
 
-    try 
-    {
+    try {
         decoded = jwt.verify(
             accessToken,
             process.env.ACCESS_TOKEN_SECRET
         )
     } catch (error) {
-        return res.status(401).json({
+        return res.status(HttpStatus.UNAUTHORIZED).json({
             success: false,
-            message: "Invalid or expired token. Please login again."
+            message: ErrorMessage.INVALID_TOKEN
         })
     }
 
-    if (!decoded.id) 
-    {
-        return res.status(401).json({
+    if (!decoded.id) {
+        return res.status(HttpStatus.UNAUTHORIZED).json({
             success: false,
             message: "Invalid authentication token."
         })
     }
 
-    try 
-    {
+    try {
         const user = await User.findById(decoded.id).select("-password")
 
-        if (!user) 
-        {
-            return res.status(401).json({
+        if (!user) {
+            return res.status(HttpStatus.UNAUTHORIZED).json({
                 success: false,
-                message: "User not found. Please login again."
+                message: ErrorMessage.USER_NOT_FOUND
             })
         }
 
-        if (user.isBlocked) 
-        {
-            return res.status(403).json({
+        if (user.isBlocked) {
+            return res.status(HttpStatus.FORBIDDEN).json({
                 success: false,
                 message: "Your account has been blocked. Please contact support."
             })
@@ -58,13 +53,12 @@ const authMiddleware = async (req, res, next) => {
 
         req.user = user
         next()
-    } catch (error) 
-    {
-        return res.status(500).json({
+    } catch (error) {
+        return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
             success: false,
-            message: "Internal server error"
+            message: ErrorMessage.INTERNAL_SERVER_ERROR
         })
     }
 }
 
-module.exports = authMiddleware
+export default authMiddleware

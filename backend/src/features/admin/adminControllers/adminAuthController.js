@@ -1,10 +1,11 @@
-const {
+import {
     adminLoginService,
     refreshAdminAccessToken,
     adminLogoutService
-} = require("../adminServices/adminUserService")
-
-const adminLoginValidator = require("../adminValidators/adminLoginValidator")
+} from "../adminServices/adminUserService.js"
+import adminLoginValidator from "../adminValidators/adminLoginValidator.js"
+import HttpStatus from "../../../utils/httpStatus.js"
+import { SuccessMessage } from "../../../utils/messages.js"
 
 //---------------------------------------------------------------------------------
 // Admin login
@@ -15,7 +16,7 @@ const adminLoginController = async (req, res) => {
         const { errors, isValid } = adminLoginValidator(email, password)
 
         if (!isValid) {
-            return res.status(400).json({
+            return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
                 errors
             })
@@ -38,26 +39,25 @@ const adminLoginController = async (req, res) => {
             maxAge: 7 * 24 * 60 * 60 * 1000
         })
 
-        return res.status(200).json({
+        return res.status(HttpStatus.OK).json({
             success: true,
-            message: "Admin login successful",
+            message: SuccessMessage.ADMIN_LOGIN_SUCCESS,
             admin
         })
 
     } catch (error) {
-        return res.status(401).json({
+        return res.status(HttpStatus.UNAUTHORIZED).json({
             success: false,
             message: error.message
         })
     }
 }
 
-
 //---------------------------------------------------------------------------------
 //Current Admin Details.
 
 const adminGetProfileController = (req, res) => {
-    return res.status(200).json({
+    return res.status(HttpStatus.OK).json({
         success: true,
         admin: {
             id: req.admin._id,
@@ -67,7 +67,6 @@ const adminGetProfileController = (req, res) => {
         }
     })
 }
-
 
 //-----------------------------------------------------------
 // Refresh Admin Access Token
@@ -92,7 +91,7 @@ const adminRefreshTokenController = async (req, res) => {
             maxAge: 7 * 24 * 60 * 60 * 1000
         })
 
-        return res.status(200).json({
+        return res.status(HttpStatus.OK).json({
             success: true,
             message: "Admin token refreshed successfully"
         })
@@ -110,7 +109,7 @@ const adminRefreshTokenController = async (req, res) => {
             sameSite: "lax"
         })
 
-        return res.status(401).json({
+        return res.status(HttpStatus.UNAUTHORIZED).json({
             success: false,
             message: error.message
         })
@@ -137,13 +136,13 @@ const adminLogoutController = async (req, res) => {
             sameSite: "lax"
         })
 
-        return res.status(200).json({
+        return res.status(HttpStatus.OK).json({
             success: true,
-            message: "Admin logout successful"
+            message: SuccessMessage.ADMIN_LOGOUT_SUCCESS
         })
 
     } catch (error) {
-        return res.status(500).json({
+        return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
             success: false,
             message: "Admin logout failed"
         })
@@ -152,7 +151,7 @@ const adminLogoutController = async (req, res) => {
 
 //---------------------------------------------------------------------------------
 
-module.exports = {
+export {
     adminLoginController,
     adminGetProfileController,
     adminRefreshTokenController,

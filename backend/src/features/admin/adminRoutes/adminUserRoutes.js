@@ -1,13 +1,13 @@
 // Admin user management routes.
-const express = require("express")
+import express from "express"
 
-const adminAuthMiddleware = require("../adminMiddleware/adminAuthMiddleware")
+import adminAuthMiddleware from "../adminMiddleware/adminAuthMiddleware.js"
 
-const {
+import {
     adminBlockUserController,
     adminUnblockUserController,
     adminGetAllUsersController
-} = require("../adminControllers/adminUserController")
+} from "../adminControllers/adminUserController.js"
 
 const adminUserRoutes = express.Router()
 
@@ -16,4 +16,4 @@ adminUserRoutes
     .patch("/:userId/block", adminAuthMiddleware, adminBlockUserController)
     .patch("/:userId/unblock", adminAuthMiddleware, adminUnblockUserController)
 
-module.exports = adminUserRoutes
+export default adminUserRoutes

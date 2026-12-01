@@ -1,4 +1,5 @@
 // Validates the user registration details.
+
 const validateRegistration = ({ name, email, phone, password }) => {
     if (!name || !email || !phone || !password) {
         return "All fields are required"
@@ -39,4 +40,4 @@ const validateRegistration = ({ name, email, phone, password }) => {
     return null
 }
 
-module.exports = validateRegistration
+export default validateRegistration

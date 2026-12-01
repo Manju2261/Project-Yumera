@@ -6,7 +6,7 @@ const validateUserAddress = (addressData, isUpdate = false) => {
     ) {
         return "Invalid address data"
     }
-    
+
     const requiredFields = [
         "fullName",
         "phone",
@@ -58,6 +58,4 @@ const validateUserAddress = (addressData, isUpdate = false) => {
     return null
 }
 
-module.exports = {
-    validateUserAddress
-}
+export { validateUserAddress }

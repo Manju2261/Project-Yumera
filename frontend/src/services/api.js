@@ -3,9 +3,10 @@ import axios from "axios"
 const api = axios.create({
     baseURL: "http://localhost:5000/api",
     withCredentials: true
+    // HttpOnly Refresh Token share with browser
 })
 
-// Refreshes expired access tokens and retries the original request.
+// Axios Interceptor - When access token expires
 api.interceptors.response.use(
     (response) => response,
     async (error) => {

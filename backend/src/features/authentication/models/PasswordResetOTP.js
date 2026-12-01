@@ -1,4 +1,4 @@
-const mongoose = require("mongoose")
+import mongoose from "mongoose"
 
 const passwordResetOTPSchema = new mongoose.Schema(
     {
@@ -22,11 +22,11 @@ const passwordResetOTPSchema = new mongoose.Schema(
             type: Number,
             default: 0
         },
-        isVerified : {
-            type : Boolean,
-            default : false
+        isVerified: {
+            type: Boolean,
+            default: false
         }
     },
     { timestamps: true }
 )
-module.exports = mongoose.model("PasswordResetOTP", passwordResetOTPSchema)
+export default mongoose.model("PasswordResetOTP", passwordResetOTPSchema)

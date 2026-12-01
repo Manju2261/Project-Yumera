@@ -1,12 +1,12 @@
-const { 
-    PutObjectCommand, 
+import {
+    PutObjectCommand,
     DeleteObjectCommand,
     GetObjectCommand
-} = require("@aws-sdk/client-s3")
+} from "@aws-sdk/client-s3"
 
-const { randomUUID } = require("crypto")
-const s3 = require("../../../config/s3")
-const { getSignedUrl } = require("@aws-sdk/s3-request-presigner")
+import { randomUUID } from "crypto"
+import s3 from "../../../config/s3.js"
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner"
 
 //---------------------------------------------------------
 //Upload Image - User Profile
@@ -30,7 +30,6 @@ const uploadUserProfileImageService = async (file) => {
     return key
 }
 
-
 //---------------------------------------------------
 //Delete Image - User Profile
 
@@ -44,7 +43,6 @@ const deleteUserProfileImageService = async (key) => {
 
     await s3.send(command)
 }
-
 
 //----------------------------------------------------
 //Get Image - User Profile
@@ -62,10 +60,9 @@ const getUserProfileImageUrlService = async (key) => {
     })
 }
 
-
 //------------------------------------------------------------
 
-module.exports = {
+export {
     uploadUserProfileImageService,
     deleteUserProfileImageService,
     getUserProfileImageUrlService

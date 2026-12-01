@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 
 //-------------------------------------------------------------------------
-// Receives verification status and backend error from the parent page
+// OTP Verification
 
 function OTPVerification({ onVerify, onResend, isLoading, serverError }) {
     // Calculates remaining seconds based on stored expiry timestamp in sessionStorage

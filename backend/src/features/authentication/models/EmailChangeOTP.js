@@ -1,4 +1,4 @@
-const mongoose = require("mongoose");
+import mongoose from "mongoose"
 
 const emailChangeOTPSchema = new mongoose.Schema({
     userId: {
@@ -33,4 +33,4 @@ const emailChangeOTPSchema = new mongoose.Schema({
     }
 });
 
-module.exports = mongoose.model("EmailChangeOTP", emailChangeOTPSchema);
+export default mongoose.model("EmailChangeOTP", emailChangeOTPSchema)

@@ -1,14 +1,13 @@
 // Admin authentication API routes.
-
-const express = require("express")
-const {
+import express from "express"
+import {
     adminLoginController,
     adminGetProfileController,
     adminRefreshTokenController,
     adminLogoutController
-} = require("../adminControllers/adminAuthController")
+} from "../adminControllers/adminAuthController.js"
 
-const adminAuthMiddleware = require("../adminMiddleware/adminAuthMiddleware")
+import adminAuthMiddleware from "../adminMiddleware/adminAuthMiddleware.js"
 const adminAuthRoutes = express.Router()
 
 adminAuthRoutes
@@ -17,4 +16,4 @@ adminAuthRoutes
     .post("/refresh", adminRefreshTokenController)
     .post("/logout", adminLogoutController)
 
-module.exports = adminAuthRoutes
+export default adminAuthRoutes

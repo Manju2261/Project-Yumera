@@ -1,10 +1,8 @@
-const User = require("../../authentication/models/User");
-const {
+import User from "../../authentication/models/User.js";
+import {
     uploadUserProfileImageService,
     deleteUserProfileImageService
-} = require("./userS3Service")
-
-
+} from "./userS3Service.js";
 
 //---------------------------------------------------------------------
 //Update user Profile
@@ -17,21 +15,18 @@ const updateUserProfileService = async (userId, profileData) => {
     if (profileData.phone !== undefined && !/^[6-9]\d{9}$/.test(profileData.phone.trim())) {
         throw new Error("Please enter a valid 10-digit Indian mobile number")
     }
-    
+
     const user = await User.findById(userId);
 
-    if (!user) 
-    {
+    if (!user) {
         throw new Error("User not found");
     }
 
-    if (profileData.name !== undefined) 
-    {
+    if (profileData.name !== undefined) {
         user.name = profileData.name.trim();
     }
 
-    if (profileData.phone !== undefined) 
-    {
+    if (profileData.phone !== undefined) {
         user.phone = profileData.phone.trim();
     }
 
@@ -39,7 +34,6 @@ const updateUserProfileService = async (userId, profileData) => {
 
     return user;
 };
-
 
 //------------------------------------------------------------
 // Add Address
@@ -67,7 +61,6 @@ const addUserAddressService = async (userId, addressData) => {
 
     return user.addresses;
 };
-
 
 //--------------------------------------------------------
 //Update User Address
@@ -108,7 +101,6 @@ const updateUserAddressService = async (userId, addressId, addressData) => {
     return user.addresses
 };
 
-
 //---------------------------------------------------------------------
 //Delete Address
 
@@ -128,8 +120,7 @@ const deleteUserAddressService = async (userId, addressId) => {
     const wasDefault = address.isDefault
     address.deleteOne()
 
-    if (wasDefault && user.addresses.length > 0)
-    {
+    if (wasDefault && user.addresses.length > 0) {
         user.addresses[0].isDefault = true
     }
 
@@ -137,8 +128,6 @@ const deleteUserAddressService = async (userId, addressId) => {
 
     return user.addresses
 }
-
-
 
 //--------------------------------------------------------
 //Set Default Address
@@ -164,7 +153,6 @@ const setDefaultUserAddressService = async (userId, addressId) => {
 
     return user.addresses;
 };
-
 
 //-----------------------------------------------------------------
 //Image User Profile Image
@@ -193,10 +181,9 @@ const updateUserProfileImageService = async (userId, file) => {
     return user.profileImageKey
 }
 
-
 //--------------------------------------------------------
 
-module.exports = {
+export {
     updateUserProfileService,
     addUserAddressService,
     updateUserAddressService,

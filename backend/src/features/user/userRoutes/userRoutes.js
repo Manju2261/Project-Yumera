@@ -1,6 +1,6 @@
-const express = require("express");
+import express from "express";
 
-const {
+import {
     getUserProfileController,
     updateUserProfileController,
     addUserAddressController,
@@ -8,12 +8,12 @@ const {
     deleteUserAddressController,
     setDefaultUserAddressController,
     updateUserProfileImageController
-} = require("../userControllers/userController");
+} from "../userControllers/userController.js";
 
+import authMiddleware from "../../authentication/middleware/authMiddleware.js";
+import userUploadMiddleware from "../userMiddlewares/userUploadMiddleware.js";
 
-const authMiddleware = require("../../authentication/middleware/authMiddleware");
-const userUploadMiddleware = require("../userMiddlewares/userUploadMiddleware")
-
+//------------------------------------------------------------
 const router = express.Router();
 
 router
@@ -30,4 +30,4 @@ router
         updateUserProfileImageController
     )
 
-module.exports = router;
+export default router;

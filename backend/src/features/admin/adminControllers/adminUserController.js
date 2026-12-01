@@ -1,8 +1,10 @@
-const {
+import {
     adminBlockUserService,
     adminUnblockUserService,
     adminGetAllUsersService
-} = require("../adminServices/adminUserService")
+} from "../adminServices/adminUserService.js"
+import HttpStatus from "../../../utils/httpStatus.js"
+import { SuccessMessage } from "../../../utils/messages.js"
 
 //--------------------------------------------------------
 // Blocking a user.
@@ -11,13 +13,13 @@ const adminBlockUserController = async (req, res) => {
     try {
         const user = await adminBlockUserService(req.params.userId)
 
-        return res.status(200).json({
+        return res.status(HttpStatus.OK).json({
             success: true,
-            message: "User blocked successfully",
+            message: SuccessMessage.USER_BLOCKED,
             user
         })
     } catch (error) {
-        return res.status(404).json({
+        return res.status(HttpStatus.NOT_FOUND).json({
             success: false,
             message: error.message
         })
@@ -31,13 +33,13 @@ const adminUnblockUserController = async (req, res) => {
     try {
         const user = await adminUnblockUserService(req.params.userId)
 
-        return res.status(200).json({
+        return res.status(HttpStatus.OK).json({
             success: true,
-            message: "User unblocked successfully",
+            message: SuccessMessage.USER_UNBLOCKED,
             user
         })
     } catch (error) {
-        return res.status(404).json({
+        return res.status(HttpStatus.NOT_FOUND).json({
             success: false,
             message: error.message
         })
@@ -55,12 +57,12 @@ const adminGetAllUsersController = async (req, res) => {
 
         const result = await adminGetAllUsersService(page, limit, search)
 
-        return res.status(200).json({
+        return res.status(HttpStatus.OK).json({
             success: true,
             ...result
         })
     } catch (error) {
-        return res.status(500).json({
+        return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
             success: false,
             message: "Failed to fetch users"
         })
@@ -69,7 +71,7 @@ const adminGetAllUsersController = async (req, res) => {
 
 //--------------------------------------------------------
 
-module.exports = {
+export {
     adminBlockUserController,
     adminUnblockUserController,
     adminGetAllUsersController

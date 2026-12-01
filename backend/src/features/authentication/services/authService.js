@@ -1,16 +1,15 @@
-const bcrypt = require("bcryptjs");
-const User = require("../models/User");
-const EmailOTP = require("../models/EmailOTP")
-const crypto = require("crypto")
-const emailTransporter = require("../../../config/email")
-const jwt = require("jsonwebtoken")
-const PasswordResetOTP = require("../models/PasswordResetOTP")
-const { OAuth2Client } = require("google-auth-library")
-const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID)
-const EmailChangeOTP = require("../models/EmailChangeOTP");
+import bcrypt from "bcryptjs";
+import User from "../models/User.js";
+import EmailOTP from "../models/EmailOTP.js";
+import crypto from "crypto";
+import emailTransporter from "../../../config/email.js";
+import jwt from "jsonwebtoken";
+import PasswordResetOTP from "../models/PasswordResetOTP.js";
+import { OAuth2Client } from "google-auth-library";
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+import EmailChangeOTP from "../models/EmailChangeOTP.js";
 
 //------------------------------------------------
-
 //Generate OTP
 
 const generateOTP = () => {
@@ -78,7 +77,6 @@ const sendOTPEmail = async (email, otp, subject = "YUMERA - Email Verification O
     })
 
 }
-
 
 //----------------------------------------------------------------
 //generate Email Change OTP
@@ -221,9 +219,7 @@ const generateAndSendOTP = async (email, userData) => {
         await EmailOTP.deleteOne({ email: normalizedEmail })
         throw new Error("Failed to send OTP email. Please try again")
     }
-
 }
-
 
 //------------------------------------------------------
 // ResendOTP for a pending registration.
@@ -260,7 +256,6 @@ const resendOTP = async (email) => {
         throw new Error("Failed to resend OTP. Please try again.")
     }
 }
-
 
 //------------------------------------------------------
 // Generate Password & Reset OTP 
@@ -322,7 +317,6 @@ const generatePasswordResetOTP = async (email) => {
     }
 }
 
-
 //------------------------------------------------------
 // Verify password reset OTP 
 
@@ -368,7 +362,6 @@ const verifyPasswordResetOTP = async (email, enteredOTP) => {
     await otpRecord.save()
     return true
 }
-
 
 //-----------------------------------------------------
 
@@ -420,7 +413,6 @@ const resetPassword = async (email, newPassword) => {
     return true
 }
 
-
 //------------------------------------------------------
 // Verify OTP, checks expiration and blocks after 3 incorrect attempts.
 
@@ -462,7 +454,6 @@ const verifyOTP = async (email, enteredOTP) => {
     return registrationData
 }
 
-
 // -------------------------------------------------
 //RegisterUser
 
@@ -489,8 +480,6 @@ const registerUser = async (userData) => {
     return user;
 };
 
-
-
 // -----------------------------------------------------
 //Verify Google ID Token
 
@@ -510,7 +499,6 @@ const verifyGoogleToken = async (idToken) => {
         picture: payload.picture
     }
 }
-
 
 // -------------------------------------------------
 //Login with Google
@@ -559,7 +547,6 @@ const loginWithGoogle = async (idToken) => {
     }
 }
 
-
 // -------------------------------------------------
 // Generates an Access Token.
 
@@ -588,7 +575,6 @@ const hashRefreshToken = (refreshToken) => {
         .update(refreshToken)
         .digest("hex")
 }
-
 
 // -------------------------------------------------
 // Generates new Access and Refresh Tokens using a valid Refresh Token.
@@ -624,7 +610,6 @@ const refreshUserAccessToken = async (refreshToken) => {
     }
 }
 
-
 // -------------------------------------------------
 // Revokes the user's Refresh Token during logout.
 
@@ -657,7 +642,6 @@ const logoutUser = async (refreshToken) => {
         return
     }
 }
-
 
 //-----------------------------------------------------------
 //Change Password
@@ -694,7 +678,6 @@ const changePasswordService = async (userId, currentPassword, newPassword) => {
 
     return user
 }
-
 
 // -------------------------------------------------
 //Login User.
@@ -739,10 +722,9 @@ const loginUser = async (email, password) => {
     }
 }
 
-
 //--------------------------------------------------
 
-module.exports = {
+export {
     registerUser,
     generateCurrentEmailOTP,
     verifyCurrentEmailOTP,
