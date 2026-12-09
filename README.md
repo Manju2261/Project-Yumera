@@ -17,3 +17,4 @@ YUMERA is a full-stack web application.
 ## Project Status
 
 Development in progress.
+Current week: 3
