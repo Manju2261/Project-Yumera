@@ -1,0 +1,314 @@
+/* Auth form branding & spacing styling */
+.signup-form {
+  width: 100%;
+  max-width: 480px;
+  margin: auto;
+}
+
+/* 1. Main YUMERA Brand Name */
+.signup-form h1 {
+  margin: 0;
+  color: #102a43;
+  letter-spacing: 4px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* 2. Brand Tagline: "The Essence of You." */
+.signup-form h1+p {
+  margin: 4px 0 24px;
+  color: #102a43;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 400;
+  opacity: 0.85;
+  letter-spacing: 0.5px;
+}
+
+/* 3. Page Title (e.g., "Welcome Back", "Admin Sign In", "Create Your Account") */
+.signup-form h2 {
+  margin: 0 0 6px;
+  color: #102a43;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+}
+
+/* 4. Page Subtitle / Instructions */
+.signup-form h2+p {
+  margin: 0 0 20px;
+  color: #64748b;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.signup-form p {
+  margin: 3px 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.signup-form form {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.signup-form form>label {
+  margin-top: 8px;
+  margin-bottom: 4px;
+  color: #102a43;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.signup-form input:not([type="checkbox"]) {
+  width: 100%;
+  height: 34px;
+  padding: 7px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  font-size: 13px;
+}
+
+.signup-form button {
+  margin-top: 5px;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  background: #175672;
+  color: white;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  transition: background 0.2s ease;
+}
+
+.signup-form button:hover {
+  background: #102A43;
+}
+
+/* Center the headings and descriptions */
+.signup-form>h1,
+.signup-form>h2,
+.signup-form>p {
+  text-align: center;
+}
+
+/* Center Google Sign-In section */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  margin: 10px 0;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.auth-divider span {
+  padding: 0 10px;
+}
+
+.google-login-wrapper {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 4px 0 8px;
+}
+
+.google-button {
+  width: 100%;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  color: #102a43;
+  cursor: pointer;
+}
+
+/* OTP input boxes */
+.otp-inputs {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin: 12px 0 6px;
+}
+
+.otp-inputs input {
+  width: 46px !important;
+  height: 48px !important;
+  text-align: center;
+  font-size: 20px !important;
+  font-weight: 600;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.otp-inputs input:focus {
+  border-color: #175672 !important;
+  box-shadow: 0 0 0 2px rgba(23, 86, 114, 0.15);
+  outline: none;
+}
+
+/* OTP resend timer and link */
+.otp-resend-wrapper {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.otp-timer {
+  color: #64748b;
+  font-size: 13px;
+  margin: 0;
+}
+
+.otp-timer span {
+  color: #175672;
+  font-weight: 600;
+}
+
+.otp-resend-text {
+  color: #64748b;
+  font-size: 13px;
+  margin: 0;
+}
+
+.resend-link-btn {
+  background: none !important;
+  border: none !important;
+  color: #175672 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  padding: 0 !important;
+  margin: 0 0 0 4px !important;
+  letter-spacing: normal !important;
+  text-decoration: underline;
+  display: inline !important;
+  width: auto !important;
+}
+
+.resend-link-btn:hover {
+  color: #102a43 !important;
+}
+
+/* Disabled state for buttons */
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Forgot password link styling */
+.forgot-password-wrapper {
+  display: flex;
+  justify-content: flex-end;
+  margin: 4px 0 10px;
+}
+
+.forgot-password-link {
+  color: #175672;
+  font-size: 11px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.forgot-password-link:hover {
+  text-decoration: underline;
+}
+
+/* Bottom auth signin / signup redirect link */
+.auth-signin {
+  margin-top: 14px !important;
+  text-align: center;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.auth-signin a {
+  color: #175672;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-signin a:hover {
+  text-decoration: underline;
+}
+
+/* Password wrapper & eye toggle button */
+.password-input-wrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrapper input {
+  padding-right: 38px !important;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 8px;
+  background: transparent !important;
+  border: none !important;
+  color: #64748b !important;
+  cursor: pointer;
+  padding: 4px !important;
+  margin-top: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease;
+}
+
+.password-toggle-btn:hover {
+  color: #102a43 !important;
+  background: transparent !important;
+}
+
+/* Admin Portal Login Styles */
+.admin-badge-pill {
+  display: table;
+  margin: 0 auto 12px auto;
+  padding: 5px 14px;
+  background: #e2e8f0;
+  color: #102a43;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  border-radius: 20px;
+  text-align: center;
+}
+
+.admin-auth-image {
+  background: linear-gradient(135deg, #0b1d33 0%, #102a43 60%, #1a365d 100%) !important;
+}
+
+.admin-submit-btn {
+  background: #102a43 !important;
+}
+
+.admin-submit-btn:hover {
+  background: #1e3a8a !important;
+}

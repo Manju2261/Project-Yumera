@@ -1,0 +1,50 @@
+import express from "express";
+import "dotenv/config";
+import cookieParser from "cookie-parser";
+import cors from "cors";
+
+import connectDB from "./config/db.js";
+import authRoutes from "./features/authentication/routes/authRoutes.js";
+import adminAuthRoutes from "./features/admin/adminRoutes/adminAuthRoutes.js";
+
+import adminUserRoutes from "./features/admin/adminRoutes/adminUserRoutes.js";
+import userRoutes from "./features/user/userRoutes/userRoutes.js";
+import categoryRoutes from "./features/category/routes/categoryRoutes.js"
+import HttpStatus from "./utils/httpStatus.js";
+import adminProductRoutes from "./features/product/routes/adminProductRoutes.js";
+import shopRoutes from "./features/product/routes/shopRoutes.js";
+import wishlistRoutes from "./features/cart/routes/wishlistRoutes.js"
+import cartRoutes from "./features/cart/routes/cartRoutes.js"
+
+const app = express();
+app.use(cors({
+    origin: true,
+    credentials: true
+}))
+app.use(express.json());
+app.use(cookieParser())
+app.use("/api/auth", authRoutes);
+app.use("/api/admin", adminAuthRoutes)
+app.use("/api/admin/users", adminUserRoutes)
+app.use("/api/admin/categories", categoryRoutes)
+app.use("/api/admin/products", adminProductRoutes);
+app.use("/api/products", shopRoutes);
+app.use("/api/wishlist", wishlistRoutes)
+app.use("/api/cart", cartRoutes)
+
+app.use("/api/user", userRoutes);
+
+app.get("/", (req, res) => {
+    res.status(HttpStatus.OK).json({
+        success: true,
+        message: "YUMERA Backend is Running",
+    });
+});
+
+const PORT = process.env.PORT || 5000;
+
+connectDB().then(() => {
+    app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+    });
+});

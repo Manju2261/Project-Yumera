@@ -1,0 +1,100 @@
+.yumera-footer {
+    background-color: #102A43;
+    color: #FAF8F4;
+    padding: 56px 48px 24px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.footer-grid {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr 1fr;
+    gap: 40px;
+    padding-bottom: 40px;
+    border-bottom: 1px solid rgba(229, 201, 155, 0.2);
+}
+
+.footer-logo {
+    font-family: 'Cormorant Garamond', 'Playfair Display', serif;
+    font-size: 28px;
+    letter-spacing: 5px;
+    margin: 0;
+    color: #FAF8F4;
+}
+
+.footer-tagline {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    color: #E5C99B;
+    margin: 4px 0 14px;
+    font-size: 14px;
+}
+
+.footer-desc {
+    font-size: 13px;
+    line-height: 1.7;
+    color: rgba(250, 248, 244, 0.75);
+    max-width: 280px;
+    margin: 0;
+}
+
+.footer-col h4 {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #E5C99B;
+    margin: 0 0 16px;
+}
+
+.footer-col ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.footer-col a,
+.footer-contact li {
+    font-size: 13px;
+    color: rgba(250, 248, 244, 0.8);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.footer-col a:hover {
+    color: #E5C99B;
+}
+
+.footer-bottom {
+    max-width: 1240px;
+    margin: 20px auto 0;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: rgba(250, 248, 244, 0.6);
+}
+
+@media (max-width: 900px) {
+    .yumera-footer {
+        padding: 40px 24px 20px;
+    }
+
+    .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+    }
+}
+
+@media (max-width: 540px) {
+    .footer-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+        gap: 8px;
+        text-align: center;
+    }
+}

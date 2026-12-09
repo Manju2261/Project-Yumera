@@ -1,0 +1,30 @@
+.yumera-loader-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+}
+
+.yumera-loader-spinner {
+    width: 38px;
+    height: 38px;
+    border: 3px solid rgba(229, 201, 155, 0.25);
+    border-top-color: #E5C99B;
+    border-radius: 50%;
+    animation: yumeraSpin 0.8s linear infinite;
+}
+
+.yumera-loader-text {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    color: #E5C99B;
+}
+
+@keyframes yumeraSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}

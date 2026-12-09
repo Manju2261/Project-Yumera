@@ -1,0 +1,195 @@
+.yumera-navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 48px;
+    height: 81px;
+    width: 100%;
+    box-sizing: border-box;
+    z-index: 100;
+}
+
+.yumera-navbar--transparent {
+    background: linear-gradient(to bottom, rgba(16, 42, 67, 0.38) 0%, rgba(16, 42, 67, 0) 100%);
+    position: fixed;
+    top: 0;
+    left: 0;
+}
+
+.yumera-navbar--solid {
+    background: #102A43;
+    position: sticky;
+    top: 0;
+    border-bottom: 1px solid rgba(229, 201, 155, 0.2);
+}
+
+.navbar-logo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-decoration: none;
+    line-height: 1;
+}
+
+.logo-name {
+    font-family: 'Cormorant Garamond', 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: 6px;
+    color: #FAF8F4;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    margin: 0;
+}
+
+.logo-tagline {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 14px;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: 1px;
+    color: #E5C99B;
+    margin-top: 2px;
+}
+
+.navbar-links {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 36px;
+}
+
+.navbar-links a {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2.2px;
+    color: rgba(250, 248, 244, 0.82);
+    text-decoration: none;
+    padding-bottom: 4px;
+    transition: color 0.25s ease;
+}
+
+.navbar-links a:hover,
+.navbar-links a.active {
+    font-weight: 600;
+    color: #FAF8F4;
+    border-bottom: 1.5px solid #E5C99B;
+}
+
+.navbar-icons {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.navbar-icon-btn,
+.navbar-profile-link {
+    color: #FAF8F4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    position: relative;
+}
+
+.navbar-icons svg {
+    width: 20px;
+    height: 20px;
+}
+
+.navbar-badge {
+    position: absolute;
+    top: -6px;
+    right: -8px;
+    background: #E5C99B;
+    color: #102A43;
+    font-size: 10px;
+    font-weight: 700;
+    min-width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    box-sizing: border-box;
+}
+
+.navbar-profile-image {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid #E5C99B;
+}
+
+.navbar-profile-initial {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #E5C99B;
+    color: #102A43;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.navbar-icons .navbar-hamburger {
+    display: none;
+    background: transparent;
+    border: none;
+    color: #FAF8F4;
+    cursor: pointer;
+    padding: 4px;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (max-width: 768px) {
+    .yumera-navbar {
+        padding: 0 20px;
+        height: 70px;
+    }
+
+    .logo-name {
+        font-size: 24px;
+        letter-spacing: 4px;
+    }
+
+    .navbar-icons .navbar-hamburger {
+        display: flex;
+    }
+
+    .navbar-nav {
+        display: none;
+        position: fixed;
+        top: 70px;
+        left: 0;
+        right: 0;
+        background: rgba(16, 42, 67, 0.98);
+        backdrop-filter: blur(10px);
+        padding: 20px 24px;
+        border-bottom: 1px solid rgba(229, 201, 155, 0.25);
+        z-index: 99;
+    }
+
+    .navbar-nav.open {
+        display: block;
+    }
+
+    .navbar-links {
+        flex-direction: column;
+        gap: 16px;
+        align-items: flex-start;
+    }
+
+    .navbar-links a {
+        font-size: 13px;
+        letter-spacing: 2px;
+        display: block;
+        padding: 4px 0;
+    }
+}
