@@ -15,6 +15,10 @@ import adminProductRoutes from "./features/product/routes/adminProductRoutes.js"
 import shopRoutes from "./features/product/routes/shopRoutes.js";
 import wishlistRoutes from "./features/cart/routes/wishlistRoutes.js"
 import cartRoutes from "./features/cart/routes/cartRoutes.js"
+import orderRoutes from "./features/order/routes/orderRoutes.js"
+import adminOrderRoutes from "./features/order/routes/adminOrderRoutes.js"
+import adminInventoryRoutes from "./features/product/routes/adminInventoryRoutes.js"
+import reviewRoutes from "./features/review/routes/reviewRoutes.js"
 
 const app = express();
 app.use(cors({
@@ -31,6 +35,10 @@ app.use("/api/admin/products", adminProductRoutes);
 app.use("/api/products", shopRoutes);
 app.use("/api/wishlist", wishlistRoutes)
 app.use("/api/cart", cartRoutes)
+app.use("/api/orders", orderRoutes)
+app.use("/api/admin/orders", adminOrderRoutes)
+app.use("/api/admin/inventory", adminInventoryRoutes)
+app.use("/api/reviews", reviewRoutes)
 
 app.use("/api/user", userRoutes);
 

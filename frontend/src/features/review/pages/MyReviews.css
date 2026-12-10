@@ -1,0 +1,158 @@
+.mr-container {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.mr-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #1e40af;
+}
+
+.mr-title {
+    margin: 0;
+    font-size: 28px;
+    color: #0f2942;
+}
+
+.mr-subtitle {
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: #64748b;
+}
+
+.mr-header-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.mr-header-bar strong {
+    color: #0f2942;
+    letter-spacing: 0.06em;
+}
+
+.mr-alert {
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    font-size: 13px;
+}
+
+.mr-empty {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 36px 20px;
+    text-align: center;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.mr-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.mr-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.mr-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.mr-product-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.mr-product-info img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 8px;
+    background: #faf8f4;
+    border: 1px solid #e2e8f0;
+}
+
+.mr-product-info h3 {
+    margin: 0 0 4px;
+    font-size: 15px;
+    color: #0f2942;
+}
+
+.mr-product-info p {
+    margin: 0;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.mr-delete-btn {
+    background: none;
+    border: none;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    padding: 4px 6px;
+}
+
+.mr-delete-btn:hover {
+    color: #dc2626;
+}
+
+.mr-delete-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.mr-card-body {
+    padding-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.mr-stars {
+    display: flex;
+    gap: 4px;
+    font-size: 15px;
+    color: #cbd5e1;
+}
+
+.mr-stars .filled {
+    color: #0f2942;
+}
+
+.mr-comment {
+    margin: 0;
+    font-size: 13px;
+    font-style: italic;
+    color: #475569;
+    line-height: 1.5;
+}
+
+.mr-reviewed-date {
+    font-size: 11px;
+    color: #94a3b8;
+}

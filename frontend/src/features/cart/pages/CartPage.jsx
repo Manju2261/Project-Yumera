@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import api from "../../../services/api"
 import Navbar from "../../../components/common/Navbar"
 import Footer from "../../../components/common/Footer"
 import "./CartWishlist.css"
 
 function CartPage() {
+    const navigate = useNavigate()
     const [cart, setCart] = useState({
         items: [],
         subtotal: 0,
@@ -27,7 +28,23 @@ function CartPage() {
                     totalItems: res.data.totalItems || 0,
                     canCheckout: Boolean(res.data.canCheckout),
                 })
-                setSelectedIds(items.map((item) => item._id))
+                const savedSelection = sessionStorage.getItem("cartSelectedIds")
+                const savedKnown = sessionStorage.getItem("cartKnownIds")
+                const allIds = items.map((item) => item._id)
+
+                if (savedSelection !== null && savedKnown !== null) {
+                    const parsedSelected = JSON.parse(savedSelection)
+                    const parsedKnown = JSON.parse(savedKnown)
+                    const nextSelected = allIds.filter(
+                        (id) => parsedSelected.includes(id) || !parsedKnown.includes(id)
+                    )
+                    setSelectedIds(nextSelected)
+                    sessionStorage.setItem("cartSelectedIds", JSON.stringify(nextSelected))
+                } else {
+                    setSelectedIds(allIds)
+                    sessionStorage.setItem("cartSelectedIds", JSON.stringify(allIds))
+                }
+                sessionStorage.setItem("cartKnownIds", JSON.stringify(allIds))
             } catch (error) {
                 setErrorMsg(error.response?.data?.message || "Failed to load cart")
             } finally {
@@ -63,7 +80,11 @@ function CartPage() {
                 totalItems: res.data.totalItems || 0,
                 canCheckout: Boolean(res.data.canCheckout),
             })
-            setSelectedIds((prev) => prev.filter((id) => id !== cartItemId))
+            setSelectedIds((prev) => {
+                const updated = prev.filter((id) => id !== cartItemId)
+                sessionStorage.setItem("cartSelectedIds", JSON.stringify(updated))
+                return updated
+            })
             window.dispatchEvent(new Event("updateNavbarCounts"))
         } catch (error) {
             setErrorMsg(error.response?.data?.message || "Failed to remove item")
@@ -71,11 +92,13 @@ function CartPage() {
     }
 
     const handleToggleSelect = (itemId) => {
-        setSelectedIds((prev) =>
-            prev.includes(itemId)
+        setSelectedIds((prev) => {
+            const updated = prev.includes(itemId)
                 ? prev.filter((id) => id !== itemId)
                 : [...prev, itemId]
-        )
+            sessionStorage.setItem("cartSelectedIds", JSON.stringify(updated))
+            return updated
+        })
     }
 
     const selectedItems = cart.items.filter((item) => selectedIds.includes(item._id))
@@ -205,6 +228,7 @@ function CartPage() {
                                 type="button"
                                 className="cw-primary-btn cw-full"
                                 disabled={!canCheckoutSelected}
+                                onClick={() => navigate("/checkout", { state: { selectedIds } })}
                             >
                                 PROCEED TO CHECKOUT
                             </button>

@@ -31,9 +31,8 @@ function ProductDetailsPage() {
     // Variant, Quantity & Action States
     const [selectedVariant, setSelectedVariant] = useState(null)
     const [quantity, setQuantity] = useState(1)
-    const [inWishlist, setInWishlist] = useState(false)
+    const [wishlistItems, setWishlistItems] = useState([])
     const [actionMessage, setActionMessage] = useState("")
-    //-------------------------------------------------------------------------
 
     // ---------------- 1. LOAD PRODUCT DETAILS ----------------
     useEffect(() => {
@@ -63,6 +62,33 @@ function ProductDetailsPage() {
         fetchProductDetails()
     }, [id, navigate])
 
+    // ---------------- 2. LOAD WISHLIST STATUS ----------------
+    useEffect(() => {
+        const loadWishlistStatus = async () => {
+            if (!isAuthenticated) {
+                setWishlistItems([])
+                return
+            }
+            try {
+                const response = await api.get("/wishlist")
+                setWishlistItems(response.data.items || [])
+            } catch {
+                setWishlistItems([])
+            }
+        }
+
+        loadWishlistStatus()
+    }, [isAuthenticated, id])
+
+    const inWishlist = Boolean(
+        product &&
+        wishlistItems.some(
+            (item) =>
+                item.productId === product._id &&
+                (!selectedVariant || item.variantId === selectedVariant._id)
+        )
+    )
+
     // ---------------- 3. VARIANT SELECT ----------------
     const handleVariantSelect = (variant) => {
         setSelectedVariant(variant)
@@ -83,7 +109,6 @@ function ProductDetailsPage() {
                 variantId: selectedVariant?._id,
                 quantity
             })
-            setInWishlist(false)
             window.dispatchEvent(new Event("updateNavbarCounts"))
 
             if (goToCart) {
@@ -108,7 +133,27 @@ function ProductDetailsPage() {
                 productId: product._id,
                 variantId: selectedVariant?._id
             })
-            setInWishlist(Boolean(response.data.added))
+            const refreshed = await api.get("/wishlist")
+            setWishlistItems(refreshed.data.items || [])
+            window.dispatchEvent(new Event("updateNavbarCounts"))
+            setActionMessage(response.data.message || "")
+        } catch (error) {
+            setActionMessage(error.response?.data?.message || "Wishlist update failed")
+        }
+    }
+
+    const handleToggleRelatedWishlist = async (event, relatedProductId) => {
+        event.preventDefault()
+        if (!isAuthenticated) {
+            navigate("/login")
+            return
+        }
+        try {
+            const response = await api.post("/wishlist/toggle", {
+                productId: relatedProductId
+            })
+            const refreshed = await api.get("/wishlist")
+            setWishlistItems(refreshed.data.items || [])
             window.dispatchEvent(new Event("updateNavbarCounts"))
             setActionMessage(response.data.message || "")
         } catch (error) {
@@ -386,6 +431,10 @@ function ProductDetailsPage() {
                                     ? relatedItem.discountPrice
                                     : relatedItem.price
 
+                                const isRelatedWishlisted = wishlistItems.some(
+                                    (item) => item.productId === relatedItem._id
+                                )
+
                                 return (
                                     <div key={relatedItem._id} className="pdp-related-card">
                                         <Link to={`/product/${relatedItem._id}`} className="pdp-related-link">
@@ -393,10 +442,10 @@ function ProductDetailsPage() {
                                                 <button
                                                     type="button"
                                                     className="pdp-related-wish"
-                                                    onClick={(event) => event.preventDefault()}
+                                                    onClick={(event) => handleToggleRelatedWishlist(event, relatedItem._id)}
                                                     aria-label="Add to Wishlist"
                                                 >
-                                                    ♡
+                                                    {isRelatedWishlisted ? "♥" : "♡"}
                                                 </button>
                                                 <img src={relatedItem.imageUrl} alt={relatedItem.name} />
                                             </div>

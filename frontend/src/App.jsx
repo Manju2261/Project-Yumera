@@ -9,6 +9,13 @@ import ShopPage from './features/shop/pages/ShopPage'
 import ProductDetailsPage from './features/shop/pages/ProductDetailsPage'
 import WishlistPage from './features/cart/pages/WishlistPage'
 import CartPage from './features/cart/pages/CartPage'
+import CheckoutPage from './features/order/pages/CheckoutPage'
+import OrderSuccessPage from './features/order/pages/OrderSuccessPage'
+import OrderFailedPage from './features/order/pages/OrderFailedPage'
+import OrderPage from './features/order/pages/OrderPage'
+import OrderDetailsPage from './features/order/pages/OrderDetailsPage'
+import WriteReviewPage from './features/order/pages/WriteReviewPage'
+import MyReviewsPage from './features/review/pages/MyReviewPage'
 import SignupPage from './features/authentication/pages/SignupPage'
 import LoginPage from './features/authentication/pages/LoginPage'
 import VerifyOTPPage from './features/authentication/pages/VerifyOTPPage'
@@ -26,6 +33,9 @@ import AdminUsersPage from './features/adminUserManagement/pages/AdminUsersPage'
 import AdminCategoriesPage from './features/adminCategoryManagement/pages/AdminCategoriesPage'
 import AdminProductsPage from './features/adminProductManagement/pages/AdminProductsPage'
 import AdminAddProductPage from './features/adminProductManagement/pages/AdminAddProductPage'
+import AdminOrdersPage from './features/adminOrderManagement/pages/AdminOrdersPage'
+import AdminOrderDetailsPage from './features/adminOrderManagement/pages/AdminOrderDetailsPage'
+import AdminInventoryPage from './features/adminProductManagement/pages/AdminInventoryPage'
 import ErrorPage from './components/common/ErrorPage'
 import ErrorBoundary from './components/common/ErrorBoundary'
 import PageLoader from './components/common/PageLoader'
@@ -168,6 +178,62 @@ function App() {
                             }
                         />
                         <Route
+                            path="/checkout"
+                            element={
+                                <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
+                                    <CheckoutPage />
+                                </ProtectedUserRoute>
+                            }
+                        />
+                        <Route
+                            path="/order-success/:orderId"
+                            element={
+                                <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
+                                    <OrderSuccessPage />
+                                </ProtectedUserRoute>
+                            }
+                        />
+                        <Route
+                            path="/order-failed"
+                            element={
+                                <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
+                                    <OrderFailedPage />
+                                </ProtectedUserRoute>
+                            }
+                        />
+                        <Route
+                            path="/orders"
+                            element={
+                                <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
+                                    <OrderPage />
+                                </ProtectedUserRoute>
+                            }
+                        />
+                        <Route
+                            path="/orders/:orderId"
+                            element={
+                                <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
+                                    <OrderDetailsPage />
+                                </ProtectedUserRoute>
+                            }
+                        />
+                        <Route
+                            path="/orders/:orderId/review"
+                            element={
+                                <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
+                                    <WriteReviewPage />
+                                </ProtectedUserRoute>
+                            }
+                        />
+                        <Route
+                            path="/reviews"
+                            element={
+                                <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
+                                    <MyReviewsPage />
+                                </ProtectedUserRoute>
+                            }
+                        />
+                        <Route
                             path="/profile"
                             element={
                                 <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
@@ -289,6 +355,39 @@ function App() {
                                     isAdminAuthenticated={isAdminAuthenticated}
                                 >
                                     <AdminAddProductPage />
+                                </ProtectedAdminRoute>
+                            }
+                        />
+                        <Route
+                            path="/admin/orders"
+                            element={
+                                <ProtectedAdminRoute
+                                    sessionLoading={sessionLoading}
+                                    isAdminAuthenticated={isAdminAuthenticated}
+                                >
+                                    <AdminOrdersPage />
+                                </ProtectedAdminRoute>
+                            }
+                        />
+                        <Route
+                            path="/admin/orders/:orderId"
+                            element={
+                                <ProtectedAdminRoute
+                                    sessionLoading={sessionLoading}
+                                    isAdminAuthenticated={isAdminAuthenticated}
+                                >
+                                    <AdminOrderDetailsPage />
+                                </ProtectedAdminRoute>
+                            }
+                        />
+                        <Route
+                            path="/admin/inventory"
+                            element={
+                                <ProtectedAdminRoute
+                                    sessionLoading={sessionLoading}
+                                    isAdminAuthenticated={isAdminAuthenticated}
+                                >
+                                    <AdminInventoryPage />
                                 </ProtectedAdminRoute>
                             }
                         />

@@ -6,7 +6,7 @@ import {
     updateProductController,
     softDeleteProductController,
     adminGetAllProductsController
-} from "../controllers/AdminProductController.js"
+} from "../controllers/adminProductController.js"
 
 const router = express.Router()
 

@@ -17,11 +17,6 @@ const getOrCreateCart = async (userId) => {
     return cart
 }
 
-const getCartTotalQty = async (cartId) => {
-    const items = await CartItem.find({ cartId }).lean()
-    return items.reduce((sum, item) => sum + item.quantity, 0)
-}
-
 export const getCartService = async (userId) => {
     const cart = await getOrCreateCart(userId)
 
@@ -81,10 +76,7 @@ export const getCartService = async (userId) => {
     )
 
     const subtotal = formattedItems.reduce((sum, item) => sum + item.itemTotal, 0)
-    const totalItems = formattedItems.reduce(
-        (sum, item) => (item.isAvailable ? sum + item.quantity : sum),
-        0
-    )
+    const totalItems = formattedItems.filter((item) => item.isAvailable).length
     const canCheckout =
         formattedItems.length > 0 &&
         formattedItems.every((formattedItem) => formattedItem.isAvailable && !formattedItem.isOutOfStock && !formattedItem.exceedsStock)
@@ -141,11 +133,6 @@ export const addToCartService = async (userId, productId, variantId, quantity = 
 
     const cart = await getOrCreateCart(userId)
 
-    const currentTotal = await getCartTotalQty(cart._id)
-    if (currentTotal + qty > MAX_CART_TOTAL_ITEMS) {
-        throw new Error(`Maximum ${MAX_CART_TOTAL_ITEMS} products allowed in cart`)
-    }
-
     const existingItem = await CartItem.findOne({
         cartId: cart._id,
         productId,
@@ -163,6 +150,10 @@ export const addToCartService = async (userId, productId, variantId, quantity = 
         existingItem.quantity = newQty
         await existingItem.save()
     } else {
+        const distinctItemsCount = await CartItem.countDocuments({ cartId: cart._id })
+        if (distinctItemsCount >= MAX_CART_TOTAL_ITEMS) {
+            throw new Error(`Maximum ${MAX_CART_TOTAL_ITEMS} different products allowed in cart`)
+        }
         if (qty > variant.stock) {
             throw new Error(`Only ${variant.stock} units available in stock`)
         }
@@ -173,7 +164,7 @@ export const addToCartService = async (userId, productId, variantId, quantity = 
             quantity: qty,
         })
     }
-    
+
     await Wishlist.deleteOne({ userId, productId, variantId: variant._id })
 
     return await getCartService(userId)
@@ -204,12 +195,6 @@ export const updateCartItemQtyService = async (userId, cartItemId, quantity) => 
     }
     if (qty > variant.stock) {
         throw new Error(`Only ${variant.stock} units available in stock`)
-    }
-
-    const currentTotal = await getCartTotalQty(cart._id)
-    const newTotal = currentTotal - item.quantity + qty
-    if (newTotal > MAX_CART_TOTAL_ITEMS) {
-        throw new Error(`Maximum ${MAX_CART_TOTAL_ITEMS} products allowed in cart`)
     }
 
     item.quantity = qty

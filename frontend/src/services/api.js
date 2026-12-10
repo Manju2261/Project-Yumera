@@ -33,7 +33,7 @@ api.interceptors.response.use(
                 requestUrl.startsWith('/wishlist') ||
                 requestUrl.startsWith('/auth/profile') ||
                 requestUrl.startsWith('/auth/change-password') ||
-                requestUrl.startsWith('/auth/change-email/')
+                requestUrl.includes('/auth/change-email/')
 
             if (isAdminRequest || isUserRequest) {
                 originalRequest._retry = true

@@ -56,6 +56,22 @@ function ProfileSidebar() {
                     <span>My Addresses</span>
                 </Link>
 
+                <Link
+                    to="/orders"
+                    className={`sidebar-nav-item ${location.pathname.startsWith('/orders') ? 'active' : ''}`}
+                >
+                    <span className="sidebar-nav-icon">📦</span>
+                    <span>My Orders</span>
+                </Link>
+
+                <Link
+                    to="/reviews"
+                    className={`sidebar-nav-item ${location.pathname.startsWith('/reviews') ? 'active' : ''}`}
+                >
+                    <span className="sidebar-nav-icon">⭐</span>
+                    <span>My Reviews</span>
+                </Link>
+
                 {!isGoogleUser && (
                     <>
                         <Link
