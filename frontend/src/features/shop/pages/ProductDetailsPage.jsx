@@ -33,14 +33,37 @@ function ProductDetailsPage() {
     const [quantity, setQuantity] = useState(1)
     const [wishlistItems, setWishlistItems] = useState([])
     const [actionMessage, setActionMessage] = useState("")
+    const [reviewData, setReviewData] = useState({
+        reviews: [],
+        averageRating: 0,
+        totalReviews: 0,
+        ratingBreakdown: [
+            { star: 5, percent: 0 },
+            { star: 4, percent: 0 },
+            { star: 3, percent: 0 },
+            { star: 2, percent: 0 },
+            { star: 1, percent: 0 },
+        ],
+    })
 
     // ---------------- 1. LOAD PRODUCT DETAILS ----------------
     useEffect(() => {
         const fetchProductDetails = async () => {
             setLoading(true)
             try {
-                const response = await api.get(`/products/${id}`)
+                const [response, reviewRes] = await Promise.all([
+                    api.get(`/products/${id}`),
+                    api.get(`/reviews/product/${id}`).catch(() => ({ data: null })),
+                ])
                 const fetchedProduct = response.data.product
+                if (reviewRes.data) {
+                    setReviewData({
+                        reviews: reviewRes.data.reviews || [],
+                        averageRating: reviewRes.data.averageRating || 0,
+                        totalReviews: reviewRes.data.totalReviews || 0,
+                        ratingBreakdown: reviewRes.data.ratingBreakdown || [],
+                    })
+                }
                 setProduct(fetchedProduct)
                 setRelatedProducts(response.data.relatedProducts || [])
                 setActiveImage(fetchedProduct.images?.[0] || fetchedProduct.imageUrl || "")
@@ -254,8 +277,15 @@ function ProductDetailsPage() {
                         </p>
 
                         <div className="pdp-rating-row">
-                            <span className="pdp-stars">★★★★★</span>
-                            <span className="pdp-rating-text">4.8 (Customer Reviews)</span>
+                            <span className="pdp-stars">
+                                {"★".repeat(Math.round(reviewData.averageRating || 0))}
+                                {"☆".repeat(5 - Math.round(reviewData.averageRating || 0))}
+                            </span>
+                            <span className="pdp-rating-text">
+                                {reviewData.totalReviews > 0
+                                    ? `${reviewData.averageRating} (${reviewData.totalReviews} Reviews)`
+                                    : "No reviews yet"}
+                            </span>
                         </div>
 
                         <div className="pdp-price-row">
@@ -341,21 +371,22 @@ function ProductDetailsPage() {
                     <aside className="pdp-reviews-card">
                         <h3>Customer Reviews</h3>
                         <div className="pdp-reviews-score">
-                            <span className="score-num">4.8</span>
+                            <span className="score-num">
+                                {reviewData.totalReviews > 0 ? reviewData.averageRating : "0.0"}
+                            </span>
                             <div>
-                                <div className="pdp-stars">★★★★★</div>
-                                <span className="score-sub">Verified YUMERA Ratings</span>
+                                <div className="pdp-stars">
+                                    {"★".repeat(Math.round(reviewData.averageRating || 0))}
+                                    {"☆".repeat(5 - Math.round(reviewData.averageRating || 0))}
+                                </div>
+                                <span className="score-sub">
+                                    {reviewData.totalReviews} Verified {reviewData.totalReviews === 1 ? "Rating" : "Ratings"}
+                                </span>
                             </div>
                         </div>
 
                         <div className="pdp-rating-bars">
-                            {[
-                                { star: 5, percent: 85 },
-                                { star: 4, percent: 10 },
-                                { star: 3, percent: 3 },
-                                { star: 2, percent: 1 },
-                                { star: 1, percent: 1 }
-                            ].map((ratingRow) => (
+                            {reviewData.ratingBreakdown.map((ratingRow) => (
                                 <div className="pdp-bar-row" key={ratingRow.star}>
                                     <span>{ratingRow.star} ★</span>
                                     <div className="pdp-bar-track">
@@ -366,9 +397,33 @@ function ProductDetailsPage() {
                             ))}
                         </div>
 
-                        <p className="pdp-reviews-note">
-                            Reviews from verified buyers will appear here once orders are reviewed.
-                        </p>
+                        {reviewData.reviews.length === 0 ? (
+                            <p className="pdp-reviews-note">
+                                Reviews from verified buyers will appear here once orders are reviewed.
+                            </p>
+                        ) : (
+                            <div className="pdp-reviews-list">
+                                {reviewData.reviews.map((rev) => (
+                                    <div key={rev._id} className="pdp-review-item">
+                                        <div className="pdp-review-top">
+                                            <strong>{rev.userId?.name || "Verified Buyer"}</strong>
+                                            <span className="pdp-stars">
+                                                {"★".repeat(rev.rating)}
+                                                {"☆".repeat(5 - rev.rating)}
+                                            </span>
+                                        </div>
+                                        <p className="pdp-review-comment">&ldquo;{rev.comment}&rdquo;</p>
+                                        <span className="pdp-review-date">
+                                            {new Date(rev.createdAt).toLocaleDateString("en-IN", {
+                                                day: "numeric",
+                                                month: "short",
+                                                year: "numeric",
+                                            })}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
                     </aside>
                 </section>
 

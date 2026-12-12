@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
 import { adminLogout } from '../features/authentication/authSlice'
 import api from '../services/api'
+import ConfirmationModal from '../components/common/ConfirmationModal'
 import './AdminLayout.css'
 
 const NAV_ITEMS = [
@@ -47,22 +48,12 @@ const NAV_ITEMS = [
                 <path d="M16 10a4 4 0 0 1-8 0" />
             </svg>
         )
-    },
-    {
-        label: 'Inventory',
-        path: '/admin/inventory',
-        icon: (
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-                <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-                <line x1="12" y1="22.08" x2="12" y2="12" />
-            </svg>
-        )
     }
 ]
 
 function AdminLayout({ children }) {
     const [sidebarOpen, setSidebarOpen] = useState(false)
+    const [showLogoutModal, setShowLogoutModal] = useState(false)
     const location = useLocation()
     const navigate = useNavigate()
     const dispatch = useDispatch()
@@ -112,7 +103,7 @@ function AdminLayout({ children }) {
                     <button
                         type="button"
                         className="admin-logout-btn"
-                        onClick={handleLogout}
+                        onClick={() => setShowLogoutModal(true)}
                     >
                         <span className="nav-icon">
                             <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
@@ -138,6 +129,14 @@ function AdminLayout({ children }) {
                 </div>
                 {children}
             </main>
+
+            {showLogoutModal && (
+                <ConfirmationModal
+                    message="Do you want to logout from the admin panel?"
+                    onConfirm={handleLogout}
+                    onCancel={() => setShowLogoutModal(false)}
+                />
+            )}
         </div>
     )
 }

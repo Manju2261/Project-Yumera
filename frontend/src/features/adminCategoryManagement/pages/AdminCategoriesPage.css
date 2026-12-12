@@ -275,16 +275,23 @@
     font-size: 14px;
 }
 
+/* Remove bottom radius when pagination sits directly below table */
+.admin-table-card:has(+ .admin-pagination) {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
 /* Pagination (Matching User Management Page) */
 .admin-pagination {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 16px;
+    margin-top: -20px;
     padding: 14px 20px;
     background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    border-top: none;
+    border-radius: 0 0 12px 12px;
 }
 
 .admin-pagination span {

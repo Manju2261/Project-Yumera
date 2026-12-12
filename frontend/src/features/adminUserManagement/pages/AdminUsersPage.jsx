@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import api from '../../../services/api'
 import AdminLayout from '../../../layouts/AdminLayout'
 import ConfirmationModal from '../../../components/common/ConfirmationModal'
+import DebouncedSearch from '../../../components/common/DebouncedSearch'
 import './AdminUsersPage.css'
 
 // Admin user management page
@@ -17,8 +18,14 @@ function AdminUsersPage() {
     const [serverError, setServerError] = useState('')
 
     const [searchTerm, setSearchTerm] = useState('')
+    const [searchKey, setSearchKey] = useState(0)
     const [currentPage, setCurrentPage] = useState(1)
     const [selectedUserId, setSelectedUserId] = useState(null)
+
+    const handleDebouncedSearch = useCallback((value) => {
+        setSearchTerm(value)
+        setCurrentPage(1)
+    }, [])
 
     // API call
     useEffect(() => {
@@ -117,14 +124,10 @@ function AdminUsersPage() {
                 {/* Search & Actions Bar */}
                 <div className="admin-actions-bar">
                     <div className="admin-search-box">
-                        <input
-                            type="text"
+                        <DebouncedSearch
+                            key={searchKey}
                             placeholder="Search users by name or email..."
-                            value={searchTerm}
-                            onChange={(event) => {
-                                setSearchTerm(event.target.value)
-                                setCurrentPage(1)
-                            }}
+                            onSearch={handleDebouncedSearch}
                         />
                     </div>
 
@@ -134,6 +137,7 @@ function AdminUsersPage() {
                             className="admin-clear-btn"
                             onClick={() => {
                                 setSearchTerm('')
+                                setSearchKey((prev) => prev + 1)
                                 setCurrentPage(1)
                             }}
                         >

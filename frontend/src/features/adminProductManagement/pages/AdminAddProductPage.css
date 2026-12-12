@@ -217,3 +217,80 @@
     gap: 8px;
     white-space: nowrap;
 }
+
+.admin-success-banner {
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+
+.variant-stock-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.variant-stock-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.variant-size-tag {
+    min-width: 44px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #102a43;
+}
+
+.variant-stock-pill {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    min-width: 78px;
+    text-align: center;
+}
+
+.variant-stock-pill.in {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.variant-stock-pill.low {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.variant-stock-pill.out {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.variant-stock-input {
+    width: 60px;
+    padding: 4px 6px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.variant-update-btn {
+    padding: 4px 10px;
+    border: none;
+    border-radius: 6px;
+    background: #0f2942;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.variant-update-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

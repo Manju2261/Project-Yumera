@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom"
 import api from "../../../services/api"
 import Navbar from "../../../components/common/Navbar"
 import Footer from "../../../components/common/Footer"
+import ConfirmationModal from "../../../components/common/ConfirmationModal"
 import "./Checkout.css"
 
 const INITIAL_ADDRESS_FORM = {
@@ -33,12 +34,14 @@ function CheckoutPage() {
 
     const [loading, setLoading] = useState(true)
     const [placingOrder, setPlacingOrder] = useState(false)
+    const [showConfirmOrderModal, setShowConfirmOrderModal] = useState(false)
     const [errorMsg, setErrorMsg] = useState("")
 
     // Address Add/Edit Form States
     const [showAddressForm, setShowAddressForm] = useState(false)
     const [editingAddressId, setEditingAddressId] = useState(null)
     const [addressForm, setAddressForm] = useState(INITIAL_ADDRESS_FORM)
+    const [addressErrors, setAddressErrors] = useState({})
     const [savingAddress, setSavingAddress] = useState(false)
 
     useEffect(() => {
@@ -71,9 +74,107 @@ function CheckoutPage() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
+    const validateAddressField = (fieldName, value) => {
+        const trimmed = (value || "").trim()
+
+        if (fieldName === "fullName") {
+            if (!trimmed) return "Full name is required"
+            if (trimmed.length < 2) return "Full name must be at least 2 characters"
+            if (trimmed.length > 50) return "Full name cannot exceed 50 characters"
+            if (!/^[A-Za-z\s]+$/.test(trimmed)) return "Name should contain only letters"
+            return ""
+        }
+
+        if (fieldName === "phone") {
+            if (!trimmed) return "Phone number is required"
+            if (!/^[6-9]\d{9}$/.test(trimmed)) {
+                return "Enter a valid 10-digit Indian phone number (starting with 6-9)"
+            }
+            return ""
+        }
+
+        if (fieldName === "addressLine") {
+            if (!trimmed) return "Address is required"
+            if (trimmed.length < 5) return "Address must be at least 5 characters"
+            if (trimmed.length > 100) return "Address cannot exceed 100 characters"
+            return ""
+        }
+
+        if (fieldName === "city") {
+            if (!trimmed) return "City is required"
+            if (trimmed.length < 2) return "City must be at least 2 characters"
+            if (!/^[A-Za-z\s]+$/.test(trimmed)) return "City should contain only letters"
+            return ""
+        }
+
+        if (fieldName === "state") {
+            if (!trimmed) return "State is required"
+            if (trimmed.length < 2) return "State must be at least 2 characters"
+            if (!/^[A-Za-z\s]+$/.test(trimmed)) return "State should contain only letters"
+            return ""
+        }
+
+        if (fieldName === "pincode") {
+            if (!trimmed) return "Pincode is required"
+            if (!/^[1-9][0-9]{5}$/.test(trimmed)) {
+                return "Enter a valid 6-digit Indian pincode"
+            }
+            return ""
+        }
+
+        return ""
+    }
+
+    const handleAddressFieldChange = async (fieldName, value) => {
+        setAddressForm((prev) => ({ ...prev, [fieldName]: value }))
+
+        if (addressErrors[fieldName]) {
+            setAddressErrors((prev) => ({
+                ...prev,
+                [fieldName]: validateAddressField(fieldName, value),
+            }))
+        }
+
+        if (fieldName === "pincode") {
+            const pin = value.trim()
+            if (pin.length === 6 && /^[1-9][0-9]{5}$/.test(pin)) {
+                try {
+                    const res = await fetch(`https://api.postalpincode.in/pincode/${pin}`)
+                    const data = await res.json()
+                    const detectedState = data?.[0]?.Status === "Success"
+                        ? data[0]?.PostOffice?.[0]?.State
+                        : ""
+                    if (detectedState) {
+                        setAddressForm((prev) => ({ ...prev, state: detectedState }))
+                        setAddressErrors((prev) => ({ ...prev, state: "" }))
+                    }
+                } catch (err) {
+                    console.error("Pincode fetch error:", err)
+                }
+            }
+        }
+    }
+
+    const handleAddressFieldBlur = (fieldName) => {
+        setAddressErrors((prev) => ({
+            ...prev,
+            [fieldName]: validateAddressField(fieldName, addressForm[fieldName]),
+        }))
+    }
+
+    const allowDigitsOnly = (event) => {
+        if (
+            !/[0-9]/.test(event.key) &&
+            !["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight"].includes(event.key)
+        ) {
+            event.preventDefault()
+        }
+    }
+
     const openAddAddress = () => {
         setEditingAddressId(null)
         setAddressForm(INITIAL_ADDRESS_FORM)
+        setAddressErrors({})
         setShowAddressForm(true)
     }
 
@@ -88,19 +189,42 @@ function CheckoutPage() {
             pincode: address.pincode || "",
             isDefault: Boolean(address.isDefault),
         })
+        setAddressErrors({})
         setShowAddressForm(true)
     }
 
     const handleSaveAddress = async (event) => {
         event.preventDefault()
+        const fields = ["fullName", "phone", "addressLine", "city", "state", "pincode"]
+        const nextErrors = {}
+        fields.forEach((field) => {
+            const msg = validateAddressField(field, addressForm[field])
+            if (msg) nextErrors[field] = msg
+        })
+
+        if (Object.keys(nextErrors).length > 0) {
+            setAddressErrors(nextErrors)
+            return
+        }
+
+        const payload = {
+            fullName: addressForm.fullName.trim(),
+            phone: addressForm.phone.trim(),
+            addressLine: addressForm.addressLine.trim(),
+            city: addressForm.city.trim(),
+            state: addressForm.state.trim(),
+            pincode: addressForm.pincode.trim(),
+            isDefault: addressForm.isDefault,
+        }
+
         setErrorMsg("")
         setSavingAddress(true)
         try {
             if (editingAddressId) {
-                const res = await api.patch(`/user/addresses/${editingAddressId}`, addressForm)
+                const res = await api.patch(`/user/addresses/${editingAddressId}`, payload)
                 setAddresses(res.data.addresses || [])
             } else {
-                const res = await api.post("/user/addresses", addressForm)
+                const res = await api.post("/user/addresses", payload)
                 const updatedAddresses = res.data.addresses || []
                 setAddresses(updatedAddresses)
                 const newest = updatedAddresses[updatedAddresses.length - 1]
@@ -108,6 +232,7 @@ function CheckoutPage() {
             }
             setShowAddressForm(false)
             setEditingAddressId(null)
+            setAddressErrors({})
         } catch (error) {
             setErrorMsg(error.response?.data?.message || "Failed to save address")
         } finally {
@@ -132,6 +257,7 @@ function CheckoutPage() {
             return
         }
 
+        setShowConfirmOrderModal(false)
         setErrorMsg("")
         setPlacingOrder(true)
         try {
@@ -267,53 +393,91 @@ function CheckoutPage() {
                                         + ADD NEW ADDRESS
                                     </button>
                                 ) : (
-                                    <form className="chk-addr-form" onSubmit={handleSaveAddress}>
+                                    <form className="chk-addr-form" onSubmit={handleSaveAddress} noValidate>
                                         <h3>{editingAddressId ? "Edit Address" : "Add New Address"}</h3>
                                         <div className="chk-form-row">
-                                            <input
-                                                type="text"
-                                                placeholder="Full Name"
-                                                required
-                                                value={addressForm.fullName}
-                                                onChange={(e) => setAddressForm({ ...addressForm, fullName: e.target.value })}
-                                            />
-                                            <input
-                                                type="text"
-                                                placeholder="Phone Number"
-                                                required
-                                                value={addressForm.phone}
-                                                onChange={(e) => setAddressForm({ ...addressForm, phone: e.target.value })}
-                                            />
+                                            <div className="chk-field-group">
+                                                <input
+                                                    type="text"
+                                                    maxLength={50}
+                                                    placeholder="Full Name"
+                                                    value={addressForm.fullName}
+                                                    onChange={(e) => handleAddressFieldChange("fullName", e.target.value)}
+                                                    onBlur={() => handleAddressFieldBlur("fullName")}
+                                                />
+                                                {addressErrors.fullName && (
+                                                    <p className="chk-field-error">{addressErrors.fullName}</p>
+                                                )}
+                                            </div>
+                                            <div className="chk-field-group">
+                                                <input
+                                                    type="tel"
+                                                    maxLength={10}
+                                                    placeholder="10-digit Phone Number"
+                                                    onKeyDown={allowDigitsOnly}
+                                                    value={addressForm.phone}
+                                                    onChange={(e) => handleAddressFieldChange("phone", e.target.value)}
+                                                    onBlur={() => handleAddressFieldBlur("phone")}
+                                                />
+                                                {addressErrors.phone && (
+                                                    <p className="chk-field-error">{addressErrors.phone}</p>
+                                                )}
+                                            </div>
                                         </div>
-                                        <input
-                                            type="text"
-                                            placeholder="House No, Street, Landmark"
-                                            required
-                                            value={addressForm.addressLine}
-                                            onChange={(e) => setAddressForm({ ...addressForm, addressLine: e.target.value })}
-                                        />
+                                        <div className="chk-field-group">
+                                            <input
+                                                type="text"
+                                                maxLength={100}
+                                                placeholder="House No, Street, Landmark"
+                                                value={addressForm.addressLine}
+                                                onChange={(e) => handleAddressFieldChange("addressLine", e.target.value)}
+                                                onBlur={() => handleAddressFieldBlur("addressLine")}
+                                            />
+                                            {addressErrors.addressLine && (
+                                                <p className="chk-field-error">{addressErrors.addressLine}</p>
+                                            )}
+                                        </div>
                                         <div className="chk-form-row">
-                                            <input
-                                                type="text"
-                                                placeholder="City"
-                                                required
-                                                value={addressForm.city}
-                                                onChange={(e) => setAddressForm({ ...addressForm, city: e.target.value })}
-                                            />
-                                            <input
-                                                type="text"
-                                                placeholder="State"
-                                                required
-                                                value={addressForm.state}
-                                                onChange={(e) => setAddressForm({ ...addressForm, state: e.target.value })}
-                                            />
-                                            <input
-                                                type="text"
-                                                placeholder="Pincode"
-                                                required
-                                                value={addressForm.pincode}
-                                                onChange={(e) => setAddressForm({ ...addressForm, pincode: e.target.value })}
-                                            />
+                                            <div className="chk-field-group">
+                                                <input
+                                                    type="text"
+                                                    maxLength={50}
+                                                    placeholder="City"
+                                                    value={addressForm.city}
+                                                    onChange={(e) => handleAddressFieldChange("city", e.target.value)}
+                                                    onBlur={() => handleAddressFieldBlur("city")}
+                                                />
+                                                {addressErrors.city && (
+                                                    <p className="chk-field-error">{addressErrors.city}</p>
+                                                )}
+                                            </div>
+                                            <div className="chk-field-group">
+                                                <input
+                                                    type="text"
+                                                    maxLength={50}
+                                                    placeholder="State"
+                                                    value={addressForm.state}
+                                                    onChange={(e) => handleAddressFieldChange("state", e.target.value)}
+                                                    onBlur={() => handleAddressFieldBlur("state")}
+                                                />
+                                                {addressErrors.state && (
+                                                    <p className="chk-field-error">{addressErrors.state}</p>
+                                                )}
+                                            </div>
+                                            <div className="chk-field-group">
+                                                <input
+                                                    type="text"
+                                                    maxLength={6}
+                                                    placeholder="6-digit Pincode"
+                                                    onKeyDown={allowDigitsOnly}
+                                                    value={addressForm.pincode}
+                                                    onChange={(e) => handleAddressFieldChange("pincode", e.target.value)}
+                                                    onBlur={() => handleAddressFieldBlur("pincode")}
+                                                />
+                                                {addressErrors.pincode && (
+                                                    <p className="chk-field-error">{addressErrors.pincode}</p>
+                                                )}
+                                            </div>
                                         </div>
                                         <label className="chk-checkbox-row">
                                             <input
@@ -330,7 +494,10 @@ function CheckoutPage() {
                                             <button
                                                 type="button"
                                                 className="chk-outline-btn"
-                                                onClick={() => setShowAddressForm(false)}
+                                                onClick={() => {
+                                                    setShowAddressForm(false)
+                                                    setAddressErrors({})
+                                                }}
                                             >
                                                 CANCEL
                                             </button>
@@ -410,7 +577,7 @@ function CheckoutPage() {
                                 type="button"
                                 className="chk-primary-btn chk-full"
                                 disabled={placingOrder || !selectedAddressId}
-                                onClick={handlePlaceOrder}
+                                onClick={() => setShowConfirmOrderModal(true)}
                             >
                                 {placingOrder ? "PLACING ORDER..." : `PLACE ORDER — ₹${summary.total} →`}
                             </button>
@@ -418,6 +585,14 @@ function CheckoutPage() {
                     </div>
                 )}
             </main>
+
+            {showConfirmOrderModal && (
+                <ConfirmationModal
+                    message={`Confirm Cash on Delivery order for ₹${summary.total}?`}
+                    onConfirm={handlePlaceOrder}
+                    onCancel={() => setShowConfirmOrderModal(false)}
+                />
+            )}
 
             <Footer />
         </div>

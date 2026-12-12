@@ -26,6 +26,8 @@ function ShopPage({ defaultCategoryName = "" }) {
     const [selectedSubcategory, setSelectedSubcategory] = useState("")
     const [minPrice, setMinPrice] = useState("")
     const [maxPrice, setMaxPrice] = useState("")
+    const [debouncedMinPrice, setDebouncedMinPrice] = useState("")
+    const [debouncedMaxPrice, setDebouncedMaxPrice] = useState("")
     const [filtersReady, setFiltersReady] = useState(!defaultCategoryName)
 
     // Sorting
@@ -125,11 +127,31 @@ function ShopPage({ defaultCategoryName = "" }) {
         minPrice !== "" && maxPrice !== "" && Number(minPrice) >= Number(maxPrice)
             ? "Min price cannot exceed Max price"
             : ""
+
+    useEffect(() => {
+        if (priceRangeError) return
+        if (minPrice === debouncedMinPrice && maxPrice === debouncedMaxPrice) return
+
+        const timer = setTimeout(() => {
+            setDebouncedMinPrice(minPrice)
+            setDebouncedMaxPrice(maxPrice)
+            setPage(1)
+        }, 800)
+
+        return () => clearTimeout(timer)
+    }, [minPrice, maxPrice, debouncedMinPrice, debouncedMaxPrice, priceRangeError])
     //-------------------------------------------------------------------------------------
     // PRODUCTS (Search, Filter, Sorting, Pagination)
 
     useEffect(() => {
-        if (!filtersReady || priceRangeError) return
+        if (!filtersReady) return
+        if (
+            debouncedMinPrice !== "" &&
+            debouncedMaxPrice !== "" &&
+            Number(debouncedMinPrice) >= Number(debouncedMaxPrice)
+        ) {
+            return
+        }
 
         const fetchProducts = async () => {
             setLoading(true)
@@ -142,8 +164,8 @@ function ShopPage({ defaultCategoryName = "" }) {
                 if (search) params.search = search
                 if (selectedCategory) params.category = selectedCategory
                 if (selectedSubcategory) params.subcategory = selectedSubcategory
-                if (minPrice !== "") params.minPrice = minPrice
-                if (maxPrice !== "") params.maxPrice = maxPrice
+                if (debouncedMinPrice !== "") params.minPrice = debouncedMinPrice
+                if (debouncedMaxPrice !== "") params.maxPrice = debouncedMaxPrice
 
                 const response = await api.get("/products", { params })
                 setProducts(response.data.products || [])
@@ -157,7 +179,8 @@ function ShopPage({ defaultCategoryName = "" }) {
             }
         }
         fetchProducts()
-    }, [filtersReady, search, selectedCategory, selectedSubcategory, minPrice, maxPrice, priceRangeError, sort, page])
+    }, [filtersReady, search, selectedCategory, selectedSubcategory, debouncedMinPrice, debouncedMaxPrice, sort, page])
+
     //-----------------------------------------------------------------------------
     // SEARCH 
 
@@ -195,7 +218,6 @@ function ShopPage({ defaultCategoryName = "" }) {
     const handlePriceChange = (setterFunction, value) => {
         if (value !== "" && Number(value) < 0) return
         setterFunction(value)
-        setPage(1)
     }
 
     const handleResetFilters = () => {
@@ -205,6 +227,8 @@ function ShopPage({ defaultCategoryName = "" }) {
         setSelectedSubcategory("")
         setMinPrice("")
         setMaxPrice("")
+        setDebouncedMinPrice("")
+        setDebouncedMaxPrice("")
         setSort("newest")
         setPage(1)
     }

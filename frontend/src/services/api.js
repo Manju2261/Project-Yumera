@@ -6,6 +6,9 @@ const api = axios.create({
     // HttpOnly Refresh Token share with browser
 })
 
+let adminRefreshPromise = null
+let userRefreshPromise = null
+
 // Axios Interceptor - When access token expires
 api.interceptors.response.use(
     (response) => response,
@@ -31,6 +34,8 @@ api.interceptors.response.use(
                 requestUrl.startsWith('/user/') ||
                 requestUrl.startsWith('/cart') ||
                 requestUrl.startsWith('/wishlist') ||
+                requestUrl.startsWith('/orders') ||
+                requestUrl.startsWith('/reviews') ||
                 requestUrl.startsWith('/auth/profile') ||
                 requestUrl.startsWith('/auth/change-password') ||
                 requestUrl.includes('/auth/change-email/')
@@ -39,11 +44,21 @@ api.interceptors.response.use(
                 originalRequest._retry = true
 
                 try {
-                    const refreshEndpoint = isAdminRequest
-                        ? '/admin/refresh'
-                        : '/auth/refresh'
-
-                    await api.post(refreshEndpoint)
+                    if (isAdminRequest) {
+                        if (!adminRefreshPromise) {
+                            adminRefreshPromise = api.post('/admin/refresh').finally(() => {
+                                adminRefreshPromise = null
+                            })
+                        }
+                        await adminRefreshPromise
+                    } else {
+                        if (!userRefreshPromise) {
+                            userRefreshPromise = api.post('/auth/refresh').finally(() => {
+                                userRefreshPromise = null
+                            })
+                        }
+                        await userRefreshPromise
+                    }
 
                     return api(originalRequest)
                 } catch (refreshError) {

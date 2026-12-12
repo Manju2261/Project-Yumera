@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import api from "../../../services/api"
 import ProfileLayout from "../../userProfile/components/ProfileLayout"
 import DebouncedSearch from "../../../components/common/DebouncedSearch"
@@ -8,11 +8,13 @@ import "./Order.css"
 const ORDERS_PER_PAGE = 5
 
 function OrderPage() {
+    const navigate = useNavigate()
     const [orders, setOrders] = useState([])
     const [searchText, setSearchText] = useState("")
-    const [searchKey, setSearchKey] = useState(0)
+    const [statusFilter, setStatusFilter] = useState("all")
     const [currentPage, setCurrentPage] = useState(1)
     const [loading, setLoading] = useState(true)
+    const [buyingOrderId, setBuyingOrderId] = useState(null)
     const [errorMsg, setErrorMsg] = useState("")
 
     useEffect(() => {
@@ -46,21 +48,48 @@ function OrderPage() {
     }, [searchText])
 
     const handleDebouncedSearch = (value) => {
+        if (value === searchText) return
         setLoading(true)
         setSearchText(value)
         setCurrentPage(1)
     }
 
-    const handleClearSearch = () => {
-        setLoading(true)
-        setSearchText("")
-        setSearchKey((prev) => prev + 1)
-        setCurrentPage(1)
+    const handleBuyAgain = async (order) => {
+        setBuyingOrderId(order._id)
+        setErrorMsg("")
+        let addedCount = 0
+
+        for (const item of order.items || []) {
+            try {
+                await api.post("/cart/add", {
+                    productId: item.productId,
+                    variantId: item.variantId,
+                    quantity: item.quantity,
+                })
+                addedCount += 1
+            } catch (error) {
+                console.error("Buy again failed for item:", item.name, error)
+            }
+        }
+
+        setBuyingOrderId(null)
+
+        if (addedCount > 0) {
+            window.dispatchEvent(new Event("updateNavbarCounts"))
+            navigate("/cart")
+        } else {
+            setErrorMsg("Could not add items from this order to cart. They may be out of stock.")
+        }
     }
 
-    const totalPages = Math.max(1, Math.ceil(orders.length / ORDERS_PER_PAGE))
+    const filteredOrders =
+        statusFilter === "all"
+            ? orders
+            : orders.filter((order) => order.status === statusFilter)
+
+    const totalPages = Math.max(1, Math.ceil(filteredOrders.length / ORDERS_PER_PAGE))
     const startIndex = (currentPage - 1) * ORDERS_PER_PAGE
-    const paginatedOrders = orders.slice(startIndex, startIndex + ORDERS_PER_PAGE)
+    const paginatedOrders = filteredOrders.slice(startIndex, startIndex + ORDERS_PER_PAGE)
 
     return (
         <ProfileLayout
@@ -70,20 +99,40 @@ function OrderPage() {
             <div className="profile-card-section">
                 <div className="ord-search-form">
                     <DebouncedSearch
-                        key={searchKey}
                         placeholder="Search by Order ID or Perfume..."
                         onSearch={handleDebouncedSearch}
                     />
-                    {searchText && (
-                        <button
-                            type="button"
-                            className="ord-btn-outline"
-                            onClick={handleClearSearch}
-                        >
-                            CLEAR
-                        </button>
-                    )}
+                    <select
+                        className="ord-status-select"
+                        value={statusFilter}
+                        onChange={(event) => {
+                            setStatusFilter(event.target.value)
+                            setCurrentPage(1)
+                        }}
+                    >
+                        <option value="all">All Statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="processing">Processing</option>
+                        <option value="shipped">Shipped</option>
+                        <option value="out for delivery">Out for Delivery</option>
+                        <option value="delivered">Delivered</option>
+                        <option value="cancelled">Cancelled</option>
+                        <option value="return requested">Return Requested</option>
+                        <option value="return approved">Return Approved</option>
+                        <option value="return rejected">Return Rejected</option>
+                        <option value="picked up">Picked Up</option>
+                        <option value="refund processing">Refund Processing</option>
+                        <option value="refunded">Refunded</option>
+                    </select>
                 </div>
+
+                {!loading && (
+                    <p className="ord-count-text">
+                        Showing {filteredOrders.length}{" "}
+                        {filteredOrders.length === 1 ? "order" : "orders"}
+                        {statusFilter !== "all" ? ` (${orders.length} total)` : ""}
+                    </p>
+                )}
 
                 {errorMsg && <div className="ord-alert">{errorMsg}</div>}
 
@@ -133,9 +182,19 @@ function OrderPage() {
                                             <span>Total:</span>
                                             <strong>₹{order.total}</strong>
                                         </div>
-                                        <Link to={`/orders/${order._id}`} className="ord-btn-primary">
-                                            VIEW DETAILS
-                                        </Link>
+                                        <div className="ord-card-actions">
+                                            <button
+                                                type="button"
+                                                className="ord-btn-outline"
+                                                disabled={buyingOrderId === order._id}
+                                                onClick={() => handleBuyAgain(order)}
+                                            >
+                                                {buyingOrderId === order._id ? "ADDING..." : "BUY AGAIN"}
+                                            </button>
+                                            <Link to={`/orders/${order._id}`} className="ord-btn-primary">
+                                                VIEW DETAILS
+                                            </Link>
+                                        </div>
                                     </div>
                                 </div>
                             ))}
@@ -174,7 +233,7 @@ function OrderPage() {
                     </>
                 )}
             </div>
-        </ProfileLayout>
+        </ProfileLayout >
     )
 }
 

@@ -44,7 +44,21 @@ const orderItemSchema = new mongoose.Schema(
         },
         status: {
             type: String,
-            enum: ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled", "returned"],
+            enum: [
+                "pending",
+                "confirmed",
+                "processing",
+                "shipped",
+                "delivered",
+                "cancelled",
+                "return requested",
+                "return approved",
+                "return rejected",
+                "picked up",
+                "refund processing",
+                "refunded",
+                "returned",
+            ],
             default: "pending",
         },
         cancellationReason: {

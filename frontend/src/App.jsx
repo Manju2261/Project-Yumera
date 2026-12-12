@@ -35,7 +35,6 @@ import AdminProductsPage from './features/adminProductManagement/pages/AdminProd
 import AdminAddProductPage from './features/adminProductManagement/pages/AdminAddProductPage'
 import AdminOrdersPage from './features/adminOrderManagement/pages/AdminOrdersPage'
 import AdminOrderDetailsPage from './features/adminOrderManagement/pages/AdminOrderDetailsPage'
-import AdminInventoryPage from './features/adminProductManagement/pages/AdminInventoryPage'
 import ErrorPage from './components/common/ErrorPage'
 import ErrorBoundary from './components/common/ErrorBoundary'
 import PageLoader from './components/common/PageLoader'
@@ -377,17 +376,6 @@ function App() {
                                     isAdminAuthenticated={isAdminAuthenticated}
                                 >
                                     <AdminOrderDetailsPage />
-                                </ProtectedAdminRoute>
-                            }
-                        />
-                        <Route
-                            path="/admin/inventory"
-                            element={
-                                <ProtectedAdminRoute
-                                    sessionLoading={sessionLoading}
-                                    isAdminAuthenticated={isAdminAuthenticated}
-                                >
-                                    <AdminInventoryPage />
                                 </ProtectedAdminRoute>
                             }
                         />

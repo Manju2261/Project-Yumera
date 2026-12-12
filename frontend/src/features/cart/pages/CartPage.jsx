@@ -5,6 +5,8 @@ import Navbar from "../../../components/common/Navbar"
 import Footer from "../../../components/common/Footer"
 import "./CartWishlist.css"
 
+const CART_ITEMS_PER_PAGE = 5
+
 function CartPage() {
     const navigate = useNavigate()
     const [cart, setCart] = useState({
@@ -16,6 +18,7 @@ function CartPage() {
     const [loading, setLoading] = useState(true)
     const [errorMsg, setErrorMsg] = useState("")
     const [selectedIds, setSelectedIds] = useState([])
+    const [currentPage, setCurrentPage] = useState(1)
 
     useEffect(() => {
         const loadCart = async () => {
@@ -108,11 +111,25 @@ function CartPage() {
         selectedItems.length > 0 &&
         selectedItems.every((item) => item.isAvailable && !item.isOutOfStock && !item.exceedsStock)
 
+    const totalPages = Math.max(1, Math.ceil(cart.items.length / CART_ITEMS_PER_PAGE))
+    const safePage = Math.min(currentPage, totalPages)
+    const startIndex = (safePage - 1) * CART_ITEMS_PER_PAGE
+    const paginatedItems = cart.items.slice(startIndex, startIndex + CART_ITEMS_PER_PAGE)
+
     return (
         <div className="cw-page">
             <Navbar />
 
             <main className="cw-container">
+                <div className="cw-top-bar">
+                    <button type="button" className="cw-back-btn" onClick={() => navigate(-1)}>
+                        ← Back
+                    </button>
+                    <Link to="/shop" className="cw-back-link">
+                        Continue Shopping →
+                    </Link>
+                </div>
+
                 <div className="cw-header">
                     <h1>Shopping Bag</h1>
                     <p>{cart.totalItems} Items in your bag</p>
@@ -130,7 +147,7 @@ function CartPage() {
                 ) : (
                     <div className="cw-cart-layout">
                         <div className="cw-cart-list">
-                            {cart.items.map((item) => {
+                            {paginatedItems.map((item) => {
                                 const disabled = !item.isAvailable || item.isOutOfStock
                                 const maxQty = Math.min(item.stock, 10)
 
@@ -195,6 +212,30 @@ function CartPage() {
                                     </div>
                                 )
                             })}
+
+                            {totalPages > 1 && (
+                                <div className="cw-pagination">
+                                    <button
+                                        type="button"
+                                        className="cw-outline-btn"
+                                        disabled={safePage <= 1}
+                                        onClick={() => setCurrentPage(safePage - 1)}
+                                    >
+                                        Previous
+                                    </button>
+                                    <span className="cw-page-info">
+                                        Page {safePage} of {totalPages}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        className="cw-outline-btn"
+                                        disabled={safePage >= totalPages}
+                                        onClick={() => setCurrentPage(safePage + 1)}
+                                    >
+                                        Next
+                                    </button>
+                                </div>
+                            )}
                         </div>
 
                         <aside className="cw-summary-card">

@@ -360,6 +360,48 @@
     margin: 0;
 }
 
+.pdp-reviews-list {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(16, 42, 67, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.pdp-review-item {
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(16, 42, 67, 0.08);
+}
+
+.pdp-review-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.pdp-review-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: #102A43;
+    margin-bottom: 4px;
+}
+
+.pdp-review-comment {
+    margin: 0 0 4px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #486581;
+}
+
+.pdp-review-date {
+    font-size: 11px;
+    color: #829AB1;
+}
+
 /* Details Grid */
 .pdp-details-grid {
     margin-top: 48px;

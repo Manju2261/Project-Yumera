@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form"
 import api from "../../../services/api"
 import AdminLayout from "../../../layouts/AdminLayout"
 import ConfirmationModal from "../../../components/common/ConfirmationModal"
+import DebouncedSearch from "../../../components/common/DebouncedSearch"
 import "./AdminCategoriesPage.css"
 
 //.......................................................
@@ -14,9 +15,15 @@ function AdminCategoriesPage() {
     const [serverError, setServerError] = useState("")
     const [modalError, setModalError] = useState("")
     const [searchTerm, setSearchTerm] = useState("")
+    const [searchKey, setSearchKey] = useState(0)
     const [selectedCategoryId, setSelectedCategoryId] = useState("")
     const [selectedStatus, setSelectedStatus] = useState("")
     const [currentPage, setCurrentPage] = useState(1)
+
+    const handleDebouncedSearch = useCallback((value) => {
+        setSearchTerm(value)
+        setCurrentPage(1)
+    }, [])
     const [pagination, setPagination] = useState({ currentPage: 1, totalPages: 1, limit: 5 })
     const [allCategories, setAllCategories] = useState([])
     const [isFormOpen, setIsFormOpen] = useState(false)
@@ -58,6 +65,7 @@ function AdminCategoriesPage() {
     const handleTabChange = (tab) => {
         setActiveTab(tab)
         setSearchTerm("")
+        setSearchKey((prev) => prev + 1)
         setSelectedCategoryId("")
         setSelectedStatus("")
         setCurrentPage(1)
@@ -185,29 +193,12 @@ function AdminCategoriesPage() {
 
                 <div className="category-toolbar">
                     <div className="category-filters-group">
-                        <div className="admin-search-box" style={{ display: 'flex', alignItems: 'center', margin: 0 }}>
-                            <input
-                                type="text"
+                        <div className="admin-search-box" style={{ margin: 0 }}>
+                            <DebouncedSearch
+                                key={searchKey}
                                 placeholder={`Search ${activeTab}...`}
-                                value={searchTerm}
-                                onChange={(e) => {
-                                    setSearchTerm(e.target.value)
-                                    setCurrentPage(1)
-                                }}
+                                onSearch={handleDebouncedSearch}
                             />
-                            {searchTerm && (
-                                <button
-                                    type="button"
-                                    className="search-clear-btn"
-                                    onClick={() => {
-                                        setSearchTerm("")
-                                        setCurrentPage(1)
-                                    }}
-                                    aria-label="Clear search"
-                                >
-                                    ✕
-                                </button>
-                            )}
                         </div>
 
                         {activeTab === "subcategories" && (
@@ -304,21 +295,23 @@ function AdminCategoriesPage() {
 
                 {pagination.totalPages > 1 && (
                     <div className="admin-pagination">
-                        <button
-                            type="button"
-                            disabled={currentPage <= 1}
-                            onClick={() => setCurrentPage((p) => p - 1)}
-                        >
-                            Previous
-                        </button>
                         <span>Page {pagination.currentPage} of {pagination.totalPages}</span>
-                        <button
-                            type="button"
-                            disabled={currentPage >= pagination.totalPages}
-                            onClick={() => setCurrentPage((p) => p + 1)}
-                        >
-                            Next
-                        </button>
+                        <div className="pagination-controls">
+                            <button
+                                type="button"
+                                disabled={currentPage <= 1}
+                                onClick={() => setCurrentPage((p) => p - 1)}
+                            >
+                                Previous
+                            </button>
+                            <button
+                                type="button"
+                                disabled={currentPage >= pagination.totalPages}
+                                onClick={() => setCurrentPage((p) => p + 1)}
+                            >
+                                Next
+                            </button>
+                        </div>
                     </div>
                 )}
 

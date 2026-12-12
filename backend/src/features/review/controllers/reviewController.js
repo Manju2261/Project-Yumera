@@ -3,6 +3,7 @@ import {
     getOrderReviewsService,
     getUserReviewsService,
     deleteReviewService,
+    getProductReviewsService,
 } from "../services/reviewService.js"
 import HttpStatus from "../../../utils/httpStatus.js"
 
@@ -63,6 +64,21 @@ export const deleteReviewController = async (req, res) => {
         return res.status(err.statusCode || HttpStatus.INTERNAL_SERVER_ERROR).json({
             success: false,
             message: err.message || "Failed to delete review",
+        })
+    }
+}
+
+export const getProductReviewsController = async (req, res) => {
+    try {
+        const data = await getProductReviewsService(req.params.productId)
+        return res.status(HttpStatus.OK).json({
+            success: true,
+            ...data,
+        })
+    } catch (err) {
+        return res.status(err.statusCode || HttpStatus.INTERNAL_SERVER_ERROR).json({
+            success: false,
+            message: err.message || "Failed to load product reviews",
         })
     }
 }

@@ -239,7 +239,21 @@
     font-size: 16px;
 }
 
-.chk-addr-form input[type="text"] {
+.chk-field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.chk-field-error {
+    margin: 0;
+    font-size: 12px;
+    color: #DC2626;
+    font-weight: 500;
+}
+
+.chk-addr-form input[type="text"],
+.chk-addr-form input[type="tel"] {
     width: 100%;
     padding: 10px 12px;
     border: 1px solid #CBD5E1;

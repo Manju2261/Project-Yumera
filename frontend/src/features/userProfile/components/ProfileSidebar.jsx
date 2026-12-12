@@ -1,10 +1,13 @@
+import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { logout } from '../../authentication/authSlice'
 import api from '../../../services/api'
+import ConfirmationModal from '../../../components/common/ConfirmationModal'
 import './ProfileLayout.css'
 
 function ProfileSidebar() {
+    const [showLogoutModal, setShowLogoutModal] = useState(false)
     const location = useLocation()
     const navigate = useNavigate()
     const dispatch = useDispatch()
@@ -98,12 +101,20 @@ function ProfileSidebar() {
                 <button
                     type="button"
                     className="sidebar-logout-btn"
-                    onClick={handleLogout}
+                    onClick={() => setShowLogoutModal(true)}
                 >
                     <span className="sidebar-nav-icon">🚪</span>
                     <span>Logout</span>
                 </button>
             </div>
+
+            {showLogoutModal && (
+                <ConfirmationModal
+                    message="Do you want to logout from your account?"
+                    onConfirm={handleLogout}
+                    onCancel={() => setShowLogoutModal(false)}
+                />
+            )}
         </div>
     )
 }

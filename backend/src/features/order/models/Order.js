@@ -51,7 +51,21 @@ const orderSchema = new mongoose.Schema(
         },
         status: {
             type: String,
-            enum: ["pending", "processing", "shipped", "out for delivery", "delivered", "cancelled", "returned"],
+            enum: [
+                "pending",
+                "processing",
+                "shipped",
+                "out for delivery",
+                "delivered",
+                "cancelled",
+                "return requested",
+                "return approved",
+                "return rejected",
+                "picked up",
+                "refund processing",
+                "refunded",
+                "returned",
+            ],
             default: "pending",
         },
         paymentStatus: {
@@ -72,6 +86,10 @@ const orderSchema = new mongoose.Schema(
             default: "",
         },
         returnReason: {
+            type: String,
+            default: "",
+        },
+        returnRejectionReason: {
             type: String,
             default: "",
         },

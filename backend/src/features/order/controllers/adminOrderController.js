@@ -47,12 +47,12 @@ export const adminGetOrderDetailsController = async (req, res) => {
     }
 }
 
-// 3. Order Status Update ചെയ്യാൻ
+// 3. Order Status Update 
 export const adminUpdateOrderStatusController = async (req, res) => {
     try {
         const { orderId } = req.params
-        const { status } = req.body
-        const updatedOrder = await adminUpdateOrderStatusService(orderId, status)
+        const { status, reason } = req.body
+        const updatedOrder = await adminUpdateOrderStatusService(orderId, status, reason)
 
         return res.status(HttpStatus.OK).json({
             success: true,

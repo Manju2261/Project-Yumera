@@ -16,6 +16,48 @@
     flex: 1;
 }
 
+.cw-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.cw-back-btn {
+    background: transparent;
+    border: none;
+    color: #102A43;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+}
+
+.cw-back-btn:hover,
+.cw-back-link:hover {
+    text-decoration: underline;
+}
+
+.cw-back-link {
+    color: #102A43;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.cw-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 8px;
+}
+
+.cw-page-info {
+    font-size: 13px;
+    color: #486581;
+    font-weight: 600;
+}
+
 .cw-header h1 {
     font-family: 'Cormorant Garamond', 'Playfair Display', serif;
     font-size: 36px;

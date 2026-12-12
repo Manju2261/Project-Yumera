@@ -5,9 +5,12 @@ import {
     getOrderReviewsController,
     getUserReviewsController,
     deleteReviewController,
+    getProductReviewsController,
 } from "../controllers/reviewController.js"
 
 const router = express.Router()
+
+router.get("/product/:productId", getProductReviewsController)
 
 router.use(authMiddleware)
 

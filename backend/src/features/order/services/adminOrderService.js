@@ -81,13 +81,42 @@ export const adminGetOrderDetailsService = async (orderId) => {
     }
 }
 
-// 3. Order Status മാറ്റാൻ (Pending -> Shipped -> Out for Delivery -> Delivered / Cancelled)
-export const adminUpdateOrderStatusService = async (orderId, newStatus) => {
+const ALLOWED_STATUS_TRANSITIONS = {
+    pending: ["processing", "cancelled"],
+    processing: ["shipped", "cancelled"],
+    shipped: ["out for delivery", "cancelled"],
+    "out for delivery": ["delivered", "cancelled"],
+    delivered: [],
+    cancelled: [],
+    "return requested": ["return approved", "return rejected"],
+    "return approved": ["picked up"],
+    "return rejected": [],
+    "picked up": ["refund processing"],
+    "refund processing": ["refunded"],
+    refunded: [],
+    returned: [],
+}
+
+// 3. Change Order Status (Step-by-step transition + mandatory cancel reason)
+export const adminUpdateOrderStatusService = async (orderId, newStatus, reason = "") => {
     if (!mongoose.Types.ObjectId.isValid(orderId)) {
         throw new Error("Invalid order ID")
     }
 
-    const allowedStatuses = ["pending", "processing", "shipped", "out for delivery", "delivered", "cancelled"]
+    const allowedStatuses = [
+        "pending",
+        "processing",
+        "shipped",
+        "out for delivery",
+        "delivered",
+        "cancelled",
+        "return approved",
+        "return rejected",
+        "picked up",
+        "refund processing",
+        "refunded",
+        "returned",
+    ]
     if (!allowedStatuses.includes(newStatus)) {
         throw new Error("Invalid order status")
     }
@@ -97,8 +126,21 @@ export const adminUpdateOrderStatusService = async (orderId, newStatus) => {
         throw new Error("Order not found")
     }
 
-    if (order.status === "cancelled" || order.status === "returned") {
+    const nextOptions = ALLOWED_STATUS_TRANSITIONS[order.status] || []
+    if (nextOptions.length === 0) {
         throw new Error(`Cannot change status of a ${order.status} order`)
+    }
+
+    if (!nextOptions.includes(newStatus)) {
+        throw new Error(`Cannot change status directly from "${order.status}" to "${newStatus}"`)
+    }
+
+    const trimmedReason = String(reason || "").trim()
+    if (newStatus === "cancelled" && !trimmedReason) {
+        throw new Error("Cancellation reason is required")
+    }
+    if (newStatus === "return rejected" && !trimmedReason) {
+        throw new Error("Return rejection reason is required")
     }
 
     const items = await OrderItem.find({ orderId: order._id })
@@ -115,6 +157,27 @@ export const adminUpdateOrderStatusService = async (orderId, newStatus) => {
             }
         }
         order.cancelledAt = new Date()
+        order.cancellationReason = trimmedReason
+    } else if (newStatus === "return rejected") {
+        for (const item of items) {
+            if (item.status === "return requested") {
+                item.status = "return rejected"
+                await item.save()
+            }
+        }
+        order.returnRejectionReason = trimmedReason
+    } else if (newStatus === "refunded" || newStatus === "returned") {
+        for (const item of items) {
+            if (item.status !== "cancelled" && item.status !== "refunded" && item.status !== "returned") {
+                await Variant.findByIdAndUpdate(item.variantId, {
+                    $inc: { stock: item.quantity },
+                })
+                item.status = newStatus
+                item.returnedAt = new Date()
+                await item.save()
+            }
+        }
+        order.paymentStatus = "refunded"
     } else {
         for (const item of items) {
             if (item.status !== "cancelled") {

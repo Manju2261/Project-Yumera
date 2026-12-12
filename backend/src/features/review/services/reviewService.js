@@ -87,3 +87,27 @@ export const deleteReviewService = async (userId, reviewId) => {
     }
     return deletedReview
 }
+
+export const getProductReviewsService = async (productId) => {
+    const reviews = await Review.find({ productId })
+        .populate("userId", "name")
+        .sort({ createdAt: -1 })
+        .lean()
+
+    const totalReviews = reviews.length
+    const totalScore = reviews.reduce((sum, item) => sum + item.rating, 0)
+    const averageRating = totalReviews > 0 ? Number((totalScore / totalReviews).toFixed(1)) : 0
+
+    const ratingBreakdown = [5, 4, 3, 2, 1].map((star) => {
+        const count = reviews.filter((item) => item.rating === star).length
+        const percent = totalReviews > 0 ? Math.round((count / totalReviews) * 100) : 0
+        return { star, count, percent }
+    })
+
+    return {
+        reviews,
+        averageRating,
+        totalReviews,
+        ratingBreakdown,
+    }
+}

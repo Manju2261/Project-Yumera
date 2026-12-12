@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import api from "../../../services/api"
 import Navbar from "../../../components/common/Navbar"
 import Footer from "../../../components/common/Footer"
 import "./CartWishlist.css"
 
 function WishlistPage() {
+    const navigate = useNavigate()
     const [items, setItems] = useState([])
     const [loading, setLoading] = useState(true)
     const [errorMsg, setErrorMsg] = useState("")
@@ -55,6 +56,15 @@ function WishlistPage() {
             <Navbar />
 
             <main className="cw-container">
+                <div className="cw-top-bar">
+                    <button type="button" className="cw-back-btn" onClick={() => navigate(-1)}>
+                        ← Back
+                    </button>
+                    <Link to="/shop" className="cw-back-link">
+                        Continue Shopping →
+                    </Link>
+                </div>
+
                 <div className="cw-header">
                     <h1>My Wishlist</h1>
                     <p>{items.filter((item) => item.isAvailable).length} Saved Fragrances</p>

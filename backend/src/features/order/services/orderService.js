@@ -417,8 +417,13 @@ export const returnOrderService = async (userId, orderId, reason = "", selectedI
 
     for (const item of items) {
         const shouldReturn = hasSelection ? reasonMap.has(String(item._id)) : true
-        if (item.status !== "cancelled" && item.status !== "returned" && shouldReturn) {
-            item.status = "returned"
+        if (
+            item.status !== "cancelled" &&
+            item.status !== "return requested" &&
+            item.status !== "returned" &&
+            shouldReturn
+        ) {
+            item.status = "return requested"
             item.returnReason = hasSelection ? reasonMap.get(String(item._id)) : reason.trim()
             item.returnedAt = new Date()
             await item.save()
@@ -426,15 +431,17 @@ export const returnOrderService = async (userId, orderId, reason = "", selectedI
     }
 
     const remainingDelivered = items.filter(
-        (item) => item.status !== "cancelled" && item.status !== "returned"
+        (item) =>
+            item.status !== "cancelled" &&
+            item.status !== "return requested" &&
+            item.status !== "returned"
     )
     if (remainingDelivered.length === 0) {
-        order.status = "returned"
+        order.status = "return requested"
         order.returnReason = hasSelection
             ? selectedItems[0].reason.trim()
             : reason.trim()
         await order.save()
     }
-
     return getUserOrderDetailsService(userId, orderId)
 }
