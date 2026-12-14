@@ -48,7 +48,7 @@ export const placeOrderController = async (req, res) => {
     }
 }
 
-// User-ന്റെ Orders list ഉം Search-ഉം handle ചെയ്യുന്നു
+// User's Orders list & Search
 export const getUserOrdersController = async (req, res) => {
     try {
         const search = req.query.search || ""
@@ -67,7 +67,7 @@ export const getUserOrdersController = async (req, res) => {
     }
 }
 
-// ഒരു Order-ന്റെ മുഴുവൻ details അയക്കുന്നു
+// Details of an order
 export const getUserOrderDetailsController = async (req, res) => {
     try {
         const order = await getUserOrderDetailsService(req.user._id, req.params.orderId)
@@ -84,7 +84,7 @@ export const getUserOrderDetailsController = async (req, res) => {
     }
 }
 
-// മുഴുവൻ Order-ഉം Cancel ചെയ്യുന്നു
+// Cancel all Product from Order
 export const cancelOrderController = async (req, res) => {
     try {
         const { reason, items } = req.body
@@ -103,7 +103,7 @@ export const cancelOrderController = async (req, res) => {
     }
 }
 
-// Order-ലെ ഒരു Product മാത്രം Cancel ചെയ്യുന്നു
+// Cancel One Prodect from Order
 export const cancelOrderItemController = async (req, res) => {
     try {
         const { reason } = req.body
@@ -127,7 +127,7 @@ export const cancelOrderItemController = async (req, res) => {
     }
 }
 
-// Delivered ആയ Order Return ചെയ്യുന്നു
+// Return Delivered Order  
 export const returnOrderController = async (req, res) => {
     try {
         const { reason, items } = req.body
@@ -146,7 +146,7 @@ export const returnOrderController = async (req, res) => {
     }
 }
 
-// PDF Invoice ഉണ്ടാക്കി Download ചെയ്യാൻ അയക്കുന്നു
+// PDF Invoice and Send to Download 
 export const downloadInvoiceController = async (req, res) => {
     try {
         const order = await getUserOrderDetailsService(req.user._id, req.params.orderId)

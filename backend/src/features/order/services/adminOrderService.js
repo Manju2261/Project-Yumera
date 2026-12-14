@@ -4,17 +4,19 @@ import OrderItem from "../models/OrderItem.js"
 import Variant from "../../product/models/Variant.js"
 import { getProductImageUrlService } from "../../product/services/productS3Service.js"
 
-// 1. Admin Orders List (Search, Filter, Sort, Pagination)
+//--------------------------------------------------------------
+// Orders List (Search, Filter, Sort, Pagination)
+
 export const adminGetOrdersService = async ({
     page = 1,
-    limit = 8,
+    limit = 6,
     search = "",
     status = "",
     sort = "newest",
 }) => {
     const currentPage = Math.max(1, Number(page) || 1)
-    const perPage = Math.max(1, Number(limit) || 8)
-
+    const perPage = Math.max(1, Number(limit) || 6)
+    //Sort
     const query = {}
     if (status && status !== "all") {
         query.status = status
@@ -24,12 +26,12 @@ export const adminGetOrdersService = async ({
     if (sort === "oldest") sortOption = { createdAt: 1 }
     if (sort === "amount_high") sortOption = { total: -1 }
     if (sort === "amount_low") sortOption = { total: 1 }
-
+    //Fetch
     const allOrders = await Order.find(query)
         .populate("userId", "name email phone")
         .sort(sortOption)
         .lean()
-
+    //Search
     const trimmedSearch = search.trim().toLowerCase()
     const filteredOrders = trimmedSearch
         ? allOrders.filter((order) => {
@@ -52,8 +54,9 @@ export const adminGetOrdersService = async ({
         currentPage,
     }
 }
+//------------------------------------------------------------------------
+// 2. Get Order Details 
 
-// 2. ഒരു Order-ന്റെ മുഴുവൻ Details (Admin View)
 export const adminGetOrderDetailsService = async (orderId) => {
     if (!mongoose.Types.ObjectId.isValid(orderId)) {
         throw new Error("Invalid order ID")
@@ -96,8 +99,9 @@ const ALLOWED_STATUS_TRANSITIONS = {
     refunded: [],
     returned: [],
 }
+//------------------------------------------------------------------------------------
+// 3. Update Order Status
 
-// 3. Change Order Status (Step-by-step transition + mandatory cancel reason)
 export const adminUpdateOrderStatusService = async (orderId, newStatus, reason = "") => {
     if (!mongoose.Types.ObjectId.isValid(orderId)) {
         throw new Error("Invalid order ID")

@@ -4,8 +4,9 @@ import {
     adminUpdateOrderStatusService,
 } from "../services/adminOrderService.js"
 import HttpStatus from "../../../utils/httpStatus.js"
+//--------------------------------------------------------------------------------
+// 1. Get Order (Search, Filter, Sort, Pagination)
 
-// 1. Admin Orders List (Search, Filter, Sort, Pagination)
 export const adminGetOrdersController = async (req, res) => {
     try {
         const { page, limit, search, status, sort } = req.query
@@ -28,8 +29,9 @@ export const adminGetOrdersController = async (req, res) => {
         })
     }
 }
+//-----------------------------------------------------------
+// 2. Get Order Details 
 
-// 2. ഒരു Order-ന്റെ മുഴുവൻ Details കാണാൻ
 export const adminGetOrderDetailsController = async (req, res) => {
     try {
         const { orderId } = req.params
@@ -46,8 +48,9 @@ export const adminGetOrderDetailsController = async (req, res) => {
         })
     }
 }
-
+//-----------------------------------------------------------------------
 // 3. Order Status Update 
+
 export const adminUpdateOrderStatusController = async (req, res) => {
     try {
         const { orderId } = req.params

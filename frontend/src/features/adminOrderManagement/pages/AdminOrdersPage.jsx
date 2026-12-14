@@ -80,7 +80,7 @@ function AdminOrdersPage() {
                 const response = await api.get("/admin/orders", {
                     params: {
                         page: currentPage,
-                        limit: 8,
+                        limit: 6,
                         search: searchText,
                         status: statusFilter,
                         sort: sortOrder,

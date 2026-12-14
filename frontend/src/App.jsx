@@ -2,7 +2,8 @@ import {
     BrowserRouter,
     Routes,
     Route,
-    Navigate
+    Navigate,
+    useLocation
 } from 'react-router-dom'
 import HomePage from './features/home/pages/HomePage'
 import ShopPage from './features/shop/pages/ShopPage'
@@ -50,6 +51,30 @@ import {
     adminLogout
 } from './features/authentication/authSlice'
 
+//--------------------------------------------------------------
+// Scrolls to the top of the page whenever the route changes.
+function ScrollToTop() {
+    const { pathname, search, key } = useLocation()
+
+    useEffect(() => {
+        if ('scrollRestoration' in window.history) {
+            window.history.scrollRestoration = 'manual'
+        }
+
+        const scrollNow = () => {
+            window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+            document.documentElement.scrollTop = 0
+            document.body.scrollTop = 0
+        }
+
+        scrollNow()
+        const frameId = requestAnimationFrame(scrollNow)
+
+        return () => cancelAnimationFrame(frameId)
+    }, [pathname, search, key])
+
+    return null
+}
 
 //--------------------------------------------------------------
 // Protected User Route.
@@ -119,6 +144,7 @@ function App() {
     return (
         <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
             <BrowserRouter>
+                <ScrollToTop />
                 <ErrorBoundary>
                     {/* Defines public, guest-only, and protected application routes. */}
                     <Routes>

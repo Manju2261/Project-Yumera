@@ -10,12 +10,14 @@ import { getProductImageUrlService } from "../../product/services/productS3Servi
 const FREE_SHIPPING_THRESHOLD = 1499
 const SHIPPING_FEE = 99
 
+//To generate a unique order number for every order
 const generateOrderNumber = () => {
     const year = new Date().getFullYear()
     const randomPart = Math.floor(1000 + Math.random() * 9000)
     return `ORD-${year}-${randomPart}`
 }
 
+//To fetch the user's selected cart items for checkout
 const getSelectedCartItems = async (userId, cartItemIds = []) => {
     const cart = await Cart.findOne({ userId })
     if (!cart) {
@@ -46,6 +48,7 @@ const getSelectedCartItems = async (userId, cartItemIds = []) => {
     return cartItems
 }
 
+//To validate product availability and stock, subtotal, discount, shipping fee, tax and final total
 const calculateOrderSummary = async (cartItems) => {
     let subtotal = 0
     let discount = 0
@@ -114,6 +117,7 @@ const calculateOrderSummary = async (cartItems) => {
     }
 }
 
+//To fetch Checkout summary before placing the order
 export const getCheckoutSummaryService = async (userId, cartItemIds = []) => {
     const user = await User.findById(userId).select("addresses").lean()
     if (!user) {
@@ -129,6 +133,7 @@ export const getCheckoutSummaryService = async (userId, cartItemIds = []) => {
     }
 }
 
+//To validate the delivery Summary
 export const placeOrderService = async (userId, addressId, cartItemIds = []) => {
     if (!mongoose.Types.ObjectId.isValid(addressId)) {
         throw new Error("Please select a valid delivery address")
@@ -161,7 +166,7 @@ export const placeOrderService = async (userId, addressId, cartItemIds = []) => 
             throw new Error(`Insufficient stock for ${item.name}`)
         }
     }
-
+    //Create the order
     const order = await Order.create({
         orderNumber: generateOrderNumber(),
         userId,
@@ -207,6 +212,7 @@ export const placeOrderService = async (userId, addressId, cartItemIds = []) => 
     return order
 }
 
+//To generate image URLs for order items
 const formatOrderItems = async (items) => {
     return Promise.all(
         items.map(async (item) => ({
@@ -216,6 +222,7 @@ const formatOrderItems = async (items) => {
     )
 }
 
+//To fetch all orders of the logged-in user
 export const getUserOrdersService = async (userId, search = "") => {
     const orders = await Order.find({ userId })
         .sort({ createdAt: -1 })
@@ -251,6 +258,7 @@ export const getUserOrdersService = async (userId, search = "") => {
     return result
 }
 
+//To fetch a particular order belonging to the logged-in user
 export const getUserOrderDetailsService = async (userId, orderId) => {
     if (!mongoose.Types.ObjectId.isValid(orderId)) {
         throw new Error("Invalid order ID")
@@ -270,6 +278,7 @@ export const getUserOrderDetailsService = async (userId, orderId) => {
     }
 }
 
+//To recalculate the order Totals
 const recalculateOrderTotals = (order, activeItems, cancelReason = "") => {
     if (activeItems.length === 0) {
         order.status = "cancelled"
@@ -302,6 +311,7 @@ const recalculateOrderTotals = (order, activeItems, cancelReason = "") => {
     order.total = discountedSubtotal + newShipping + newTax
 }
 
+//cancel the complete order 
 export const cancelOrderService = async (userId, orderId, reason = "", selectedItems = []) => {
     if (!mongoose.Types.ObjectId.isValid(orderId)) {
         throw new Error("Invalid order ID")
@@ -344,6 +354,7 @@ export const cancelOrderService = async (userId, orderId, reason = "", selectedI
     return getUserOrderDetailsService(userId, orderId)
 }
 
+//cancel a particular product from an order
 export const cancelOrderItemService = async (userId, orderId, orderItemId, reason = "") => {
     if (!mongoose.Types.ObjectId.isValid(orderId) || !mongoose.Types.ObjectId.isValid(orderItemId)) {
         throw new Error("Invalid order or item ID")
@@ -384,6 +395,7 @@ export const cancelOrderItemService = async (userId, orderId, orderItemId, reaso
     return getUserOrderDetailsService(userId, orderId)
 }
 
+//Return for the complete order
 export const returnOrderService = async (userId, orderId, reason = "", selectedItems = []) => {
     if (!mongoose.Types.ObjectId.isValid(orderId)) {
         throw new Error("Invalid order ID")

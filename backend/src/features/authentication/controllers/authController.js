@@ -37,7 +37,6 @@ const register = async (req, res) => {
         }
 
         // Sends an OTP instead of creating the user immediately.
-
         await generateAndSendOTP(req.body.email, req.body)
         return res.status(HttpStatus.OK).json({
             success: true,

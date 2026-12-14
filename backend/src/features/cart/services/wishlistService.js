@@ -1,4 +1,4 @@
-import mongoose from "mongoose"
+ import mongoose from "mongoose"
 import Wishlist from "../models/Wishlist.js"
 import Product from "../../product/models/Product.js"
 import Variant from "../../product/models/Variant.js"

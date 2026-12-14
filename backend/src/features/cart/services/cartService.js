@@ -9,6 +9,9 @@ import { getProductImageUrlService } from "../../product/services/productS3Servi
 const MAX_QTY_PER_ITEM = 10
 const MAX_CART_TOTAL_ITEMS = 10
 
+//-----------------------------
+//Check cart exist and create
+//-------------------------------
 const getOrCreateCart = async (userId) => {
     let cart = await Cart.findOne({ userId })
     if (!cart) {
@@ -16,6 +19,9 @@ const getOrCreateCart = async (userId) => {
     }
     return cart
 }
+
+//--------------------------------------------------------------
+//Display CartItems
 
 export const getCartService = async (userId) => {
     const cart = await getOrCreateCart(userId)
@@ -32,7 +38,8 @@ export const getCartService = async (userId) => {
         .populate("variantId")
         .sort({ createdAt: -1 })
         .lean()
-
+    
+    // FormattedItem - Formate each Item using only the details we needed
     const formattedItems = await Promise.all(
         items.map(async (item) => {
             const product = item.productId
@@ -77,6 +84,7 @@ export const getCartService = async (userId) => {
 
     const subtotal = formattedItems.reduce((sum, item) => sum + item.itemTotal, 0)
     const totalItems = formattedItems.filter((item) => item.isAvailable).length
+    //Checkout Eligibility
     const canCheckout =
         formattedItems.length > 0 &&
         formattedItems.every((formattedItem) => formattedItem.isAvailable && !formattedItem.isOutOfStock && !formattedItem.exceedsStock)
@@ -89,16 +97,21 @@ export const getCartService = async (userId) => {
     }
 }
 
+//------------------------
+//Add Product to Cart
+//------------------------
 export const addToCartService = async (userId, productId, variantId, quantity = 1) => {
     if (!mongoose.Types.ObjectId.isValid(productId)) {
         throw new Error("Invalid product")
     }
 
+    //Quantity per Item
     const qty = Math.max(1, Number(quantity) || 1)
     if (qty > MAX_QTY_PER_ITEM) {
         throw new Error(`Maximum ${MAX_QTY_PER_ITEM} units allowed per item`)
     }
 
+    //populate : To check whether the subcategory and category are active.
     const product = await Product.findOne({ _id: productId, isActive: true })
         .populate({
             path: "subcategoryId",
@@ -106,7 +119,8 @@ export const addToCartService = async (userId, productId, variantId, quantity = 
             populate: { path: "categoryId", select: "isActive" },
         })
         .lean()
-
+    
+    //Checking product availability
     if (
         !product ||
         !product.subcategoryId?.isActive ||
@@ -115,6 +129,7 @@ export const addToCartService = async (userId, productId, variantId, quantity = 
         throw new Error("This product is currently unavailable")
     }
 
+    //Find the Product Variant
     let variant
     if (variantId && mongoose.Types.ObjectId.isValid(variantId)) {
         variant = await Variant.findOne({ _id: variantId, productId }).lean()
@@ -130,7 +145,8 @@ export const addToCartService = async (userId, productId, variantId, quantity = 
     if (variant.stock <= 0) {
         throw new Error("Selected variant is out of stock")
     }
-
+    //----------------------------------------------
+    //call funtion to Check cart exist and create
     const cart = await getOrCreateCart(userId)
 
     const existingItem = await CartItem.findOne({
@@ -170,6 +186,7 @@ export const addToCartService = async (userId, productId, variantId, quantity = 
     return await getCartService(userId)
 }
 
+//--------------------------------------------------------------------
 export const updateCartItemQtyService = async (userId, cartItemId, quantity) => {
     if (!mongoose.Types.ObjectId.isValid(cartItemId)) {
         throw new Error("Invalid cart item")
