@@ -200,6 +200,7 @@ function CartPage() {
                                                     +
                                                 </button>
                                             </div>
+                                            <p>{item.stock}</p>
                                             <div className="cw-item-total">₹{item.itemTotal}</div>
                                             <button
                                                 type="button"

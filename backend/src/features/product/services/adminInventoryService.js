@@ -17,7 +17,7 @@ export const adminGetInventoryService = async ({
         .sort({ stock: 1, updatedAt: -1 })
         .lean()
 
-    // Soft-deleted products ഒഴിവാക്കുക
+    // Soft-deleted 
     const activeVariants = allVariants.filter(
         (variant) => variant.productId && !variant.productId.isDeleted
     )
@@ -52,7 +52,7 @@ export const adminGetInventoryService = async ({
     const startIndex = (currentPage - 1) * perPage
     const paginatedVariants = filteredVariants.slice(startIndex, startIndex + perPage)
 
-    // Image URLs S3-ൽ നിന്ന് എടുക്കുക
+    // Image URLs from S3
     const items = await Promise.all(
         paginatedVariants.map(async (variant) => {
             const imageKey = variant.productId?.images?.[0] || variant.productId?.imageUrl || ""
@@ -84,7 +84,7 @@ export const adminGetInventoryService = async ({
     }
 }
 
-// 2. Variant Stock Update ചെയ്യാൻ
+// 2. Update Variant Stock 
 export const adminUpdateVariantStockService = async (variantId, stock) => {
     if (!mongoose.Types.ObjectId.isValid(variantId)) {
         throw new Error("Invalid variant ID")

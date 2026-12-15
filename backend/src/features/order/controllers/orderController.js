@@ -159,41 +159,107 @@ export const downloadInvoiceController = async (req, res) => {
         )
         doc.pipe(res)
 
-        doc.fontSize(22).text("YUMERA", { align: "center" })
-        doc.fontSize(10).text("THE ESSENCE OF YOU — TAX INVOICE", { align: "center" })
-        doc.moveDown()
+        const pageLeft = 50
+        const tableWidth = 495
 
-        doc.fontSize(11).text(`Order ID: #${order.orderNumber}`)
-        doc.text(`Order Date: ${new Date(order.createdAt).toLocaleDateString("en-IN")}`)
-        doc.text(`Payment Method: ${order.paymentMethod}`)
-        doc.text(`Order Status: ${order.status.toUpperCase()}`)
-        doc.moveDown()
+        // Header
+        doc.font("Helvetica-Bold").fontSize(22).fillColor("#102A43").text("YUMERA", { align: "center" })
+        doc.font("Helvetica").fontSize(10).fillColor("#64748B").text("THE ESSENCE OF YOU — TAX INVOICE", { align: "center" })
+        doc.moveDown(0.8)
+        doc.moveTo(pageLeft, doc.y).lineTo(pageLeft + tableWidth, doc.y).strokeColor("#CBD5E1").stroke()
+        doc.moveDown(1)
+
+        // Order Info (Left) & Shipping Address (Right)
+        const infoTopY = doc.y
+        doc.font("Helvetica-Bold").fontSize(10).fillColor("#102A43").text("ORDER DETAILS", pageLeft, infoTopY)
+        doc.font("Helvetica").fontSize(9.5).fillColor("#1E293B")
+            .text(`Order ID: #${order.orderNumber}`, pageLeft, infoTopY + 16)
+            .text(`Order Date: ${new Date(order.createdAt).toLocaleDateString("en-IN")}`, pageLeft, infoTopY + 31)
+            .text(`Payment Method: ${order.paymentMethod}`, pageLeft, infoTopY + 46)
+            .text(`Order Status: ${order.status.toUpperCase()}`, pageLeft, infoTopY + 61)
 
         const addr = order.shippingAddress
-        doc.fontSize(12).text("Shipping Address:", { underline: true })
-        doc.fontSize(10).text(addr.fullName)
-        doc.text(`${addr.addressLine}, ${addr.city}, ${addr.state} - ${addr.pincode}`)
-        doc.text(`Phone: ${addr.phone}`)
-        doc.moveDown()
+        const addrX = 315
+        doc.font("Helvetica-Bold").fontSize(10).fillColor("#102A43").text("SHIPPING ADDRESS", addrX, infoTopY)
+        doc.font("Helvetica").fontSize(9.5).fillColor("#1E293B")
+            .text(addr.fullName, addrX, infoTopY + 16, { width: 230 })
+            .text(`${addr.addressLine}, ${addr.city}, ${addr.state} - ${addr.pincode}`, addrX, infoTopY + 31, { width: 230 })
+            .text(`Phone: ${addr.phone}`, addrX, infoTopY + 61, { width: 230 })
 
-        doc.fontSize(12).text("Order Items:", { underline: true })
-        doc.moveDown(0.5)
+        // Order Items Table
+        let currentY = infoTopY + 95
+        const rowHeaderHeight = 26
+
+        doc.rect(pageLeft, currentY, tableWidth, rowHeaderHeight).fill("#102A43")
+        doc.font("Helvetica-Bold").fontSize(9).fillColor("#FFFFFF")
+        doc.text("#", pageLeft + 8, currentY + 8, { width: 20 })
+        doc.text("PRODUCT", pageLeft + 30, currentY + 8, { width: 175 })
+        doc.text("SIZE", pageLeft + 210, currentY + 8, { width: 45 })
+        doc.text("QTY", pageLeft + 258, currentY + 8, { width: 35, align: "center" })
+        doc.text("PRICE", pageLeft + 298, currentY + 8, { width: 55, align: "right" })
+        doc.text("STATUS", pageLeft + 360, currentY + 8, { width: 65, align: "center" })
+        doc.text("TOTAL", pageLeft + 430, currentY + 8, { width: 57, align: "right" })
+
+        currentY += rowHeaderHeight
+
         order.items.forEach((item, index) => {
             const lineTotal = item.price * item.quantity
-            doc.fontSize(10).text(
-                `${index + 1}. ${item.name} (${item.size}) x ${item.quantity} — Rs.${lineTotal} [${item.status.toUpperCase()}]`
-            )
-        })
-        doc.moveDown()
+            const nameHeight = doc.font("Helvetica").fontSize(9).heightOfString(item.name, { width: 175 })
+            const rowHeight = Math.max(26, nameHeight + 14)
 
-        doc.fontSize(11).text(`Subtotal: Rs.${order.subtotal}`)
-        if (order.discount > 0) {
-            doc.text(`Discount: -Rs.${order.discount}`)
+            if (currentY + rowHeight > 700) {
+                doc.addPage()
+                currentY = 50
+            }
+
+            if (index % 2 === 1) {
+                doc.rect(pageLeft, currentY, tableWidth, rowHeight).fill("#F8FAFC")
+            }
+            doc.rect(pageLeft, currentY, tableWidth, rowHeight).strokeColor("#E2E8F0").stroke()
+
+            doc.font("Helvetica").fontSize(9).fillColor("#1E293B")
+            doc.text(`${index + 1}`, pageLeft + 8, currentY + 8, { width: 20 })
+            doc.text(item.name, pageLeft + 30, currentY + 8, { width: 175 })
+            doc.text(item.size || "-", pageLeft + 210, currentY + 8, { width: 45 })
+            doc.text(`${item.quantity}`, pageLeft + 258, currentY + 8, { width: 35, align: "center" })
+            doc.text(`Rs.${item.price}`, pageLeft + 298, currentY + 8, { width: 55, align: "right" })
+            doc.text(item.status.toUpperCase(), pageLeft + 360, currentY + 8, { width: 65, align: "center" })
+            doc.font("Helvetica-Bold").text(`Rs.${lineTotal}`, pageLeft + 430, currentY + 8, { width: 57, align: "right" })
+
+            currentY += rowHeight
+        })
+
+        // Payment Summary Table (Right-aligned)
+        currentY += 18
+        if (currentY + 130 > 750) {
+            doc.addPage()
+            currentY = 50
         }
-        doc.text(`Shipping: ${order.shippingFee === 0 ? "FREE" : `Rs.${order.shippingFee}`}`)
-        doc.fontSize(13).text(`Grand Total: Rs.${order.total}`)
-        doc.moveDown(2)
-        doc.fontSize(10).text("Thank you for shopping with YUMERA.", { align: "center" })
+
+        const summaryX = 315
+        const summaryWidth = 230
+        const summaryRows = [
+            ["Original Price (Subtotal)", `Rs.${order.subtotal}`],
+        ]
+        if (order.discount > 0) {
+            summaryRows.push(["Offer Discount", `-Rs.${order.discount}`])
+        }
+        summaryRows.push(["Tax (GST)", `Rs.${order.taxAmount || 0}`])
+        summaryRows.push(["Shipping", order.shippingFee === 0 ? "FREE" : `Rs.${order.shippingFee}`])
+
+        summaryRows.forEach(([label, value]) => {
+            doc.rect(summaryX, currentY, summaryWidth, 22).strokeColor("#E2E8F0").stroke()
+            doc.font("Helvetica").fontSize(9.5).fillColor("#475569").text(label, summaryX + 10, currentY + 6, { width: 130 })
+            doc.font("Helvetica").fontSize(9.5).fillColor("#1E293B").text(value, summaryX + 145, currentY + 6, { width: 75, align: "right" })
+            currentY += 22
+        })
+
+        doc.rect(summaryX, currentY, summaryWidth, 26).fill("#102A43")
+        doc.font("Helvetica-Bold").fontSize(10.5).fillColor("#FFFFFF").text("Grand Total", summaryX + 10, currentY + 7, { width: 130 })
+        doc.text(`Rs.${order.total}`, summaryX + 145, currentY + 7, { width: 75, align: "right" })
+
+        doc.font("Helvetica").fontSize(9.5).fillColor("#64748B")
+            .text("Thank you for shopping with YUMERA.", pageLeft, currentY + 48, { width: tableWidth, align: "center" })
 
         doc.end()
     } catch (err) {

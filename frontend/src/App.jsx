@@ -6,6 +6,7 @@ import {
     useLocation
 } from 'react-router-dom'
 import HomePage from './features/home/pages/HomePage'
+import AboutUsPage from './features/home/pages/AboutUsPage'
 import ShopPage from './features/shop/pages/ShopPage'
 import ProductDetailsPage from './features/shop/pages/ProductDetailsPage'
 import WishlistPage from './features/cart/pages/WishlistPage'
@@ -150,6 +151,7 @@ function App() {
                     <Routes>
                         {/* Public route */}
                         <Route path="/" element={<HomePage />} />
+                        <Route path="/about" element={<AboutUsPage />} />
                         <Route path="/shop" element={<ShopPage />} />
                         <Route path="/men" element={<ShopPage defaultCategoryName="Men" />} />
                         <Route path="/women" element={<ShopPage defaultCategoryName="Women" />} />

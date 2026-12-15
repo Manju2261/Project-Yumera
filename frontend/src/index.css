@@ -22,7 +22,6 @@ body {
     background-repeat: no-repeat;
     background-attachment: fixed;
     color: #0F172A;
-    overflow-y: auto;
 }
 
 #root {

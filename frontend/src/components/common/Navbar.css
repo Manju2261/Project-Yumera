@@ -18,9 +18,15 @@
 
 .yumera-navbar--solid {
     background: #102A43;
-    position: sticky;
+    position: fixed;
     top: 0;
+    left: 0;
     border-bottom: 1px solid rgba(229, 201, 155, 0.2);
+}
+
+.yumera-navbar-spacer {
+    height: 81px;
+    width: 100%;
 }
 
 .navbar-logo {
