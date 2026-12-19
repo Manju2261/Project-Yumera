@@ -3,6 +3,7 @@ import Order from "../models/Order.js"
 import OrderItem from "../models/OrderItem.js"
 import Variant from "../../product/models/Variant.js"
 import { getProductImageUrlService } from "../../product/services/productS3Service.js"
+import { creditWalletService } from "../../wallet/services/walletService.js"
 
 //--------------------------------------------------------------
 // Orders List (Search, Filter, Sort, Pagination)
@@ -130,7 +131,14 @@ export const adminUpdateOrderStatusService = async (orderId, newStatus, reason =
         throw new Error("Order not found")
     }
 
-    const nextOptions = ALLOWED_STATUS_TRANSITIONS[order.status] || []
+    const items = await OrderItem.find({ orderId: order._id })
+    const hasReturnRequestedItem = items.some((item) => item.status === "return requested")
+
+    const nextOptions =
+        order.status === "delivered" && hasReturnRequestedItem
+            ? ["return approved", "return rejected"]
+            : ALLOWED_STATUS_TRANSITIONS[order.status] || []
+
     if (nextOptions.length === 0) {
         throw new Error(`Cannot change status of a ${order.status} order`)
     }
@@ -147,7 +155,12 @@ export const adminUpdateOrderStatusService = async (orderId, newStatus, reason =
         throw new Error("Return rejection reason is required")
     }
 
-    const items = await OrderItem.find({ orderId: order._id })
+    const RETURN_FLOW_STATUSES = [
+        "return requested",
+        "return approved",
+        "picked up",
+        "refund processing",
+    ]
 
     if (newStatus === "cancelled") {
         for (const item of items) {
@@ -162,6 +175,15 @@ export const adminUpdateOrderStatusService = async (orderId, newStatus, reason =
         }
         order.cancelledAt = new Date()
         order.cancellationReason = trimmedReason
+        if (order.paymentStatus === "paid" && order.total > 0) {
+            await creditWalletService(
+                order.userId,
+                order.total,
+                `Refund for order #${order.orderNumber} cancelled by admin`,
+                order._id
+            )
+            order.paymentStatus = "refunded"
+        }
     } else if (newStatus === "return rejected") {
         for (const item of items) {
             if (item.status === "return requested") {
@@ -171,17 +193,46 @@ export const adminUpdateOrderStatusService = async (orderId, newStatus, reason =
         }
         order.returnRejectionReason = trimmedReason
     } else if (newStatus === "refunded" || newStatus === "returned") {
+        let returnedItemsSubtotal = 0
+        let hasRemainingDelivered = false
+
         for (const item of items) {
-            if (item.status !== "cancelled" && item.status !== "refunded" && item.status !== "returned") {
+            if (RETURN_FLOW_STATUSES.includes(item.status)) {
                 await Variant.findByIdAndUpdate(item.variantId, {
                     $inc: { stock: item.quantity },
                 })
                 item.status = newStatus
                 item.returnedAt = new Date()
                 await item.save()
+                returnedItemsSubtotal += item.price * item.quantity
+            } else if (item.status === "delivered") {
+                hasRemainingDelivered = true
             }
         }
-        order.paymentStatus = "refunded"
+
+        const refundAmount = hasRemainingDelivered
+            ? Math.round(returnedItemsSubtotal * 1.18)
+            : order.total
+
+        if (order.paymentStatus === "paid" && refundAmount > 0) {
+            await creditWalletService(
+                order.userId,
+                refundAmount,
+                `Refund for returned order #${order.orderNumber}`,
+                order._id
+            )
+        }
+
+        if (!hasRemainingDelivered) {
+            order.paymentStatus = "refunded"
+        }
+    } else if (["return approved", "picked up", "refund processing"].includes(newStatus)) {
+        for (const item of items) {
+            if (RETURN_FLOW_STATUSES.includes(item.status)) {
+                item.status = newStatus
+                await item.save()
+            }
+        }
     } else {
         for (const item of items) {
             if (item.status !== "cancelled") {

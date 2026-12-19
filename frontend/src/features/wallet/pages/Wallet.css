@@ -1,0 +1,104 @@
+.wlt-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 28px;
+}
+
+.wlt-balance-box {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #faf8f4;
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 28px;
+    border: 1px solid #e5c99b;
+}
+
+.wlt-balance-label {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: #e5c99b;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.wlt-balance-amount {
+    font-family: "Playfair Display", serif;
+    font-size: 38px;
+    margin: 0 0 8px 0;
+    color: #ffffff;
+}
+
+.wlt-balance-note {
+    margin: 0;
+    font-size: 13px;
+    color: #cbd5e1;
+}
+
+.wlt-section-title {
+    font-family: "Playfair Display", serif;
+    font-size: 20px;
+    color: #0f172a;
+    margin: 0 0 16px 0;
+}
+
+.wlt-alert {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.wlt-empty {
+    text-align: center;
+    padding: 36px 16px;
+    color: #64748b;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.wlt-tx-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.wlt-tx-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #faf8f4;
+    gap: 12px;
+}
+
+.wlt-tx-info h4 {
+    margin: 0 0 4px 0;
+    font-size: 14px;
+    color: #0f172a;
+}
+
+.wlt-tx-date {
+    font-size: 12px;
+    color: #64748b;
+}
+
+.wlt-tx-amount {
+    font-weight: 600;
+    font-size: 16px;
+    white-space: nowrap;
+}
+
+.wlt-tx-amount.credit {
+    color: #15803d;
+}
+
+.wlt-tx-amount.debit {
+    color: #b91c1c;
+}

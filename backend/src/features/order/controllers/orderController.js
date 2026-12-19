@@ -2,6 +2,9 @@ import PDFDocument from "pdfkit"
 import {
     getCheckoutSummaryService,
     placeOrderService,
+    placeWalletOrderService,
+    createRazorpayOrderService,
+    verifyRazorpayPaymentService,
     getUserOrdersService,
     getUserOrderDetailsService,
     cancelOrderService,
@@ -32,8 +35,8 @@ export const getCheckoutSummaryController = async (req, res) => {
 
 export const placeOrderController = async (req, res) => {
     try {
-        const { addressId, cartItemIds } = req.body
-        const order = await placeOrderService(req.user._id, addressId, cartItemIds)
+        const { addressId, cartItemIds, couponCode } = req.body
+        const order = await placeOrderService(req.user._id, addressId, cartItemIds, null, couponCode)
 
         return res.status(HttpStatus.CREATED).json({
             success: true,
@@ -44,6 +47,62 @@ export const placeOrderController = async (req, res) => {
         return res.status(HttpStatus.BAD_REQUEST).json({
             success: false,
             message: err.message || ErrorMessage.INTERNAL_SERVER_ERROR,
+        })
+    }
+}
+
+// Create Razorpay order
+export const createRazorpayOrderController = async (req, res) => {
+    try {
+        const { addressId, cartItemIds, couponCode } = req.body
+        const data = await createRazorpayOrderService(req.user._id, addressId, cartItemIds, couponCode)
+
+        return res.status(HttpStatus.OK).json({
+            success: true,
+            message: "Razorpay order created successfully",
+            ...data,
+        })
+    } catch (err) {
+        return res.status(HttpStatus.BAD_REQUEST).json({
+            success: false,
+            message: err.message || "Failed to create Razorpay order",
+        })
+    }
+}
+
+// Verify Razorpay payment and place order
+export const verifyRazorpayPaymentController = async (req, res) => {
+    try {
+        const order = await verifyRazorpayPaymentService(req.user._id, req.body)
+
+        return res.status(HttpStatus.CREATED).json({
+            success: true,
+            message: "Payment verified and order placed successfully",
+            order,
+        })
+    } catch (err) {
+        return res.status(HttpStatus.BAD_REQUEST).json({
+            success: false,
+            message: err.message || "Payment verification failed",
+        })
+    }
+}
+
+// Place order using wallet balance
+export const placeWalletOrderController = async (req, res) => {
+    try {
+        const { addressId, cartItemIds, couponCode } = req.body
+        const order = await placeWalletOrderService(req.user._id, addressId, cartItemIds, couponCode)
+
+        return res.status(HttpStatus.CREATED).json({
+            success: true,
+            message: "Order placed using wallet successfully",
+            order,
+        })
+    } catch (err) {
+        return res.status(HttpStatus.BAD_REQUEST).json({
+            success: false,
+            message: err.message || "Failed to place wallet order",
         })
     }
 }

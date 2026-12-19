@@ -8,6 +8,18 @@ import './AdminLayout.css'
 
 const NAV_ITEMS = [
     {
+        label: 'Dashboard',
+        path: '/admin/dashboard',
+        icon: (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <rect x="3" y="3" width="7" height="7" />
+                <rect x="14" y="3" width="7" height="7" />
+                <rect x="14" y="14" width="7" height="7" />
+                <rect x="3" y="14" width="7" height="7" />
+            </svg>
+        )
+    },
+    {
         label: 'Products',
         path: '/admin/products',
         icon: (
@@ -46,6 +58,40 @@ const NAV_ITEMS = [
                 <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
                 <line x1="3" y1="6" x2="21" y2="6" />
                 <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+        )
+    },
+    {
+        label: 'Coupons',
+        path: '/admin/coupons',
+        icon: (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+                <line x1="7" y1="7" x2="7.01" y2="7" />
+            </svg>
+        )
+    },
+    {
+        label: 'Offers',
+        path: '/admin/offers',
+        icon: (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="9" cy="9" r="2" />
+                <circle cx="15" cy="15" r="2" />
+                <line x1="16" y1="8" x2="8" y2="16" />
+                <rect x="3" y="3" width="18" height="18" rx="4" />
+            </svg>
+        )
+    },
+    {
+        label: 'Sales Report',
+        path: '/admin/sales-report',
+        icon: (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
             </svg>
         )
     }

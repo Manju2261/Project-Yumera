@@ -104,6 +104,25 @@ const userSchema = new mongoose.Schema(
                 },
             },
         ],
+
+        referralCode: {
+            type: String,
+            unique: true,
+            sparse: true,
+            uppercase: true,
+            trim: true,
+        },
+
+        referredBy: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            default: null,
+        },
+
+        referralRewarded: {
+            type: Boolean,
+            default: false,
+        },
     },
     { timestamps: true }
 );

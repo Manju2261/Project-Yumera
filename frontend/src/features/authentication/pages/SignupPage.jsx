@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
@@ -18,6 +18,10 @@ function SignupPage() {
     const [isLoading, setIsLoading] = useState(false)
     const [showPassword, setShowPassword] = useState(false)
     const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+    const [referralCode, setReferralCode] = useState(() => {
+        const params = new URLSearchParams(window.location.search)
+        return (params.get('ref') || '').trim().toUpperCase()
+    })
 
     const {
         register,
@@ -27,6 +31,12 @@ function SignupPage() {
     } = useForm({
         mode: 'onTouched'
     })
+
+    useEffect(() => {
+        if (referralCode) {
+            localStorage.setItem('pendingReferralCode', referralCode)
+        }
+    }, [referralCode])
 
     // send Google ID token to the backend for authentication
     const handleGoogleLogin = async (credentialResponse) => {
@@ -39,6 +49,16 @@ function SignupPage() {
             })
 
             if (response.data.success) {
+                const pendingRef = (referralCode || localStorage.getItem('pendingReferralCode') || '').trim().toUpperCase()
+                if (pendingRef) {
+                    try {
+                        await api.post('/referrals/apply', { referralCode: pendingRef })
+                    } catch {
+                        // Ignore if already claimed or invalid
+                    } finally {
+                        localStorage.removeItem('pendingReferralCode')
+                    }
+                }
                 dispatch(setCredentials(response.data.user))
                 navigate('/', { replace: true })
             }
@@ -54,10 +74,14 @@ function SignupPage() {
 
     // Sends registration details to the backend
     const onSubmit = async (data) => {
-        try 
-        {
+        try {
             setServerError('')
             setIsLoading(true)
+
+            const cleanRef = referralCode.trim().toUpperCase()
+            if (cleanRef) {
+                localStorage.setItem('pendingReferralCode', cleanRef)
+            }
 
             const response = await api.post('/auth/register', {
                 name: data.name,
@@ -70,7 +94,8 @@ function SignupPage() {
                 navigate('/verify-otp', {
                     replace: true,
                     state: {
-                        email: data.email
+                        email: data.email,
+                        referralCode: cleanRef
                     }
                 })
             }
@@ -229,6 +254,16 @@ function SignupPage() {
                         </button>
                     </div>
                     <p className="error-message">{errors.confirmPassword?.message}</p>
+
+                    <label>Referral Code (Optional)</label>
+                    <input
+                        type="text"
+                        maxLength={20}
+                        placeholder="Enter friend's referral code (e.g. YUM-AB12CD)"
+                        value={referralCode}
+                        onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
+                    />
+                    <p className="error-message"></p>
 
                     <label>
                         <input

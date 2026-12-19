@@ -32,8 +32,12 @@ function OrderSuccessPage() {
                     <span className="chk-eyebrow">ORDER CONFIRMED</span>
                     <h1>Thank You for Your Order!</h1>
                     <p className="chk-success-msg">
-                        Your luxury fragrance order has been placed successfully with Cash on Delivery.
-                        We will prepare your package with utmost care.
+                        {order?.paymentMethod === "RAZORPAY"
+                            ? "Your online payment was received and your luxury fragrance order is confirmed."
+                            : order?.paymentMethod === "WALLET"
+                                ? "Your order has been paid using your Yumera Wallet and is confirmed."
+                                : "Your luxury fragrance order has been placed successfully with Cash on Delivery."}
+                        {" "}We will prepare your package with utmost care.
                     </p>
 
                     {order && (

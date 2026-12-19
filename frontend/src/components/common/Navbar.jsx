@@ -1,16 +1,42 @@
-import { useEffect, useState } from "react"
-import { Link, useLocation } from "react-router-dom"
+import { useEffect, useRef, useState } from "react"
+import { Link, useLocation, useNavigate } from "react-router-dom"
 import { useDispatch, useSelector } from "react-redux"
 import api from "../../services/api"
+import { logout } from "../../features/authentication/authSlice"
 import { setCartCount, setWishlistCount } from "../../app/shopSlice"
 import "./Navbar.css"
 
 function Navbar({ transparent = false }) {
     const dispatch = useDispatch()
+    const navigate = useNavigate()
     const { isAuthenticated, user } = useSelector((state) => state.auth)
     const { cartCount, wishlistCount } = useSelector((state) => state.shop)
     const location = useLocation()
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+    const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
+    const profileMenuRef = useRef(null)
+
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (profileMenuRef.current && !profileMenuRef.current.contains(event.target)) {
+                setIsProfileMenuOpen(false)
+            }
+        }
+        document.addEventListener("mousedown", handleClickOutside)
+        return () => document.removeEventListener("mousedown", handleClickOutside)
+    }, [])
+
+    const handleLogout = async () => {
+        setIsProfileMenuOpen(false)
+        try {
+            await api.post("/auth/logout")
+        } catch (error) {
+            console.error("Logout failed:", error)
+        } finally {
+            dispatch(logout())
+            navigate("/login")
+        }
+    }
 
     useEffect(() => {
         const loadCounts = async () => {
@@ -111,33 +137,62 @@ function Navbar({ transparent = false }) {
                         )}
                     </Link>
 
-                    <Link
-                        to={isAuthenticated ? "/profile" : "/login"}
-                        aria-label="Account"
-                        className="navbar-profile-link"
-                    >
-                        {isAuthenticated ? (
-                            user?.profileImageUrl ? (
-                                <img
-                                    src={user.profileImageUrl}
-                                    alt="Profile"
-                                    className="navbar-profile-image"
-                                />
+                    <div className="navbar-profile-wrap" ref={profileMenuRef}>
+                        <button
+                            type="button"
+                            aria-label="Account"
+                            className="navbar-profile-link"
+                            onClick={() => setIsProfileMenuOpen((prev) => !prev)}
+                            style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }}
+                        >
+                            {isAuthenticated ? (
+                                user?.profileImageUrl ? (
+                                    <img
+                                        src={user.profileImageUrl}
+                                        alt="Profile"
+                                        className="navbar-profile-image"
+                                    />
+                                ) : (
+                                    <span className="navbar-profile-initial">
+                                        {user?.name?.charAt(0)?.toUpperCase()}
+                                    </span>
+                                )
                             ) : (
-                                <span className="navbar-profile-initial">
-                                    {user?.name?.charAt(0)?.toUpperCase()}
-                                </span>
-                            )
-                        ) : (
-                            <svg fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"
-                                />
-                            </svg>
+                                <svg fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"
+                                    />
+                                </svg>
+                            )}
+                        </button>
+
+                        {isProfileMenuOpen && (
+                            <div className="navbar-profile-dropdown">
+                                {isAuthenticated ? (
+                                    <>
+                                        <div className="navbar-dropdown-header">
+                                            <strong>{user?.name || "Customer"}</strong>
+                                            <span>{user?.email}</span>
+                                        </div>
+                                        <Link to="/profile" onClick={() => setIsProfileMenuOpen(false)}>My Profile</Link>
+                                        <Link to="/orders" onClick={() => setIsProfileMenuOpen(false)}>My Orders</Link>
+                                        <Link to="/wallet" onClick={() => setIsProfileMenuOpen(false)}>My Wallet</Link>
+                                        <Link to="/addresses" onClick={() => setIsProfileMenuOpen(false)}>My Addresses</Link>
+                                        <button type="button" className="navbar-dropdown-logout" onClick={handleLogout}>
+                                            Logout
+                                        </button>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Link to="/login" onClick={() => setIsProfileMenuOpen(false)}>Sign In</Link>
+                                        <Link to="/signup" onClick={() => setIsProfileMenuOpen(false)}>Create Account</Link>
+                                    </>
+                                )}
+                            </div>
                         )}
-                    </Link>
+                    </div>
 
                     <button
                         type="button"

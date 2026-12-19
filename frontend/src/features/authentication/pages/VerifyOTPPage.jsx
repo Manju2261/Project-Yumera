@@ -73,6 +73,16 @@ function VerifyOTPPage() {
                     navigate('/profile', { replace: true })
                 } else {
                     sessionStorage.removeItem('yumera_otp_expiry')
+                    const pendingRef = location.state?.referralCode || localStorage.getItem('pendingReferralCode')
+                    if (pendingRef) {
+                        try {
+                            await api.post('/referrals/apply', { referralCode: pendingRef })
+                        } catch {
+                            // Ignore if invalid or already claimed
+                        } finally {
+                            localStorage.removeItem('pendingReferralCode')
+                        }
+                    }
                     dispatch(setCredentials(response.data.user))
                     navigate('/', { replace: true })
                 }

@@ -1,0 +1,187 @@
+.fp-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 28px;
+    align-items: start;
+}
+
+.fp-sidebar {
+    background: #faf8f4;
+    border: 1px solid rgba(16, 42, 67, 0.12);
+    border-radius: 10px;
+    padding: 20px;
+    position: sticky;
+    top: 96px;
+}
+
+.fp-sidebar h3 {
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #9a7b4f;
+    margin: 0 0 12px;
+}
+
+.fp-toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.fp-toc-list a {
+    display: block;
+    font-size: 13px;
+    color: #102a43;
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: 6px;
+    transition: background 0.2s;
+}
+
+.fp-toc-list a:hover {
+    background: #eef4fa;
+}
+
+.fp-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.fp-card {
+    background: #faf8f4;
+    border: 1px solid rgba(16, 42, 67, 0.1);
+    border-radius: 10px;
+    padding: 26px 30px;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+}
+
+.fp-card--white {
+    background: #ffffff;
+}
+
+.fp-card--blue {
+    background: #eef4fa;
+}
+
+.fp-card h2 {
+    font-family: "Cormorant Garamond", "Playfair Display", serif;
+    font-size: 26px;
+    color: #102a43;
+    margin: 0 0 12px;
+}
+
+.fp-card p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #334155;
+    margin: 0 0 10px;
+}
+
+.fp-card ul {
+    margin: 8px 0 0;
+    padding-left: 20px;
+    color: #334155;
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+.fp-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.fp-mini-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 18px;
+}
+
+.fp-mini-box h4 {
+    font-size: 14px;
+    color: #102a43;
+    margin: 0 0 6px;
+}
+
+.fp-mini-box p {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0;
+}
+
+.fp-contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 28px;
+    align-items: start;
+}
+
+.fp-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+.fp-form-group label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #102a43;
+}
+
+.fp-form-group input,
+.fp-form-group textarea {
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #ffffff;
+}
+
+.fp-card p.fp-error {
+    color: #dc2626;
+    font-size: 12px;
+    margin: 2px 0 0;
+}
+
+.fp-success {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    font-size: 14px;
+}
+
+.fp-btn {
+    background: #102a43;
+    color: #faf8f4;
+    border: none;
+    padding: 11px 22px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
+
+@media (max-width: 900px) {
+
+    .fp-layout,
+    .fp-contact-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .fp-sidebar {
+        position: static;
+    }
+}

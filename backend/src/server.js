@@ -19,6 +19,12 @@ import orderRoutes from "./features/order/routes/orderRoutes.js"
 import adminOrderRoutes from "./features/order/routes/adminOrderRoutes.js"
 import adminInventoryRoutes from "./features/product/routes/adminInventoryRoutes.js"
 import reviewRoutes from "./features/review/routes/reviewRoutes.js"
+import walletRoutes from "./features/wallet/routes/walletRoutes.js"
+import couponRoutes from "./features/coupon/routes/couponRoutes.js"
+import adminCouponRoutes from "./features/coupon/routes/adminCouponRoutes.js"
+import adminOfferRoutes from "./features/offer/routes/adminOfferRoutes.js"
+import referralRoutes from "./features/offer/routes/referralRoutes.js"
+import adminReportRoutes from "./features/report/routes/adminReportRoutes.js"
 
 const app = express();
 app.use(cors({
@@ -39,6 +45,12 @@ app.use("/api/orders", orderRoutes)
 app.use("/api/admin/orders", adminOrderRoutes)
 app.use("/api/admin/inventory", adminInventoryRoutes)
 app.use("/api/reviews", reviewRoutes)
+app.use("/api/wallet", walletRoutes)
+app.use("/api/coupons", couponRoutes)
+app.use("/api/admin/coupons", adminCouponRoutes)
+app.use("/api/admin/offers", adminOfferRoutes)
+app.use("/api/referrals", referralRoutes)
+app.use("/api/admin/reports", adminReportRoutes)
 
 app.use("/api/user", userRoutes);
 

@@ -1,4 +1,6 @@
 import mongoose from "mongoose"
+import crypto from "crypto"
+import razorpayInstance from "../../../config/razorpay.js"
 import Order from "../models/Order.js"
 import OrderItem from "../models/OrderItem.js"
 import Cart from "../../cart/models/Cart.js"
@@ -6,6 +8,14 @@ import CartItem from "../../cart/models/CartItem.js"
 import Variant from "../../product/models/Variant.js"
 import User from "../../authentication/models/User.js"
 import { getProductImageUrlService } from "../../product/services/productS3Service.js"
+import {
+    getOrCreateWallet,
+    creditWalletService,
+    debitWalletService,
+} from "../../wallet/services/walletService.js"
+import Coupon from "../../coupon/models/Coupon.js"
+import { validateAndCalculateCouponService } from "../../coupon/services/couponService.js"
+import { getBestOfferForProductService } from "../../offer/services/offerService.js"
 
 const FREE_SHIPPING_THRESHOLD = 1499
 const SHIPPING_FEE = 99
@@ -49,7 +59,7 @@ const getSelectedCartItems = async (userId, cartItemIds = []) => {
 }
 
 //To validate product availability and stock, subtotal, discount, shipping fee, tax and final total
-const calculateOrderSummary = async (cartItems) => {
+const calculateOrderSummary = async (cartItems, couponCode = "") => {
     let subtotal = 0
     let discount = 0
 
@@ -74,8 +84,18 @@ const calculateOrderSummary = async (cartItems) => {
                 throw new Error(`Only ${variant.stock} left in stock for ${product.name}`)
             }
 
-            const unitPrice = variant.price ?? product.discountPrice ?? product.price ?? 0
-            const originalPrice = variant.originalPrice ?? product.price ?? unitPrice
+            const baseUnitPrice = variant.price ?? product.discountPrice ?? product.price ?? 0
+            const originalPrice = variant.originalPrice ?? product.price ?? baseUnitPrice
+
+            // Compare Product Offer vs Category Offer and pick the largest discount
+            const categoryId = product.subcategoryId?.categoryId?._id || null
+            const bestOffer = await getBestOfferForProductService(product._id, categoryId)
+            const offerPrice = bestOffer
+                ? Math.round(originalPrice * (1 - bestOffer.discountPercentage / 100))
+                : baseUnitPrice
+
+            // Apply whichever gives the customer the lowest price (largest discount)
+            const unitPrice = Math.min(baseUnitPrice, offerPrice)
             const itemOriginalTotal = originalPrice * item.quantity
             const itemTotal = unitPrice * item.quantity
             const itemDiscount = Math.max(0, (originalPrice - unitPrice) * item.quantity)
@@ -105,12 +125,24 @@ const calculateOrderSummary = async (cartItems) => {
     const discountedSubtotal = subtotal - discount
     const shippingFee = discountedSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE
     const taxAmount = Math.round(discountedSubtotal * 0.18)
-    const total = discountedSubtotal + shippingFee + taxAmount
+
+    let appliedCoupon = null
+    let couponDiscount = 0
+    if (couponCode && String(couponCode).trim()) {
+        const result = await validateAndCalculateCouponService(couponCode, discountedSubtotal)
+        appliedCoupon = result.coupon
+        couponDiscount = result.couponDiscount
+    }
+
+    const total = Math.max(0, discountedSubtotal + shippingFee + taxAmount - couponDiscount)
 
     return {
         items: preparedItems,
         subtotal,
         discount,
+        couponId: appliedCoupon?._id || null,
+        couponCode: appliedCoupon?.code || "",
+        couponDiscount,
         shippingFee,
         taxAmount,
         total,
@@ -134,7 +166,13 @@ export const getCheckoutSummaryService = async (userId, cartItemIds = []) => {
 }
 
 //To validate the delivery Summary
-export const placeOrderService = async (userId, addressId, cartItemIds = []) => {
+export const placeOrderService = async (
+    userId,
+    addressId,
+    cartItemIds = [],
+    paymentDetails = null,
+    couponCode = ""
+) => {
     if (!mongoose.Types.ObjectId.isValid(addressId)) {
         throw new Error("Please select a valid delivery address")
     }
@@ -152,7 +190,7 @@ export const placeOrderService = async (userId, addressId, cartItemIds = []) => 
     }
 
     const cartItems = await getSelectedCartItems(userId, cartItemIds)
-    const summary = await calculateOrderSummary(cartItems)
+    const summary = await calculateOrderSummary(cartItems, couponCode)
 
     // Reduce stock for each ordered variant
     for (const item of summary.items) {
@@ -166,6 +204,12 @@ export const placeOrderService = async (userId, addressId, cartItemIds = []) => 
             throw new Error(`Insufficient stock for ${item.name}`)
         }
     }
+
+    // Increase coupon usage count if a coupon was applied
+    if (summary.couponId) {
+        await Coupon.findByIdAndUpdate(summary.couponId, { $inc: { usedCount: 1 } })
+    }
+
     //Create the order
     const order = await Order.create({
         orderNumber: generateOrderNumber(),
@@ -173,11 +217,17 @@ export const placeOrderService = async (userId, addressId, cartItemIds = []) => 
         addressId: selectedAddress._id,
         subtotal: summary.subtotal,
         discount: summary.discount,
+        couponId: summary.couponId,
+        couponCode: summary.couponCode,
+        couponDiscount: summary.couponDiscount,
         shippingFee: summary.shippingFee,
         taxAmount: summary.taxAmount,
         total: summary.total,
-        paymentMethod: "COD",
-        paymentStatus: "pending",
+        paymentMethod: paymentDetails?.paymentMethod || "COD",
+        paymentStatus: paymentDetails?.paymentStatus || "pending",
+        razorpayOrderId: paymentDetails?.razorpayOrderId || "",
+        razorpayPaymentId: paymentDetails?.razorpayPaymentId || "",
+        razorpaySignature: paymentDetails?.razorpaySignature || "",
         status: "pending",
         shippingAddress: {
             fullName: selectedAddress.fullName,
@@ -278,7 +328,7 @@ export const getUserOrderDetailsService = async (userId, orderId) => {
     }
 }
 
-//To recalculate the order Totals
+//To recalculate the order Totals after cancel a product
 const recalculateOrderTotals = (order, activeItems, cancelReason = "") => {
     if (activeItems.length === 0) {
         order.status = "cancelled"
@@ -347,8 +397,24 @@ export const cancelOrderService = async (userId, orderId, reason = "", selectedI
         }
     }
 
+    const previousTotal = order.total
     const activeItems = items.filter((item) => item.status !== "cancelled")
     recalculateOrderTotals(order, activeItems, reason)
+
+    // Direct wallet refund if the order was already paid
+    const refundAmount = Math.max(0, previousTotal - order.total)
+    if (order.paymentStatus === "paid" && refundAmount > 0) {
+        await creditWalletService(
+            userId,
+            refundAmount,
+            `Refund for cancelled order #${order.orderNumber}`,
+            order._id
+        )
+        if (order.status === "cancelled") {
+            order.paymentStatus = "refunded"
+        }
+    }
+
     await order.save()
 
     return getUserOrderDetailsService(userId, orderId)
@@ -387,9 +453,24 @@ export const cancelOrderItemService = async (userId, orderId, orderItemId, reaso
     item.cancelledAt = new Date()
     await item.save()
 
+    const previousTotal = order.total
     const allItems = await OrderItem.find({ orderId: order._id })
     const activeItems = allItems.filter((orderItem) => orderItem.status !== "cancelled")
     recalculateOrderTotals(order, activeItems, reason)
+
+    // Direct wallet refund for the cancelled item if the order was already paid
+    const refundAmount = Math.max(0, previousTotal - order.total)
+    if (order.paymentStatus === "paid" && refundAmount > 0) {
+        await creditWalletService(
+            userId,
+            refundAmount,
+            `Refund for cancelled item (${item.name}) in order #${order.orderNumber}`,
+            order._id
+        )
+        if (order.status === "cancelled") {
+            order.paymentStatus = "refunded"
+        }
+    }
 
     await order.save()
     return getUserOrderDetailsService(userId, orderId)
@@ -442,13 +523,8 @@ export const returnOrderService = async (userId, orderId, reason = "", selectedI
         }
     }
 
-    const remainingDelivered = items.filter(
-        (item) =>
-            item.status !== "cancelled" &&
-            item.status !== "return requested" &&
-            item.status !== "returned"
-    )
-    if (remainingDelivered.length === 0) {
+    const hasReturnRequest = items.some((item) => item.status === "return requested")
+    if (hasReturnRequest) {
         order.status = "return requested"
         order.returnReason = hasSelection
             ? selectedItems[0].reason.trim()
@@ -456,4 +532,120 @@ export const returnOrderService = async (userId, orderId, reason = "", selectedI
         await order.save()
     }
     return getUserOrderDetailsService(userId, orderId)
+}
+
+// To create a Razorpay order before opening the payment popup
+export const createRazorpayOrderService = async (userId, addressId, cartItemIds = [], couponCode = "") => {
+    if (!mongoose.Types.ObjectId.isValid(addressId)) {
+        throw new Error("Please select a valid delivery address")
+    }
+
+    const user = await User.findById(userId).select("addresses name email phone").lean()
+    if (!user) {
+        throw new Error("User not found")
+    }
+
+    const selectedAddress = user.addresses.find(
+        (address) => address._id.toString() === addressId
+    )
+    if (!selectedAddress) {
+        throw new Error("Selected address not found")
+    }
+
+    const cartItems = await getSelectedCartItems(userId, cartItemIds)
+    const summary = await calculateOrderSummary(cartItems, couponCode)
+
+    if (summary.total <= 0) {
+        throw new Error("Invalid order amount")
+    }
+
+    const razorpayOrder = await razorpayInstance.orders.create({
+        amount: Math.round(summary.total * 100), // Razorpay uses paise (1 INR = 100 paise)
+        currency: "INR",
+        receipt: `rcpt_${Date.now()}`,
+    })
+
+    return {
+        razorpayOrderId: razorpayOrder.id,
+        amount: razorpayOrder.amount,
+        currency: razorpayOrder.currency,
+        keyId: process.env.RAZORPAY_KEY_ID,
+        customer: {
+            name: selectedAddress.fullName || user.name || "",
+            email: user.email || "",
+            phone: selectedAddress.phone || user.phone || "",
+        },
+    }
+}
+
+// To verify Razorpay signature and place the paid order in DB
+export const verifyRazorpayPaymentService = async (userId, payload) => {
+    const {
+        razorpay_order_id,
+        razorpay_payment_id,
+        razorpay_signature,
+        addressId,
+        cartItemIds = [],
+        couponCode = "",
+    } = payload
+
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+        throw new Error("Missing payment verification details")
+    }
+
+    const body = `${razorpay_order_id}|${razorpay_payment_id}`
+    const expectedSignature = crypto
+        .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
+        .update(body)
+        .digest("hex")
+
+    if (expectedSignature !== razorpay_signature) {
+        throw new Error("Payment verification failed. Invalid signature")
+    }
+
+    const order = await placeOrderService(
+        userId,
+        addressId,
+        cartItemIds,
+        {
+            paymentMethod: "RAZORPAY",
+            paymentStatus: "paid",
+            razorpayOrderId: razorpay_order_id,
+            razorpayPaymentId: razorpay_payment_id,
+            razorpaySignature: razorpay_signature,
+        },
+        couponCode
+    )
+
+    return order
+}
+// To place an order using Yumera Wallet balance
+export const placeWalletOrderService = async (userId, addressId, cartItemIds = [], couponCode = "") => {
+    const cartItems = await getSelectedCartItems(userId, cartItemIds)
+    const summary = await calculateOrderSummary(cartItems, couponCode)
+
+    const wallet = await getOrCreateWallet(userId)
+    if (wallet.balance < summary.total) {
+        throw new Error(`Insufficient wallet balance. Available balance is ₹${wallet.balance}`)
+    }
+
+    const order = await placeOrderService(
+        userId,
+        addressId,
+        cartItemIds,
+        {
+            paymentMethod: "WALLET",
+            paymentStatus: "paid",
+        },
+        couponCode
+    )
+
+    await debitWalletService(
+        userId,
+        summary.total,
+        `Payment for order #${order.orderNumber}`,
+        order._id
+    )
+
+    return order
 }

@@ -35,6 +35,14 @@ function CheckoutPage() {
     const [loading, setLoading] = useState(true)
     const [placingOrder, setPlacingOrder] = useState(false)
     const [showConfirmOrderModal, setShowConfirmOrderModal] = useState(false)
+    const [paymentMethod, setPaymentMethod] = useState("COD")
+    const [walletBalance, setWalletBalance] = useState(0)
+    const [couponInput, setCouponInput] = useState("")
+    const [appliedCoupon, setAppliedCoupon] = useState(null)
+    const [availableCoupons, setAvailableCoupons] = useState([])
+    const [couponError, setCouponError] = useState("")
+    const [couponSuccess, setCouponSuccess] = useState("")
+    const [applyingCoupon, setApplyingCoupon] = useState(false)
     const [errorMsg, setErrorMsg] = useState("")
 
     // Address Add/Edit Form States
@@ -63,6 +71,20 @@ function CheckoutPage() {
                     taxAmount: response.data.taxAmount || 0,
                     total: response.data.total || 0,
                 })
+
+                try {
+                    const walletRes = await api.get("/wallet")
+                    setWalletBalance(walletRes.data.balance || 0)
+                } catch {
+                    setWalletBalance(0)
+                }
+
+                try {
+                    const couponRes = await api.get("/coupons/available")
+                    setAvailableCoupons(couponRes.data.coupons || [])
+                } catch {
+                    setAvailableCoupons([])
+                }
             } catch (error) {
                 setErrorMsg(error.response?.data?.message || "Unable to load checkout details")
             } finally {
@@ -262,9 +284,11 @@ function CheckoutPage() {
         setPlacingOrder(true)
         try {
             const cartItemIds = summary.items.map((item) => item.cartItemId)
-            const response = await api.post("/orders/place", {
+            const endpoint = paymentMethod === "WALLET" ? "/orders/wallet/place" : "/orders/place"
+            const response = await api.post(endpoint, {
                 addressId: selectedAddressId,
                 cartItemIds,
+                couponCode: appliedCoupon?.code || "",
             })
 
             sessionStorage.removeItem("cartSelectedIds")
@@ -286,6 +310,191 @@ function CheckoutPage() {
             })
         } finally {
             setPlacingOrder(false)
+        }
+    }
+
+    const handleRazorpayPayment = async () => {
+        if (!selectedAddressId) {
+            setErrorMsg("Please add or select a delivery address")
+            return
+        }
+
+        if (!window.Razorpay) {
+            setErrorMsg("Razorpay SDK failed to load. Please refresh the page and try again.")
+            return
+        }
+
+        setErrorMsg("")
+        setPlacingOrder(true)
+
+        try {
+            const cartItemIds = summary.items.map((item) => item.cartItemId)
+            const orderRes = await api.post("/orders/razorpay/create-order", {
+                addressId: selectedAddressId,
+                cartItemIds,
+                couponCode: appliedCoupon?.code || "",
+            })
+
+            const { razorpayOrderId, amount, currency, keyId, customer } = orderRes.data
+
+            const options = {
+                key: keyId || import.meta.env.VITE_RAZORPAY_KEY_ID,
+                amount,
+                currency,
+                name: "YUMERA",
+                description: "Luxury Fragrance Order",
+                order_id: razorpayOrderId,
+                prefill: {
+                    name: customer?.name || "",
+                    email: customer?.email || "",
+                    contact: customer?.phone || "",
+                },
+                theme: {
+                    color: "#0F172A",
+                },
+                handler: async (response) => {
+                    try {
+                        const verifyRes = await api.post("/orders/razorpay/verify", {
+                            razorpay_order_id: response.razorpay_order_id,
+                            razorpay_payment_id: response.razorpay_payment_id,
+                            razorpay_signature: response.razorpay_signature,
+                            addressId: selectedAddressId,
+                            cartItemIds,
+                            couponCode: appliedCoupon?.code || "",
+                        })
+
+                        sessionStorage.removeItem("cartSelectedIds")
+                        window.dispatchEvent(new Event("updateNavbarCounts"))
+                        const createdOrder = verifyRes.data.order
+                        navigate(`/order-success/${createdOrder._id}`, {
+                            replace: true,
+                            state: { order: createdOrder },
+                        })
+                    } catch (verifyError) {
+                        navigate("/order-failed", {
+                            replace: true,
+                            state: {
+                                errorMessage:
+                                    verifyError.response?.data?.message ||
+                                    "Payment verification failed. Please contact support.",
+                                selectedIds,
+                            },
+                        })
+                    } finally {
+                        setPlacingOrder(false)
+                    }
+                },
+                modal: {
+                    ondismiss: () => {
+                        setPlacingOrder(false)
+                        setErrorMsg("Payment was cancelled. Your cart items are still saved.")
+                    },
+                },
+            }
+
+            const razorpay = new window.Razorpay(options)
+            razorpay.on("payment.failed", (failedResponse) => {
+                setPlacingOrder(false)
+                navigate("/order-failed", {
+                    replace: true,
+                    state: {
+                        errorMessage:
+                            failedResponse.error?.description ||
+                            "Your online payment could not be completed.",
+                        selectedIds,
+                    },
+                })
+            })
+            razorpay.open()
+        } catch (error) {
+            setPlacingOrder(false)
+            setErrorMsg(error.response?.data?.message || "Unable to start online payment")
+        }
+    }
+
+    const handleWalletPayment = async () => {
+        setShowConfirmOrderModal(false)
+        setErrorMsg("")
+        setPlacingOrder(true)
+
+        try {
+            const cartItemIds = summary.items.map((item) => item.cartItemId)
+            const response = await api.post("/orders/wallet/place", {
+                addressId: selectedAddressId,
+                cartItemIds,
+                couponCode: appliedCoupon?.code || "",
+            })
+
+            sessionStorage.removeItem("cartSelectedIds")
+            window.dispatchEvent(new Event("updateNavbarCounts"))
+            const createdOrder = response.data.order
+            navigate(`/order-success/${createdOrder._id}`, {
+                replace: true,
+                state: { order: createdOrder },
+            })
+        } catch (error) {
+            setErrorMsg(error.response?.data?.message || "Unable to pay using wallet")
+        } finally {
+            setPlacingOrder(false)
+        }
+    }
+
+    const couponDiscount = appliedCoupon?.couponDiscount || 0
+    const finalTotal = Math.max(0, summary.total - couponDiscount)
+
+    const handleApplyCoupon = async (codeOverride = "") => {
+        if (appliedCoupon) {
+            setCouponError("Only one coupon can be applied per order. Remove the current coupon first.")
+            return
+        }
+
+        const codeToApply = (codeOverride || couponInput).trim().toUpperCase()
+        if (!codeToApply) {
+            setCouponError("Please enter a coupon code")
+            return
+        }
+
+        setCouponError("")
+        setCouponSuccess("")
+        setApplyingCoupon(true)
+        try {
+            const discountedSubtotal = summary.subtotal - summary.discount
+            const res = await api.post("/coupons/apply", {
+                code: codeToApply,
+                orderAmount: discountedSubtotal,
+            })
+            setAppliedCoupon(res.data.coupon)
+            setCouponInput(res.data.coupon.code)
+            setCouponSuccess(res.data.message)
+        } catch (err) {
+            setCouponError(err.response?.data?.message || "Invalid coupon code")
+        } finally {
+            setApplyingCoupon(false)
+        }
+    }
+
+    const handleRemoveCoupon = () => {
+        setAppliedCoupon(null)
+        setCouponInput("")
+        setCouponError("")
+        setCouponSuccess("")
+    }
+
+    const handlePlaceOrderClick = () => {
+        if (!selectedAddressId) {
+            setErrorMsg("Please add or select a delivery address")
+            return
+        }
+
+        if (paymentMethod === "WALLET" && walletBalance < summary.total) {
+            setErrorMsg(`Insufficient wallet balance. Available balance is ₹${walletBalance}`)
+            return
+        }
+
+        if (paymentMethod === "RAZORPAY") {
+            handleRazorpayPayment()
+        } else {
+            setShowConfirmOrderModal(true)
         }
     }
 
@@ -513,9 +722,67 @@ function CheckoutPage() {
                                     <span className="chk-badge-step">STEP 2 OF 2</span>
                                 </div>
 
-                                <div className="chk-payment-box selected">
+                                <div
+                                    className={`chk-payment-box ${paymentMethod === "RAZORPAY" ? "selected" : ""}`}
+                                    onClick={() => setPaymentMethod("RAZORPAY")}
+                                    style={{ marginBottom: "12px", cursor: "pointer" }}
+                                >
                                     <div className="chk-radio-row">
-                                        <input type="radio" checked readOnly />
+                                        <input
+                                            type="radio"
+                                            name="paymentMethod"
+                                            checked={paymentMethod === "RAZORPAY"}
+                                            onChange={() => setPaymentMethod("RAZORPAY")}
+                                        />
+                                        <strong>Online Payment (Razorpay)</strong>
+                                    </div>
+                                    <p className="chk-address-text">
+                                        Pay securely via UPI, Credit/Debit Card, Net Banking, or Wallets.
+                                    </p>
+                                </div>
+
+                                <div
+                                    className={`chk-payment-box ${paymentMethod === "WALLET" ? "selected" : ""}`}
+                                    onClick={() => {
+                                        if (walletBalance >= summary.total) {
+                                            setPaymentMethod("WALLET")
+                                        }
+                                    }}
+                                    style={{
+                                        marginBottom: "12px",
+                                        cursor: walletBalance >= summary.total ? "pointer" : "not-allowed",
+                                        opacity: walletBalance >= summary.total ? 1 : 0.65,
+                                    }}
+                                >
+                                    <div className="chk-radio-row">
+                                        <input
+                                            type="radio"
+                                            name="paymentMethod"
+                                            checked={paymentMethod === "WALLET"}
+                                            disabled={walletBalance < summary.total}
+                                            onChange={() => setPaymentMethod("WALLET")}
+                                        />
+                                        <strong>Yumera Wallet (Balance: ₹{walletBalance})</strong>
+                                    </div>
+                                    <p className="chk-address-text">
+                                        {walletBalance >= summary.total
+                                            ? "Pay instantly using your available Yumera Wallet balance."
+                                            : `Insufficient balance (₹${summary.total - walletBalance} more needed).`}
+                                    </p>
+                                </div>
+
+                                <div
+                                    className={`chk-payment-box ${paymentMethod === "COD" ? "selected" : ""}`}
+                                    onClick={() => setPaymentMethod("COD")}
+                                    style={{ cursor: "pointer" }}
+                                >
+                                    <div className="chk-radio-row">
+                                        <input
+                                            type="radio"
+                                            name="paymentMethod"
+                                            checked={paymentMethod === "COD"}
+                                            onChange={() => setPaymentMethod("COD")}
+                                        />
                                         <strong>Cash on Delivery (COD)</strong>
                                     </div>
                                     <p className="chk-address-text">
@@ -545,6 +812,70 @@ function CheckoutPage() {
                                 ))}
                             </div>
 
+                            {/* Coupon Apply / Remove Box */}
+                            <div style={{ padding: "14px 0", borderTop: "1px solid #e2e8f0", borderBottom: "1px solid #e2e8f0", marginBottom: "14px" }}>
+                                <div style={{ display: "flex", gap: "8px" }}>
+                                    <input
+                                        type="text"
+                                        placeholder="Enter coupon code"
+                                        value={couponInput}
+                                        disabled={Boolean(appliedCoupon)}
+                                        onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                                        style={{
+                                            flex: 1,
+                                            padding: "9px 12px",
+                                            border: "1px solid #cbd5e1",
+                                            borderRadius: "6px",
+                                            fontSize: "13px",
+                                        }}
+                                    />
+                                    {appliedCoupon ? (
+                                        <button
+                                            type="button"
+                                            className="chk-outline-btn"
+                                            onClick={handleRemoveCoupon}
+                                            style={{ padding: "8px 14px", fontSize: "12px" }}
+                                        >
+                                            REMOVE
+                                        </button>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            className="chk-primary-btn"
+                                            disabled={applyingCoupon}
+                                            onClick={() => handleApplyCoupon()}
+                                            style={{ padding: "8px 16px", fontSize: "12px" }}
+                                        >
+                                            {applyingCoupon ? "..." : "APPLY"}
+                                        </button>
+                                    )}
+                                </div>
+                                {couponError && <p style={{ color: "#b91c1c", fontSize: "12px", margin: "6px 0 0" }}>{couponError}</p>}
+                                {couponSuccess && <p style={{ color: "#15803d", fontSize: "12px", margin: "6px 0 0" }}>{couponSuccess}</p>}
+
+                                {!appliedCoupon && availableCoupons.length > 0 && (
+                                    <div style={{ marginTop: "10px", display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                                        {availableCoupons.map((c) => (
+                                            <button
+                                                key={c._id}
+                                                type="button"
+                                                onClick={() => handleApplyCoupon(c.code)}
+                                                style={{
+                                                    fontSize: "11px",
+                                                    padding: "4px 8px",
+                                                    border: "1px dashed #94a3b8",
+                                                    borderRadius: "6px",
+                                                    background: "#faf8f4",
+                                                    cursor: "pointer",
+                                                }}
+                                            >
+                                                {c.code} ({c.discountType === "percentage" ? `${c.discountValue}%` : `₹${c.discountValue}`} OFF)
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+
                             <div className="chk-totals">
                                 <div className="chk-total-row">
                                     <span>Subtotal ({summary.items.length} items)</span>
@@ -554,6 +885,12 @@ function CheckoutPage() {
                                     <div className="chk-total-row chk-discount">
                                         <span>Product Discount</span>
                                         <span>-₹{summary.discount}</span>
+                                    </div>
+                                )}
+                                {couponDiscount > 0 && (
+                                    <div className="chk-total-row chk-discount">
+                                        <span>Coupon ({appliedCoupon.code})</span>
+                                        <span>-₹{couponDiscount}</span>
                                     </div>
                                 )}
                                 <div className="chk-total-row">
@@ -569,7 +906,7 @@ function CheckoutPage() {
                                         <strong>Total</strong>
                                         <small>Including taxes & applicable charges</small>
                                     </div>
-                                    <strong>₹{summary.total}</strong>
+                                    <strong>₹{finalTotal}</strong>
                                 </div>
                             </div>
 
@@ -577,9 +914,15 @@ function CheckoutPage() {
                                 type="button"
                                 className="chk-primary-btn chk-full"
                                 disabled={placingOrder || !selectedAddressId}
-                                onClick={() => setShowConfirmOrderModal(true)}
+                                onClick={handlePlaceOrderClick}
                             >
-                                {placingOrder ? "PLACING ORDER..." : `PLACE ORDER — ₹${summary.total} →`}
+                                {placingOrder
+                                    ? "PROCESSING..."
+                                    : paymentMethod === "RAZORPAY"
+                                        ? `PAY NOW — ₹${summary.total} →`
+                                        : paymentMethod === "WALLET"
+                                            ? `PAY WITH WALLET — ₹${summary.total} →`
+                                            : `PLACE ORDER — ₹${summary.total} →`}
                             </button>
                         </aside>
                     </div>
@@ -588,8 +931,12 @@ function CheckoutPage() {
 
             {showConfirmOrderModal && (
                 <ConfirmationModal
-                    message={`Confirm Cash on Delivery order for ₹${summary.total}?`}
-                    onConfirm={handlePlaceOrder}
+                    message={
+                        paymentMethod === "WALLET"
+                            ? `Confirm payment of ₹${summary.total} from your Yumera Wallet?`
+                            : `Confirm Cash on Delivery order for ₹${summary.total}?`
+                    }
+                    onConfirm={paymentMethod === "WALLET" ? handleWalletPayment : handlePlaceOrder}
                     onCancel={() => setShowConfirmOrderModal(false)}
                 />
             )}

@@ -7,6 +7,10 @@ import {
 } from 'react-router-dom'
 import HomePage from './features/home/pages/HomePage'
 import AboutUsPage from './features/home/pages/AboutUsPage'
+import ShippingReturnsPage from './features/home/pages/ShippingReturnsPage'
+import PrivacyPolicyPage from './features/home/pages/PrivacyPolicyPage'
+import TermsOfServicePage from './features/home/pages/TermsOfServicePage'
+import ContactUsPage from './features/home/pages/ContactUsPage'
 import ShopPage from './features/shop/pages/ShopPage'
 import ProductDetailsPage from './features/shop/pages/ProductDetailsPage'
 import WishlistPage from './features/cart/pages/WishlistPage'
@@ -18,6 +22,7 @@ import OrderPage from './features/order/pages/OrderPage'
 import OrderDetailsPage from './features/order/pages/OrderDetailsPage'
 import WriteReviewPage from './features/order/pages/WriteReviewPage'
 import MyReviewsPage from './features/review/pages/MyReviewPage'
+import WalletPage from './features/wallet/pages/WalletPage'
 import SignupPage from './features/authentication/pages/SignupPage'
 import LoginPage from './features/authentication/pages/LoginPage'
 import VerifyOTPPage from './features/authentication/pages/VerifyOTPPage'
@@ -37,6 +42,10 @@ import AdminProductsPage from './features/adminProductManagement/pages/AdminProd
 import AdminAddProductPage from './features/adminProductManagement/pages/AdminAddProductPage'
 import AdminOrdersPage from './features/adminOrderManagement/pages/AdminOrdersPage'
 import AdminOrderDetailsPage from './features/adminOrderManagement/pages/AdminOrderDetailsPage'
+import AdminCouponsPage from './features/adminCouponManagement/pages/AdminCouponsPage'
+import AdminOffersPage from './features/adminOfferManagement/pages/AdminOfferPage'
+import AdminSalesReportPage from './features/adminReportManagement/pages/AdminSalesReportPage'
+import AdminDashboardPage from './features/adminReportManagement/pages/AdminDashboardPage'
 import ErrorPage from './components/common/ErrorPage'
 import ErrorBoundary from './components/common/ErrorBoundary'
 import PageLoader from './components/common/PageLoader'
@@ -152,6 +161,10 @@ function App() {
                         {/* Public route */}
                         <Route path="/" element={<HomePage />} />
                         <Route path="/about" element={<AboutUsPage />} />
+                        <Route path="/shipping-returns" element={<ShippingReturnsPage />} />
+                        <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+                        <Route path="/terms-of-service" element={<TermsOfServicePage />} />
+                        <Route path="/contact-us" element={<ContactUsPage />} />
                         <Route path="/shop" element={<ShopPage />} />
                         <Route path="/men" element={<ShopPage defaultCategoryName="Men" />} />
                         <Route path="/women" element={<ShopPage defaultCategoryName="Women" />} />
@@ -257,6 +270,14 @@ function App() {
                             element={
                                 <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
                                     <MyReviewsPage />
+                                </ProtectedUserRoute>
+                            }
+                        />
+                        <Route
+                            path="/wallet"
+                            element={
+                                <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
+                                    <WalletPage />
                                 </ProtectedUserRoute>
                             }
                         />
@@ -404,6 +425,50 @@ function App() {
                                     isAdminAuthenticated={isAdminAuthenticated}
                                 >
                                     <AdminOrderDetailsPage />
+                                </ProtectedAdminRoute>
+                            }
+                        />
+                        <Route
+                            path="/admin/coupons"
+                            element={
+                                <ProtectedAdminRoute
+                                    sessionLoading={sessionLoading}
+                                    isAdminAuthenticated={isAdminAuthenticated}
+                                >
+                                    <AdminCouponsPage />
+                                </ProtectedAdminRoute>
+                            }
+                        />
+                        <Route
+                            path="/admin/offers"
+                            element={
+                                <ProtectedAdminRoute
+                                    sessionLoading={sessionLoading}
+                                    isAdminAuthenticated={isAdminAuthenticated}
+                                >
+                                    <AdminOffersPage />
+                                </ProtectedAdminRoute>
+                            }
+                        />
+                        <Route
+                            path="/admin/dashboard"
+                            element={
+                                <ProtectedAdminRoute
+                                    sessionLoading={sessionLoading}
+                                    isAdminAuthenticated={isAdminAuthenticated}
+                                >
+                                    <AdminDashboardPage />
+                                </ProtectedAdminRoute>
+                            }
+                        />
+                        <Route
+                            path="/admin/sales-report"
+                            element={
+                                <ProtectedAdminRoute
+                                    sessionLoading={sessionLoading}
+                                    isAdminAuthenticated={isAdminAuthenticated}
+                                >
+                                    <AdminSalesReportPage />
                                 </ProtectedAdminRoute>
                             }
                         />

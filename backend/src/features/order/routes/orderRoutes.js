@@ -3,6 +3,9 @@ import authMiddleware from "../../authentication/middleware/authMiddleware.js"
 import {
     getCheckoutSummaryController,
     placeOrderController,
+    placeWalletOrderController,
+    createRazorpayOrderController,
+    verifyRazorpayPaymentController,
     getUserOrdersController,
     getUserOrderDetailsController,
     cancelOrderController,
@@ -16,6 +19,9 @@ const router = express.Router()
 router
     .get("/checkout-summary", authMiddleware, getCheckoutSummaryController)
     .post("/place", authMiddleware, placeOrderController)
+    .post("/wallet/place", authMiddleware, placeWalletOrderController)
+    .post("/razorpay/create-order", authMiddleware, createRazorpayOrderController)
+    .post("/razorpay/verify", authMiddleware, verifyRazorpayPaymentController)
     .get("/", authMiddleware, getUserOrdersController)
     .get("/:orderId", authMiddleware, getUserOrderDetailsController)
     .get("/:orderId/invoice", authMiddleware, downloadInvoiceController)

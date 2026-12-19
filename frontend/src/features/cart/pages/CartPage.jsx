@@ -134,7 +134,6 @@ function CartPage() {
                     <h1>Shopping Bag</h1>
                     <p>{cart.totalItems} Items in your bag</p>
                 </div>
-
                 {errorMsg && <div className="cw-alert">{errorMsg}</div>}
 
                 {loading ? (
@@ -200,7 +199,6 @@ function CartPage() {
                                                     +
                                                 </button>
                                             </div>
-                                            <p>{item.stock}</p>
                                             <div className="cw-item-total">₹{item.itemTotal}</div>
                                             <button
                                                 type="button"

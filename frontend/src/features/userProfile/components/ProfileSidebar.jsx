@@ -75,6 +75,14 @@ function ProfileSidebar() {
                     <span>My Reviews</span>
                 </Link>
 
+                <Link
+                    to="/wallet"
+                    className={`sidebar-nav-item ${location.pathname.startsWith('/wallet') ? 'active' : ''}`}
+                >
+                    <span className="sidebar-nav-icon">👛</span>
+                    <span>My Wallet</span>
+                </Link>
+
                 {!isGoogleUser && (
                     <>
                         <Link

@@ -40,13 +40,17 @@ const orderSchema = new mongoose.Schema(
             type: String,
             default: "",
         },
+        couponDiscount: {
+            type: Number,
+            default: 0,
+        },
         total: {
             type: Number,
             required: true,
         },
         paymentMethod: {
             type: String,
-            enum: ["COD"],
+            enum: ["COD", "RAZORPAY", "WALLET"],
             default: "COD",
         },
         status: {
@@ -72,6 +76,18 @@ const orderSchema = new mongoose.Schema(
             type: String,
             enum: ["pending", "paid", "failed", "refunded"],
             default: "pending",
+        },
+        razorpayOrderId: {
+            type: String,
+            default: "",
+        },
+        razorpayPaymentId: {
+            type: String,
+            default: "",
+        },
+        razorpaySignature: {
+            type: String,
+            default: "",
         },
         shippingAddress: {
             fullName: { type: String, required: true },

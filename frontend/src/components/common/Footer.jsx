@@ -27,9 +27,10 @@ function Footer() {
                 <div className="footer-col">
                     <h4>CUSTOMER CARE</h4>
                     <ul>
-                        <li><Link to="/profile">My Account</Link></li>
-                        <li><Link to="/cart">Shopping Bag</Link></li>
-                        <li><Link to="/wishlist">Wishlist</Link></li>
+                        <li><Link to="/shipping-returns">Shipping &amp; Returns</Link></li>
+                        <li><Link to="/contact-us">Contact Us</Link></li>
+                        <li><Link to="/privacy-policy">Privacy Policy</Link></li>
+                        <li><Link to="/terms-of-service">Terms of Service</Link></li>
                     </ul>
                 </div>
 
@@ -38,7 +39,7 @@ function Footer() {
                     <ul className="footer-contact">
                         <li>support@yumera.com</li>
                         <li>+91 98765 43210</li>
-                        <li>Luxury Studio, KoZhikode</li>
+                        <li>Luxury Studio, Kozhikode</li>
                     </ul>
                 </div>
             </div>

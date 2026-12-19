@@ -160,7 +160,12 @@ function AdminOrderDetailsPage() {
         })
     }
 
-    const allowedNextStatuses = order ? ALLOWED_STATUS_TRANSITIONS[order.status] || [] : []
+    const hasPendingReturnItem = order?.items?.some((item) => item.status === "return requested")
+    const allowedNextStatuses = order
+        ? order.status === "delivered" && hasPendingReturnItem
+            ? ["return approved", "return rejected"]
+            : ALLOWED_STATUS_TRANSITIONS[order.status] || []
+        : []
     const isLocked = !order || allowedNextStatuses.length === 0
 
     return (
