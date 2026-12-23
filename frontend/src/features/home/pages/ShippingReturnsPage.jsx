@@ -50,7 +50,7 @@ function ShippingReturnsPage() {
                         incorrect, or you wish to request a return, please review our policy below:
                     </p>
                     <ul>
-                        <li>Returns can be requested within <strong>7 days of delivery</strong> from your My Orders page.</li>
+                        <li>Returns can be requested within <strong>2 days of delivery</strong> from your My Orders page.</li>
                         <li>Items must be unused, sealed, and in their original luxury packaging.</li>
                         <li>Once our team verifies and approves the pickup, refunds for paid orders are credited directly to your <strong>Yumera Wallet</strong>.</li>
                         <li>Cancelled paid orders are refunded immediately to your Yumera Wallet.</li>

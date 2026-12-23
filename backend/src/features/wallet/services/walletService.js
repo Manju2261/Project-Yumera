@@ -1,6 +1,6 @@
 import Wallet from "../models/Wallet.js"
 
-// Get user's wallet, or create an empty one if it doesn't exist
+// Get user's wallet/ Create an empty one if it doesn't exist
 export const getOrCreateWallet = async (userId) => {
     let wallet = await Wallet.findOne({ userId })
     if (!wallet) {

@@ -34,7 +34,7 @@ function AdminOffersPage() {
             try {
                 const [offersRes, productsRes, categoriesRes] = await Promise.all([
                     api.get("/admin/offers"),
-                    api.get("/admin/products"),
+                    api.get("/admin/products?limit=50"),
                     api.get("/admin/categories"),
                 ])
                 setOffers(offersRes.data.offers || [])

@@ -34,11 +34,10 @@ function AdminLoginPage() {
                 email: data.email,
                 password: data.password
             })
-
             if (response.data.success) {
                 dispatch(setAdminCredentials(response.data.admin))
 
-                navigate('/admin/users', { replace: true })
+                navigate('/admin/dashboard', { replace: true })
             }
         } catch (error) {
             setServerError(

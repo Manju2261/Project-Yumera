@@ -3,11 +3,14 @@ import AdminLayout from "../../../layouts/AdminLayout"
 import api from "../../../services/api"
 import "../../adminCouponManagement/pages/AdminCoupons.css"
 
+const ITEMS_PER_PAGE = 8
+
 function AdminSalesReportPage() {
     const [filterType, setFilterType] = useState("daily")
     const [startDate, setStartDate] = useState("")
     const [endDate, setEndDate] = useState("")
     const [searchText, setSearchText] = useState("")
+    const [currentPage, setCurrentPage] = useState(1)
     const [summary, setSummary] = useState({
         totalSalesCount: 0,
         totalOrderAmount: 0,
@@ -51,6 +54,7 @@ function AdminSalesReportPage() {
             const res = await api.get(`/admin/reports/sales?${query}`)
             setSummary(res.data.summary || {})
             setOrders(res.data.orders || [])
+            setCurrentPage(1)
         } catch (err) {
             setErrorMsg(err.response?.data?.message || "Failed to load sales report")
         } finally {
@@ -146,7 +150,14 @@ function AdminSalesReportPage() {
                                         <input
                                             type="date"
                                             value={startDate}
-                                            onChange={(e) => setStartDate(e.target.value)}
+                                            max={endDate || undefined}
+                                            onChange={(e) => {
+                                                const nextStart = e.target.value
+                                                setStartDate(nextStart)
+                                                if (endDate && nextStart > endDate) {
+                                                    setEndDate("")
+                                                }
+                                            }}
                                         />
                                     </div>
                                     <div className="ac-field">
@@ -154,6 +165,7 @@ function AdminSalesReportPage() {
                                         <input
                                             type="date"
                                             value={endDate}
+                                            min={startDate || undefined}
                                             onChange={(e) => setEndDate(e.target.value)}
                                         />
                                     </div>
@@ -268,43 +280,144 @@ function AdminSalesReportPage() {
                     ) : orders.length === 0 ? (
                         <div className="ac-empty">No orders found for the selected period.</div>
                     ) : (
-                        <div className="ac-table-wrap">
-                            <table className="ac-table">
-                                <thead>
-                                    <tr>
-                                        <th>Order ID</th>
-                                        <th>Order Date</th>
-                                        <th>Customer</th>
-                                        <th>Product Name</th>
-                                        <th>Discounts</th>
-                                        <th>Amount</th>
-                                        <th>Payment Method</th>
-                                        <th>Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {orders.map((order) => (
-                                        <tr key={order._id}>
-                                            <td><span className="ac-code">#{order.orderNumber}</span></td>
-                                            <td>{new Date(order.createdAt).toLocaleDateString("en-IN")}</td>
-                                            <td>{order.userId?.name || "Customer"}</td>
-                                            <td style={{ maxWidth: "220px" }}>{order.productNames}</td>
-                                            <td>
-                                                Offer: ₹{order.discount || 0}
-                                                {order.couponCode ? ` | ${order.couponCode}: -₹${order.couponDiscount || 0}` : ""}
-                                            </td>
-                                            <td><strong>₹{order.total}</strong></td>
-                                            <td>{order.paymentMethod}</td>
-                                            <td>
-                                                <span className="ac-badge active" style={{ textTransform: "capitalize" }}>
-                                                    {order.status}
-                                                </span>
-                                            </td>
+                        <>
+                            <div className="ac-table-wrap">
+                                <table className="ac-table">
+                                    <thead>
+                                        <tr style={{ whiteSpace: "nowrap", fontSize: "13px" }}>
+                                            <th style={{ padding: "12px 10px" }}>Order ID</th>
+                                            <th style={{ padding: "12px 10px" }}>Order Date</th>
+                                            <th style={{ padding: "12px 10px" }}>Customer</th>
+                                            <th style={{ padding: "12px 10px" }}>Product Name</th>
+                                            <th style={{ padding: "12px 10px" }}>Discounts</th>
+                                            <th style={{ padding: "12px 10px", textAlign: "right" }}>Amount</th>
+                                            <th style={{ padding: "12px 10px", textAlign: "center" }}>Payment</th>
+                                            <th style={{ padding: "12px 10px", textAlign: "center" }}>Status</th>
                                         </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
+                                    </thead>
+                                    <tbody>
+                                        {orders
+                                            .slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
+                                            .map((order, rowIndex) => (
+                                                <tr
+                                                    key={order._id}
+                                                    style={{
+                                                        backgroundColor: rowIndex % 2 === 1 ? "#f8fafc" : "#ffffff",
+                                                        borderBottom: "1px solid #e2e8f0",
+                                                        fontSize: "13px",
+                                                    }}
+                                                >
+                                                    <td style={{ padding: "12px 10px", whiteSpace: "nowrap", verticalAlign: "middle" }}>
+                                                        <span className="ac-code" style={{ whiteSpace: "nowrap" }}>
+                                                            #{order.orderNumber}
+                                                        </span>
+                                                    </td>
+                                                    <td style={{ padding: "12px 10px", whiteSpace: "nowrap", verticalAlign: "middle" }}>
+                                                        {new Date(order.createdAt).toLocaleDateString("en-IN")}
+                                                    </td>
+                                                    <td style={{ padding: "12px 10px", whiteSpace: "nowrap", verticalAlign: "middle" }}>
+                                                        {order.userId?.name || "Customer"}
+                                                    </td>
+                                                    <td style={{ padding: "12px 10px", verticalAlign: "middle", lineHeight: 1.55 }}>
+                                                        {(order.productNames || "-")
+                                                            .split(", ")
+                                                            .map((productLine, index) => (
+                                                                <div key={index} style={{ whiteSpace: "nowrap" }}>
+                                                                    • {productLine}
+                                                                </div>
+                                                            ))}
+                                                    </td>
+                                                    <td style={{ padding: "12px 10px", whiteSpace: "nowrap", verticalAlign: "middle" }}>
+                                                        <div>Offer: ₹{order.discount || 0}</div>
+                                                        {order.couponCode && (
+                                                            <div style={{ color: "#15803d", fontSize: "12px" }}>
+                                                                {order.couponCode}: -₹{order.couponDiscount || 0}
+                                                            </div>
+                                                        )}
+                                                    </td>
+                                                    <td style={{ padding: "12px 10px", whiteSpace: "nowrap", verticalAlign: "middle", textAlign: "right" }}>
+                                                        <strong>₹{order.total}</strong>
+                                                    </td>
+                                                    <td style={{ padding: "12px 10px", whiteSpace: "nowrap", verticalAlign: "middle", textAlign: "center" }}>
+                                                        {order.paymentMethod}
+                                                    </td>
+                                                    <td style={{ padding: "12px 10px", whiteSpace: "nowrap", verticalAlign: "middle", textAlign: "center" }}>
+                                                        <span
+                                                            className="ac-badge active"
+                                                            style={{ textTransform: "capitalize", whiteSpace: "nowrap" }}
+                                                        >
+                                                            {order.status}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            {Math.ceil(orders.length / ITEMS_PER_PAGE) > 1 && (
+                                <div
+                                    style={{
+                                        display: "flex",
+                                        justifyContent: "space-between",
+                                        alignItems: "center",
+                                        flexWrap: "wrap",
+                                        gap: "12px",
+                                        marginTop: "18px",
+                                        paddingTop: "14px",
+                                        borderTop: "1px solid #e2e8f0",
+                                    }}
+                                >
+                                    <span style={{ fontSize: "13px", color: "#64748b" }}>
+                                        Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}–
+                                        {Math.min(currentPage * ITEMS_PER_PAGE, orders.length)} of {orders.length} sales
+                                    </span>
+
+                                    <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+                                        <button
+                                            type="button"
+                                            className="ac-btn-small"
+                                            disabled={currentPage === 1}
+                                            onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                                        >
+                                            ← Previous
+                                        </button>
+
+                                        {Array.from(
+                                            { length: Math.ceil(orders.length / ITEMS_PER_PAGE) },
+                                            (_, idx) => idx + 1
+                                        ).map((pageNum) => (
+                                            <button
+                                                key={pageNum}
+                                                type="button"
+                                                className="ac-btn-small"
+                                                onClick={() => setCurrentPage(pageNum)}
+                                                style={{
+                                                    backgroundColor: currentPage === pageNum ? "#0f172a" : "#ffffff",
+                                                    color: currentPage === pageNum ? "#ffffff" : "#0f172a",
+                                                    borderColor: currentPage === pageNum ? "#0f172a" : "#cbd5e1",
+                                                }}
+                                            >
+                                                {pageNum}
+                                            </button>
+                                        ))}
+
+                                        <button
+                                            type="button"
+                                            className="ac-btn-small"
+                                            disabled={currentPage === Math.ceil(orders.length / ITEMS_PER_PAGE)}
+                                            onClick={() =>
+                                                setCurrentPage((prev) =>
+                                                    Math.min(Math.ceil(orders.length / ITEMS_PER_PAGE), prev + 1)
+                                                )
+                                            }
+                                        >
+                                            Next →
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+                        </>
                     )}
                 </section>
             </div>

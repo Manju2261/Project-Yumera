@@ -339,13 +339,14 @@ function App() {
                         />
 
                         {/* Admin routes */}
+                        <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
                         <Route
                             path="/admin/login"
                             element={
                                 <GuestRoute
                                     sessionLoading={sessionLoading}
                                     isAuthenticated={isAdminAuthenticated}
-                                    redirectTo="/admin/users"
+                                    redirectTo="/admin/dashboard"
                                 >
                                     <AdminLoginPage />
                                 </GuestRoute>

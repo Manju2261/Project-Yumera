@@ -95,7 +95,8 @@ const calculateOrderSummary = async (cartItems, couponCode = "") => {
                 : baseUnitPrice
 
             // Apply whichever gives the customer the lowest price (largest discount)
-            const unitPrice = Math.min(baseUnitPrice, offerPrice)
+            const isOfferApplied = Boolean(bestOffer && offerPrice <= baseUnitPrice)
+            const unitPrice = isOfferApplied ? offerPrice : baseUnitPrice
             const itemOriginalTotal = originalPrice * item.quantity
             const itemTotal = unitPrice * item.quantity
             const itemDiscount = Math.max(0, (originalPrice - unitPrice) * item.quantity)
@@ -118,6 +119,8 @@ const calculateOrderSummary = async (cartItems, couponCode = "") => {
                 price: unitPrice,
                 quantity: item.quantity,
                 itemTotal,
+                appliedOfferName: isOfferApplied ? bestOffer.name : "",
+                appliedOfferPercentage: isOfferApplied ? bestOffer.discountPercentage : 0,
             }
         })
     )
@@ -415,6 +418,13 @@ export const cancelOrderService = async (userId, orderId, reason = "", selectedI
         }
     }
 
+    // // Restore coupon usage count if the entire order is cancelled
+    // if (order.status === "cancelled" && order.couponId) {
+    //     await Coupon.findOneAndUpdate(
+    //         { _id: order.couponId, usedCount: { $gt: 0 } },
+    //         { $inc: { usedCount: -1 } }
+    //     )
+    // }
     await order.save()
 
     return getUserOrderDetailsService(userId, orderId)
@@ -472,6 +482,13 @@ export const cancelOrderItemService = async (userId, orderId, orderItemId, reaso
         }
     }
 
+    // // Restore coupon usage count if all items in the order are now cancelled
+    // if (order.status === "cancelled" && order.couponId) {
+    //     await Coupon.findOneAndUpdate(
+    //         { _id: order.couponId, usedCount: { $gt: 0 } },
+    //         { $inc: { usedCount: -1 } }
+    //     )
+    // }
     await order.save()
     return getUserOrderDetailsService(userId, orderId)
 }
@@ -499,6 +516,14 @@ export const returnOrderService = async (userId, orderId, reason = "", selectedI
 
     if (order.status !== "delivered") {
         throw new Error("Only delivered orders can be returned")
+    }
+
+    const RETURN_WINDOW_DAYS = 2
+    if (order.deliveredAt) {
+        const diffDays = (Date.now() - new Date(order.deliveredAt).getTime()) / (1000 * 60 * 60 * 24)
+        if (diffDays > RETURN_WINDOW_DAYS) {
+            throw new Error(`Return window of ${RETURN_WINDOW_DAYS} days has expired`)
+        }
     }
 
     const items = await OrderItem.find({ orderId: order._id })

@@ -352,6 +352,9 @@ function CheckoutPage() {
                 theme: {
                     color: "#0F172A",
                 },
+                retry: {
+                    enabled: false,
+                },
                 handler: async (response) => {
                     try {
                         const verifyRes = await api.post("/orders/razorpay/verify", {
@@ -394,6 +397,8 @@ function CheckoutPage() {
 
             const razorpay = new window.Razorpay(options)
             razorpay.on("payment.failed", (failedResponse) => {
+                razorpay.close()
+                document.querySelectorAll(".razorpay-container").forEach((el) => el.remove())
                 setPlacingOrder(false)
                 navigate("/order-failed", {
                     replace: true,
@@ -482,7 +487,8 @@ function CheckoutPage() {
 
     const handlePlaceOrderClick = () => {
         if (!selectedAddressId) {
-            setErrorMsg("Please add or select a delivery address")
+            setErrorMsg("Please add or select a delivery address before placing your order")
+            window.scrollTo({ top: 0, behavior: "smooth" })
             return
         }
 
@@ -806,6 +812,11 @@ function CheckoutPage() {
                                         <div className="chk-item-info">
                                             <h4>{item.name}</h4>
                                             <span>{item.size} • Qty: {item.quantity}</span>
+                                            {item.appliedOfferName && (
+                                                <span style={{ display: "block", color: "#15803d", fontSize: "11px", fontWeight: 600, marginTop: "2px" }}>
+                                                    Offer: {item.appliedOfferName} ({item.appliedOfferPercentage}% OFF)
+                                                </span>
+                                            )}
                                         </div>
                                         <div className="chk-item-price">₹{item.itemTotal}</div>
                                     </div>
@@ -913,7 +924,7 @@ function CheckoutPage() {
                             <button
                                 type="button"
                                 className="chk-primary-btn chk-full"
-                                disabled={placingOrder || !selectedAddressId}
+                                disabled={placingOrder}
                                 onClick={handlePlaceOrderClick}
                             >
                                 {placingOrder

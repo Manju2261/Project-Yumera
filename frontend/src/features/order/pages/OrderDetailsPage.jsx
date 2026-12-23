@@ -444,6 +444,18 @@ function OrderDetailsPage() {
                                         <span>{order.paymentMethod === "COD" ? "Cash on Delivery" : order.paymentMethod}</span>
                                     </div>
                                     <div className="ord-sum-row">
+                                        <span>Payment Status</span>
+                                        <span style={{ textTransform: "capitalize", fontWeight: 600 }}>
+                                            {order.paymentStatus || "pending"}
+                                        </span>
+                                    </div>
+                                    {order.couponDiscount > 0 && (
+                                        <div className="ord-sum-row ord-green">
+                                            <span>Coupon ({order.couponCode})</span>
+                                            <span>-₹{order.couponDiscount}</span>
+                                        </div>
+                                    )}
+                                    <div className="ord-sum-row">
                                         <span>Original Price (Subtotal)</span>
                                         <span>₹{order.subtotal}</span>
                                     </div>

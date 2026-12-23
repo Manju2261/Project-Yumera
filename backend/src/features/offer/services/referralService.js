@@ -6,7 +6,7 @@ import { creditWalletService } from "../../wallet/services/walletService.js"
 const REFERRER_BONUS = 200
 const NEW_USER_BONUS = 100
 const MAX_REFERRAL_LIMIT = 20
-const RETURN_WINDOW_DAYS = 7
+const RETURN_WINDOW_DAYS = 2
 
 const generateReferralCode = () => {
     const randomPart = crypto.randomBytes(3).toString("hex").toUpperCase()
