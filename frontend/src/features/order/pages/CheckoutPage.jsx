@@ -37,6 +37,7 @@ function CheckoutPage() {
     const [showConfirmOrderModal, setShowConfirmOrderModal] = useState(false)
     const [paymentMethod, setPaymentMethod] = useState("COD")
     const [walletBalance, setWalletBalance] = useState(0)
+    const [addingWalletMoney, setAddingWalletMoney] = useState(false)
     const [couponInput, setCouponInput] = useState("")
     const [appliedCoupon, setAppliedCoupon] = useState(null)
     const [availableCoupons, setAvailableCoupons] = useState([])
@@ -447,6 +448,72 @@ function CheckoutPage() {
     const couponDiscount = appliedCoupon?.couponDiscount || 0
     const finalTotal = Math.max(0, summary.total - couponDiscount)
 
+    const handleTopupWalletFromCheckout = async (event) => {
+        event.stopPropagation()
+        const neededAmount = Math.max(10, finalTotal - walletBalance)
+
+        if (!window.Razorpay) {
+            setErrorMsg("Razorpay SDK failed to load. Please refresh the page and try again.")
+            return
+        }
+
+        setErrorMsg("")
+        setAddingWalletMoney(true)
+        try {
+            const res = await api.post("/wallet/topup/create-order", { amount: neededAmount })
+            const { razorpayOrderId, amount: rzpAmount, currency, keyId, topupAmount, customer } = res.data
+
+            const options = {
+                key: keyId || import.meta.env.VITE_RAZORPAY_KEY_ID,
+                amount: rzpAmount,
+                currency,
+                name: "YUMERA",
+                description: "Add Money to Yumera Wallet",
+                order_id: razorpayOrderId,
+                prefill: {
+                    name: customer?.name || "",
+                    email: customer?.email || "",
+                    contact: customer?.phone || "",
+                },
+                theme: { color: "#0F172A" },
+                retry: { enabled: false },
+                handler: async (response) => {
+                    try {
+                        const verifyRes = await api.post("/wallet/topup/verify", {
+                            razorpay_order_id: response.razorpay_order_id,
+                            razorpay_payment_id: response.razorpay_payment_id,
+                            razorpay_signature: response.razorpay_signature,
+                            amount: topupAmount,
+                        })
+                        setWalletBalance(verifyRes.data.balance || 0)
+                        setPaymentMethod("WALLET")
+                    } catch (err) {
+                        setErrorMsg(err.response?.data?.message || "Wallet top-up verification failed")
+                    } finally {
+                        setAddingWalletMoney(false)
+                    }
+                },
+                modal: {
+                    ondismiss: () => {
+                        setAddingWalletMoney(false)
+                    },
+                },
+            }
+
+            const razorpay = new window.Razorpay(options)
+            razorpay.on("payment.failed", (failedRes) => {
+                razorpay.close()
+                document.querySelectorAll(".razorpay-container").forEach((el) => el.remove())
+                setAddingWalletMoney(false)
+                setErrorMsg(failedRes.error?.description || "Wallet top-up failed")
+            })
+            razorpay.open()
+        } catch (error) {
+            setAddingWalletMoney(false)
+            setErrorMsg(error.response?.data?.message || "Unable to start wallet top-up")
+        }
+    }
+
     const handleApplyCoupon = async (codeOverride = "") => {
         if (appliedCoupon) {
             setCouponError("Only one coupon can be applied per order. Remove the current coupon first.")
@@ -750,14 +817,14 @@ function CheckoutPage() {
                                 <div
                                     className={`chk-payment-box ${paymentMethod === "WALLET" ? "selected" : ""}`}
                                     onClick={() => {
-                                        if (walletBalance >= summary.total) {
+                                        if (walletBalance >= finalTotal) {
                                             setPaymentMethod("WALLET")
                                         }
                                     }}
                                     style={{
                                         marginBottom: "12px",
-                                        cursor: walletBalance >= summary.total ? "pointer" : "not-allowed",
-                                        opacity: walletBalance >= summary.total ? 1 : 0.65,
+                                        cursor: walletBalance >= finalTotal ? "pointer" : "default",
+                                        opacity: walletBalance >= finalTotal ? 1 : 0.9,
                                     }}
                                 >
                                     <div className="chk-radio-row">
@@ -765,16 +832,29 @@ function CheckoutPage() {
                                             type="radio"
                                             name="paymentMethod"
                                             checked={paymentMethod === "WALLET"}
-                                            disabled={walletBalance < summary.total}
+                                            disabled={walletBalance < finalTotal}
                                             onChange={() => setPaymentMethod("WALLET")}
                                         />
                                         <strong>Yumera Wallet (Balance: ₹{walletBalance})</strong>
                                     </div>
                                     <p className="chk-address-text">
-                                        {walletBalance >= summary.total
+                                        {walletBalance >= finalTotal
                                             ? "Pay instantly using your available Yumera Wallet balance."
-                                            : `Insufficient balance (₹${summary.total - walletBalance} more needed).`}
+                                            : `Insufficient balance (₹${finalTotal - walletBalance} more needed).`}
                                     </p>
+                                    {walletBalance < finalTotal && (
+                                        <button
+                                            type="button"
+                                            className="chk-primary-btn"
+                                            disabled={addingWalletMoney}
+                                            onClick={handleTopupWalletFromCheckout}
+                                            style={{ marginTop: "10px", padding: "7px 14px", fontSize: "12px" }}
+                                        >
+                                            {addingWalletMoney
+                                                ? "ADDING MONEY..."
+                                                : `+ ADD ₹${Math.max(10, finalTotal - walletBalance)} TO WALLET`}
+                                        </button>
+                                    )}
                                 </div>
 
                                 <div
