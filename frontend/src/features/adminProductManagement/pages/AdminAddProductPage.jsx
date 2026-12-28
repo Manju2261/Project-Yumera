@@ -420,7 +420,7 @@ function AdminAddProductPage() {
                                 maxLength={50}
                                 placeholder="YUMERA FLORAL"
                                 {...register("name", {
-                                    required: "Product name is required",
+                                    // required: "Product name is required",
                                     validate: (value) => {
                                         const trimmed = value.trim()
                                         if (!trimmed) return "Product name cannot be empty"
@@ -441,7 +441,7 @@ function AdminAddProductPage() {
                                 maxLength={500}
                                 placeholder="Write a luxury fragrance description..."
                                 {...register("description", {
-                                    required: "Description is required",
+                                    // required: "Description is required",
                                     validate: (value) => {
                                         const trimmed = value.trim()
                                         if (!trimmed) return "Description cannot be empty"
@@ -592,7 +592,7 @@ function AdminAddProductPage() {
                                                 value={variant.originalPrice}
                                                 onKeyDown={blockInvalidNumberChars}
                                                 onChange={(event) => handleVariantChange(index, "originalPrice", event.target.value)}
-                                                required
+                                                
                                             />
                                         </td>
                                         <td>
@@ -614,7 +614,7 @@ function AdminAddProductPage() {
                                                 value={variant.price}
                                                 onKeyDown={blockInvalidNumberChars}
                                                 onChange={(event) => handleVariantChange(index, "price", event.target.value)}
-                                                required
+                                                
                                             />
                                         </td>
                                         <td>
@@ -625,7 +625,7 @@ function AdminAddProductPage() {
                                                 value={variant.stock}
                                                 onKeyDown={blockInvalidNumberChars}
                                                 onChange={(event) => handleVariantChange(index, "stock", event.target.value)}
-                                                required
+                                               
                                             />
                                         </td>
                                         <td>

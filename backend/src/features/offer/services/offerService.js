@@ -3,10 +3,9 @@ import Offer from "../models/Offer.js"
 import Product from "../../product/models/Product.js"
 import Category from "../../category/models/Category.js"
 
-// Find the largest active offer between product offer and category offer
+// Find Largest active offer between product offer and category offer
 export const getBestOfferForProductService = async (productId, categoryId) => {
     const now = new Date()
-
     const queryConditions = []
     if (productId) {
         queryConditions.push({ offerType: "product", productId })
@@ -29,7 +28,7 @@ export const getBestOfferForProductService = async (productId, categoryId) => {
         return null
     }
 
-    // Pick the offer with the highest discountPercentage
+    // Pick Highest discountPercentage offer
     return offers.reduce((best, current) =>
         current.discountPercentage > best.discountPercentage ? current : best
     )

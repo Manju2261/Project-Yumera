@@ -197,8 +197,9 @@ function CartPage() {
                                                     onClick={() => handleUpdateQty(item._id, item.quantity + 1)}
                                                 >
                                                     +
-                                                </button>
+                                                </button>        
                                             </div>
+                                            <p>{item.stock}</p>
                                             <div className="cw-item-total">₹{item.itemTotal}</div>
                                             <button
                                                 type="button"

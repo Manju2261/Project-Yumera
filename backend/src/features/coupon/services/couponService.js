@@ -1,7 +1,7 @@
 import mongoose from "mongoose"
 import Coupon from "../models/Coupon.js"
 
-// Calculate discount for a given coupon and order subtotal
+// Discount calculate
 export const calculateCouponDiscount = (coupon, orderAmount) => {
     let discount = 0
 
@@ -58,7 +58,7 @@ export const validateAndCalculateCouponService = async (couponCode, orderAmount)
     }
 }
 
-// User: fetch active, non-expired coupons
+// User: Get avilable Coupon Service, non-expired coupons
 export const getAvailableCouponsService = async () => {
     return Coupon.find({
         isActive: true,
@@ -69,7 +69,7 @@ export const getAvailableCouponsService = async () => {
         .lean()
 }
 
-// Admin: list all coupons
+// Admin: Get Coupons Service
 export const adminGetCouponsService = async () => {
     return Coupon.find().sort({ createdAt: -1 }).lean()
 }
