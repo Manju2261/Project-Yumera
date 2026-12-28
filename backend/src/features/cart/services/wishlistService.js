@@ -1,8 +1,8 @@
- import mongoose from "mongoose"
-import Wishlist from "../models/Wishlist.js"
-import Product from "../../product/models/Product.js"
-import Variant from "../../product/models/Variant.js"
-import { getProductImageUrlService } from "../../product/services/productS3Service.js"
+import mongoose from "mongoose";
+import Wishlist from "../models/Wishlist.js";
+import Product from "../../product/models/Product.js";
+import Variant from "../../product/models/Variant.js";
+import { getProductImageUrlService } from "../../product/services/productS3Service.js";
 
 export const getWishlistService = async (userId) => {
     const items = await Wishlist.find({ userId })
@@ -13,18 +13,18 @@ export const getWishlistService = async (userId) => {
                 select: "name isActive categoryId",
                 populate: {
                     path: "categoryId",
-                    select: "name isActive"
+                    select: "name isActive",
                 },
             },
         })
         .populate("variantId")
         .sort({ createdAt: -1 })
-        .lean()
+        .lean();
 
     const formattedItems = await Promise.all(
         items.map(async (item) => {
-            const product = item.productId
-            const variant = item.variantId
+            const product = item.productId;
+            const variant = item.variantId;
 
             const isAvailable = Boolean(
                 product &&
@@ -32,11 +32,11 @@ export const getWishlistService = async (userId) => {
                 product.subcategoryId?.isActive &&
                 product.subcategoryId?.categoryId?.isActive &&
                 variant
-            )
+            );
 
             const imageUrl = product?.images?.[0]
                 ? await getProductImageUrlService(product.images[0])
-                : ""
+                : "";
 
             return {
                 _id: item._id,
@@ -44,22 +44,26 @@ export const getWishlistService = async (userId) => {
                 variantId: variant?._id || null,
                 name: product?.name || "Unavailable Product",
                 size: variant?.size || "",
-                price: variant?.price ?? product?.discountPrice ?? product?.price ?? 0,
+                price:
+                    variant?.price ??
+                    product?.discountPrice ??
+                    product?.price ??
+                    0,
                 originalPrice: variant?.originalPrice ?? product?.price ?? 0,
                 stock: variant?.stock ?? 0,
                 imageUrl,
                 isAvailable,
                 createdAt: item.createdAt,
-            }
+            };
         })
-    )
+    );
 
-    return { items: formattedItems }
-}
+    return { items: formattedItems };
+};
 
 export const toggleWishlistService = async (userId, productId, variantId) => {
     if (!mongoose.Types.ObjectId.isValid(productId)) {
-        throw new Error("Invalid product")
+        throw new Error("Invalid product");
     }
 
     const product = await Product.findOne({ _id: productId, isActive: true })
@@ -68,50 +72,48 @@ export const toggleWishlistService = async (userId, productId, variantId) => {
             select: "isActive categoryId",
             populate: { path: "categoryId", select: "isActive" },
         })
-        .lean()
+        .lean();
 
     if (
         !product ||
         !product.subcategoryId?.isActive ||
         !product.subcategoryId?.categoryId?.isActive
     ) {
-        throw new Error("Product is unavailable")
+        throw new Error("Product is unavailable");
     }
 
-    let targetVariantId = variantId
+    let targetVariantId = variantId;
     if (!targetVariantId) {
-        const defaultVariant = await Variant.findOne({ productId }).lean()
-        if (!defaultVariant) throw new Error("Product variant not found")
-        targetVariantId = defaultVariant._id
+        const defaultVariant = await Variant.findOne({ productId }).lean();
+        if (!defaultVariant) throw new Error("Product variant not found");
+        targetVariantId = defaultVariant._id;
     }
 
     const existing = await Wishlist.findOne({
         userId,
         productId,
         variantId: targetVariantId,
-    })
+    });
 
     if (existing) {
-        await Wishlist.deleteOne({ _id: existing._id })
-        return { added: false, message: "Removed from wishlist" }
+        await Wishlist.deleteOne({ _id: existing._id });
+        return { added: false, message: "Removed from wishlist" };
     }
 
     await Wishlist.create({
         userId,
         productId,
         variantId: targetVariantId,
-    })
+    });
 
-    return { added: true, message: "Added to wishlist" }
-}
+    return { added: true, message: "Added to wishlist" };
+};
 
 export const removeWishlistItemService = async (userId, wishlistId) => {
     if (!mongoose.Types.ObjectId.isValid(wishlistId)) {
-        throw new Error("Invalid wishlist item")
+        throw new Error("Invalid wishlist item");
     }
 
-    await Wishlist.deleteOne({ _id: wishlistId, userId })
-    return { message: "Removed from wishlist" }
-}
-
-
+    await Wishlist.deleteOne({ _id: wishlistId, userId });
+    return { message: "Removed from wishlist" };
+};

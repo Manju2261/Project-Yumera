@@ -1,4 +1,4 @@
-import mongoose from "mongoose"
+import mongoose from "mongoose";
 
 const wishlistSchema = new mongoose.Schema(
     {
@@ -19,10 +19,13 @@ const wishlistSchema = new mongoose.Schema(
         },
     },
     { timestamps: { createdAt: true, updatedAt: false } }
-)
+);
 
-wishlistSchema.index({ userId: 1, productId: 1, variantId: 1 }, { unique: true })
+wishlistSchema.index(
+    { userId: 1, productId: 1, variantId: 1 },
+    { unique: true }
+);
 
-const Wishlist = mongoose.model("Wishlist", wishlistSchema)
+const Wishlist = mongoose.model("Wishlist", wishlistSchema);
 
-export default Wishlist
+export default Wishlist;

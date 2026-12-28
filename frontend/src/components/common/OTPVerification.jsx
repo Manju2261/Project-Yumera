@@ -9,7 +9,10 @@ function OTPVerification({ onVerify, onResend, isLoading, serverError }) {
     const [seconds, setSeconds] = useState(() => {
         const storedExpiry = sessionStorage.getItem('yumera_otp_expiry')
         if (storedExpiry) {
-            const remaining = Math.max(0, Math.ceil((parseInt(storedExpiry, 10) - Date.now()) / 1000))
+            const remaining = Math.max(
+                0,
+                Math.ceil((parseInt(storedExpiry, 10) - Date.now()) / 1000)
+            )
             if (remaining > 0) {
                 return remaining
             }
@@ -38,7 +41,10 @@ function OTPVerification({ onVerify, onResend, isLoading, serverError }) {
         const timer = setInterval(() => {
             const storedExpiry = sessionStorage.getItem('yumera_otp_expiry')
             if (storedExpiry) {
-                const remaining = Math.max(0, Math.ceil((parseInt(storedExpiry, 10) - Date.now()) / 1000))
+                const remaining = Math.max(
+                    0,
+                    Math.ceil((parseInt(storedExpiry, 10) - Date.now()) / 1000)
+                )
                 setSeconds(remaining)
                 if (remaining <= 0) {
                     clearInterval(timer)
@@ -69,7 +75,9 @@ function OTPVerification({ onVerify, onResend, isLoading, serverError }) {
     return (
         <div>
             <form onSubmit={handleSubmit(onSubmit)}>
-                <label style={{ textAlign: 'center', display: 'block' }}>Enter OTP</label>
+                <label style={{ textAlign: 'center', display: 'block' }}>
+                    Enter OTP
+                </label>
 
                 <div className="otp-inputs">
                     {[1, 2, 3, 4, 5, 6].map((number) => {
@@ -98,7 +106,11 @@ function OTPVerification({ onVerify, onResend, isLoading, serverError }) {
                                     }
                                 }}
                                 onKeyDown={(event) => {
-                                    if (event.key === 'Backspace' && !event.target.value && number > 1) {
+                                    if (
+                                        event.key === 'Backspace' &&
+                                        !event.target.value &&
+                                        number > 1
+                                    ) {
                                         otpRefs.current[number - 2]?.focus()
                                     }
                                 }}
@@ -115,9 +127,7 @@ function OTPVerification({ onVerify, onResend, isLoading, serverError }) {
                 )}
 
                 {/* Displays backend verification or resend errors */}
-                {serverError && (
-                    <p className="error-message">{serverError}</p>
-                )}
+                {serverError && <p className="error-message">{serverError}</p>}
 
                 {/* Disables verification while the backend request is processing */}
                 <button type="submit" disabled={isLoading}>

@@ -26,7 +26,7 @@ function AddressListPage() {
             } catch (error) {
                 setServerError(
                     error.response?.data?.message ||
-                    'Unable to load addresses. Please try again.'
+                        'Unable to load addresses. Please try again.'
                 )
             } finally {
                 setIsLoading(false)
@@ -58,7 +58,7 @@ function AddressListPage() {
         } catch (error) {
             setServerError(
                 error.response?.data?.message ||
-                'Unable to delete address. Please try again.'
+                    'Unable to delete address. Please try again.'
             )
         }
     }
@@ -68,9 +68,7 @@ function AddressListPage() {
         try {
             setServerError('')
 
-            const response = await api.patch(
-                `/user/addresses/${id}/default`
-            )
+            const response = await api.patch(`/user/addresses/${id}/default`)
 
             if (response.data.success) {
                 setAddresses(response.data.addresses || [])
@@ -78,7 +76,7 @@ function AddressListPage() {
         } catch (error) {
             setServerError(
                 error.response?.data?.message ||
-                'Unable to set default address. Please try again.'
+                    'Unable to set default address. Please try again.'
             )
         }
     }
@@ -94,9 +92,7 @@ function AddressListPage() {
             subtitle="Manage your delivery addresses for seamless shopping and checkout"
         >
             <div className="addresses-container">
-                {serverError && (
-                    <p className="error-message">{serverError}</p>
-                )}
+                {serverError && <p className="error-message">{serverError}</p>}
 
                 {/* Section Header */}
                 <div className="addresses-header">
@@ -124,14 +120,22 @@ function AddressListPage() {
                             >
                                 <div>
                                     <div className="address-card-top">
-                                        <h3 className="address-card-name">{address.fullName}</h3>
+                                        <h3 className="address-card-name">
+                                            {address.fullName}
+                                        </h3>
                                         {address.isDefault ? (
-                                            <span className="default-badge">Default</span>
+                                            <span className="default-badge">
+                                                Default
+                                            </span>
                                         ) : (
                                             <button
                                                 type="button"
                                                 className="set-default-btn"
-                                                onClick={() => setDefaultAddress(address._id)}
+                                                onClick={() =>
+                                                    setDefaultAddress(
+                                                        address._id
+                                                    )
+                                                }
                                             >
                                                 Set as Default
                                             </button>
@@ -140,19 +144,29 @@ function AddressListPage() {
 
                                     <div className="address-card-details">
                                         <p>{address.addressLine}</p>
-                                        <p>{address.city}, {address.state} - {address.pincode}</p>
-                                        <p className="address-card-phone">📞 {address.phone}</p>
+                                        <p>
+                                            {address.city}, {address.state} -{' '}
+                                            {address.pincode}
+                                        </p>
+                                        <p className="address-card-phone">
+                                            📞 {address.phone}
+                                        </p>
                                     </div>
                                 </div>
 
                                 <div className="address-card-actions">
-                                    <Link to={`/address/edit/${address._id}`} className="addr-edit-link">
+                                    <Link
+                                        to={`/address/edit/${address._id}`}
+                                        className="addr-edit-link"
+                                    >
                                         Edit ✏️
                                     </Link>
                                     <button
                                         type="button"
                                         className="addr-delete-btn"
-                                        onClick={() => deleteAddress(address._id)}
+                                        onClick={() =>
+                                            deleteAddress(address._id)
+                                        }
                                     >
                                         Delete 🗑️
                                     </button>

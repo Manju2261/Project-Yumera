@@ -9,7 +9,7 @@ import './ProfilePage.css'
 // User profile page
 function ProfilePage() {
     const dispatch = useDispatch()
-    const user = useSelector(state => state.auth.user)
+    const user = useSelector((state) => state.auth.user)
 
     const [isLoading, setIsLoading] = useState(true)
     const [serverError, setServerError] = useState('')
@@ -26,7 +26,7 @@ function ProfilePage() {
             } catch (error) {
                 setServerError(
                     error.response?.data?.message ||
-                    'Unable to load profile. Please try again.'
+                        'Unable to load profile. Please try again.'
                 )
             } finally {
                 setIsLoading(false)
@@ -37,8 +37,8 @@ function ProfilePage() {
     }, [dispatch])
 
     // Selects the default address or the first saved address
-    const defaultAddress = user?.addresses?.find(item => item.isDefault)
-        || user?.addresses?.[0]
+    const defaultAddress =
+        user?.addresses?.find((item) => item.isDefault) || user?.addresses?.[0]
 
     return (
         <ProfileLayout
@@ -46,9 +46,7 @@ function ProfilePage() {
             subtitle="View and manage your personal details and preferences"
         >
             <div className="profile-card-section">
-                {serverError && (
-                    <p className="error-message">{serverError}</p>
-                )}
+                {serverError && <p className="error-message">{serverError}</p>}
 
                 {isLoading ? (
                     <p className="profile-loading-text">Loading profile...</p>
@@ -57,7 +55,10 @@ function ProfilePage() {
                         {/* Section Header */}
                         <div className="profile-card-header">
                             <h2>Personal Information</h2>
-                            <Link to="/profile/edit" className="profile-edit-btn">
+                            <Link
+                                to="/profile/edit"
+                                className="profile-edit-btn"
+                            >
                                 Edit Details ✏️
                             </Link>
                         </div>
@@ -66,23 +67,33 @@ function ProfilePage() {
                         <div className="profile-info-grid">
                             <div className="info-item">
                                 <span className="info-label">Full Name</span>
-                                <p className="info-value">{user?.name || '—'}</p>
+                                <p className="info-value">
+                                    {user?.name || '—'}
+                                </p>
                             </div>
 
                             <div className="info-item">
-                                <span className="info-label">Email Address</span>
-                                <p className="info-value">{user?.email || '—'}</p>
+                                <span className="info-label">
+                                    Email Address
+                                </span>
+                                <p className="info-value">
+                                    {user?.email || '—'}
+                                </p>
                             </div>
 
                             <div className="info-item">
                                 <span className="info-label">Phone Number</span>
-                                <p className="info-value">{user?.phone || 'Not provided'}</p>
+                                <p className="info-value">
+                                    {user?.phone || 'Not provided'}
+                                </p>
                             </div>
 
                             <div className="info-item">
                                 <span className="info-label">Account Type</span>
                                 <p className="info-value">
-                                    {user?.authProvider === 'google' ? 'Google Account' : 'Standard Email/Password'}
+                                    {user?.authProvider === 'google'
+                                        ? 'Google Account'
+                                        : 'Standard Email/Password'}
                                 </p>
                             </div>
                         </div>
@@ -96,17 +107,32 @@ function ProfilePage() {
 
                             {defaultAddress ? (
                                 <>
-                                    <p><strong>{defaultAddress.fullName}</strong> ({defaultAddress.phone})</p>
+                                    <p>
+                                        <strong>
+                                            {defaultAddress.fullName}
+                                        </strong>{' '}
+                                        ({defaultAddress.phone})
+                                    </p>
                                     <p>{defaultAddress.addressLine}</p>
-                                    <p>{defaultAddress.city}, {defaultAddress.state} - {defaultAddress.pincode}</p>
-                                    <Link to="/addresses" className="manage-addr-link">
+                                    <p>
+                                        {defaultAddress.city},{' '}
+                                        {defaultAddress.state} -{' '}
+                                        {defaultAddress.pincode}
+                                    </p>
+                                    <Link
+                                        to="/addresses"
+                                        className="manage-addr-link"
+                                    >
                                         Manage All Addresses →
                                     </Link>
                                 </>
                             ) : (
                                 <>
                                     <p>No delivery address saved yet.</p>
-                                    <Link to="/address/add" className="manage-addr-link">
+                                    <Link
+                                        to="/address/add"
+                                        className="manage-addr-link"
+                                    >
                                         + Add New Address
                                     </Link>
                                 </>
@@ -116,7 +142,9 @@ function ProfilePage() {
                         {/* Google Account Note */}
                         {user?.authProvider === 'google' && (
                             <div className="profile-security-notice">
-                                ℹ️ Your account is signed in with Google. Email and password changes are securely managed through your Google Account.
+                                ℹ️ Your account is signed in with Google. Email
+                                and password changes are securely managed
+                                through your Google Account.
                             </div>
                         )}
                     </>

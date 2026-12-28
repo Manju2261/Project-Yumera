@@ -23,7 +23,7 @@
     display: inline-block;
     font-size: 11px;
     letter-spacing: 0.28em;
-    color: #E5C99B;
+    color: #e5c99b;
     margin-bottom: 12px;
 }
 
@@ -32,13 +32,13 @@
     line-height: 1;
     margin: 0 0 12px;
     font-weight: 700;
-    color: #FAF8F4;
+    color: #faf8f4;
     letter-spacing: 0.04em;
 }
 
 .yumera-error-title {
     font-size: 26px;
-    color: #E5C99B;
+    color: #e5c99b;
     margin: 0 0 14px;
     font-weight: 500;
 }
@@ -69,23 +69,23 @@
 }
 
 .yumera-error-btn-primary {
-    background: #E5C99B;
-    color: #0F172A;
-    border: 1px solid #E5C99B;
+    background: #e5c99b;
+    color: #0f172a;
+    border: 1px solid #e5c99b;
 }
 
 .yumera-error-btn-primary:hover {
-    background: #FAF8F4;
-    border-color: #FAF8F4;
+    background: #faf8f4;
+    border-color: #faf8f4;
 }
 
 .yumera-error-btn-secondary {
     background: transparent;
-    color: #FAF8F4;
+    color: #faf8f4;
     border: 1px solid rgba(250, 248, 244, 0.35);
 }
 
 .yumera-error-btn-secondary:hover {
-    border-color: #E5C99B;
-    color: #E5C99B;
+    border-color: #e5c99b;
+    color: #e5c99b;
 }

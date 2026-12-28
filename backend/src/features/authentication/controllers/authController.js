@@ -15,12 +15,12 @@ import {
     loginWithGoogle,
     refreshUserAccessToken,
     logoutUser,
-    changePasswordService
+    changePasswordService,
 } from "../services/authService.js";
 
 import validateLogin from "../validators/loginValidator.js";
 import HttpStatus from "../../../utils/httpStatus.js";
-import { SuccessMessage, ErrorMessage } from "../../../utils/messages.js"
+import { SuccessMessage, ErrorMessage } from "../../../utils/messages.js";
 
 //-------------------------------------------------------
 //Register Control
@@ -37,69 +37,74 @@ const register = async (req, res) => {
         }
 
         // Sends an OTP instead of creating the user immediately.
-        await generateAndSendOTP(req.body.email, req.body)
+        await generateAndSendOTP(req.body.email, req.body);
         return res.status(HttpStatus.OK).json({
             success: true,
-            message: SuccessMessage.OTP_SENT
+            message: SuccessMessage.OTP_SENT,
         });
     } catch (error) {
         const statusCode =
-            error.code === 11000 ? HttpStatus.CONFLICT :
-                error.message === "Email already registered" ? HttpStatus.CONFLICT : HttpStatus.INTERNAL_SERVER_ERROR;
+            error.code === 11000
+                ? HttpStatus.CONFLICT
+                : error.message === "Email already registered"
+                  ? HttpStatus.CONFLICT
+                  : HttpStatus.INTERNAL_SERVER_ERROR;
 
-        return res.status(statusCode).json(
-            {
-                success: false,
-                message: statusCode === HttpStatus.INTERNAL_SERVER_ERROR ? "Registration failed" : error.message,
-            });
+        return res.status(statusCode).json({
+            success: false,
+            message:
+                statusCode === HttpStatus.INTERNAL_SERVER_ERROR
+                    ? "Registration failed"
+                    : error.message,
+        });
     }
 };
 
 //--------------------------------------------------------
-// Verify Email OTP 
+// Verify Email OTP
 
 const verifyEmailOTP = async (req, res) => {
     try {
-        const { email, otp } = req.body
+        const { email, otp } = req.body;
 
         // Checks whether email and OTP are provided in the request.
         if (!email || !otp) {
             return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
-                message: "Email and OTP are required"
-            })
+                message: "Email and OTP are required",
+            });
         }
 
         // Ensures that the OTP contains exactly 6 digits.
         if (!/^\d{6}$/.test(otp)) {
             return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
-                message: "OTP must contain exactly 6 digits"
-            })
+                message: "OTP must contain exactly 6 digits",
+            });
         }
 
         // Verifies OTP and creates the user only after successful email verification.
 
-        const registrationData = await verifyOTP(email, otp)
+        const registrationData = await verifyOTP(email, otp);
 
         const { user, accessToken, refreshToken } = await registerUser({
             ...registrationData,
-            email
-        })
+            email,
+        });
 
         res.cookie("accessToken", accessToken, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
-            maxAge: 15 * 60 * 1000
-        })
+            maxAge: 15 * 60 * 1000,
+        });
 
         res.cookie("refreshToken", refreshToken, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
-            maxAge: 7 * 24 * 60 * 60 * 1000
-        })
+            maxAge: 7 * 24 * 60 * 60 * 1000,
+        });
 
         return res.status(HttpStatus.CREATED).json({
             success: true,
@@ -109,66 +114,77 @@ const verifyEmailOTP = async (req, res) => {
                 name: user.name,
                 email: user.email,
                 phone: user.phone,
-                role: user.role
-            }
-        })
+                role: user.role,
+            },
+        });
     } catch (error) {
         // Handles MongoDB duplicate key error (11000) duplicate email(409), client-side and unexpected server errors.
         const statusCode =
-            error.code === 11000 ? HttpStatus.CONFLICT :
-                error.message === "OTP not found or expired" ||
-                    error.message === "OTP has expired. Please request a new OTP." ||
+            error.code === 11000
+                ? HttpStatus.CONFLICT
+                : error.message === "OTP not found or expired" ||
+                    error.message ===
+                        "OTP has expired. Please request a new OTP." ||
                     error.message === "Invalid OTP" ||
-                    error.message === "Maximum OTP attempts exceeded. Please request a new OTP." ? HttpStatus.BAD_REQUEST : HttpStatus.INTERNAL_SERVER_ERROR
+                    error.message ===
+                        "Maximum OTP attempts exceeded. Please request a new OTP."
+                  ? HttpStatus.BAD_REQUEST
+                  : HttpStatus.INTERNAL_SERVER_ERROR;
 
         return res.status(statusCode).json({
             success: false,
-            message: statusCode === HttpStatus.INTERNAL_SERVER_ERROR ? "Email verification failed" : error.message
-        })
+            message:
+                statusCode === HttpStatus.INTERNAL_SERVER_ERROR
+                    ? "Email verification failed"
+                    : error.message,
+        });
     }
-}
+};
 
 //--------------------------------------------------------------
 // Resend Email OTP.
 
 const resendEmailOTP = async (req, res) => {
     try {
-        const { email } = req.body
+        const { email } = req.body;
         if (!email) {
             return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
-                message: "Email is required"
-            })
+                message: "Email is required",
+            });
         }
 
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (!emailRegex.test(email.trim())) {
             return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
-                message: "Please provide a valid email address"
-            })
+                message: "Please provide a valid email address",
+            });
         }
 
-        await resendOTP(email)
+        await resendOTP(email);
         return res.status(HttpStatus.OK).json({
             success: true,
-            message: SuccessMessage.OTP_RESENT
-        })
+            message: SuccessMessage.OTP_RESENT,
+        });
     } catch (error) {
-        if (error.message === "Registration session not found or expired. Please register again.") {
+        if (
+            error.message ===
+            "Registration session not found or expired. Please register again."
+        ) {
             return res.status(HttpStatus.NOT_FOUND).json({
                 success: false,
-                message: error.message
-            })
+                message: error.message,
+            });
         }
 
         return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
             success: false,
-            message: "Failed to resend OTP. Please try again later."
-        })
+            message: "Failed to resend OTP. Please try again later.",
+        });
     }
-}
+};
 
 //------------------------------------------------------------------
 // Send Email Change OTP
@@ -180,12 +196,12 @@ const requestCurrentEmailChangeOTPController = async (req, res) => {
 
         return res.status(HttpStatus.OK).json({
             success: true,
-            message: "Verification OTP sent to your current email"
+            message: "Verification OTP sent to your current email",
         });
     } catch (error) {
         return res.status(HttpStatus.BAD_REQUEST).json({
             success: false,
-            message: error.message
+            message: error.message,
         });
     }
 };
@@ -197,7 +213,7 @@ const verifyCurrentEmailChangeOTPController = async (req, res) => {
         if (!otp || !/^\d{6}$/.test(otp)) {
             return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
-                message: "Please enter a valid 6-digit OTP"
+                message: "Please enter a valid 6-digit OTP",
             });
         }
 
@@ -205,12 +221,12 @@ const verifyCurrentEmailChangeOTPController = async (req, res) => {
 
         return res.status(HttpStatus.OK).json({
             success: true,
-            message: "Current email verified successfully"
+            message: "Current email verified successfully",
         });
     } catch (error) {
         return res.status(HttpStatus.BAD_REQUEST).json({
             success: false,
-            message: error.message
+            message: error.message,
         });
     }
 };
@@ -219,10 +235,15 @@ const verifyCurrentEmailChangeOTPController = async (req, res) => {
 const requestNewEmailChangeOTPController = async (req, res) => {
     try {
         const { newEmail } = req.body;
-        if (!newEmail || !/^[a-zA-Z][a-zA-Z0-9._%+-]{4,}@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(newEmail.trim())) {
+        if (
+            !newEmail ||
+            !/^[a-zA-Z][a-zA-Z0-9._%+-]{4,}@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(
+                newEmail.trim()
+            )
+        ) {
             return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
-                message: "Please enter a valid new email address"
+                message: "Please enter a valid new email address",
             });
         }
 
@@ -230,12 +251,12 @@ const requestNewEmailChangeOTPController = async (req, res) => {
 
         return res.status(HttpStatus.OK).json({
             success: true,
-            message: "Verification OTP sent to your new email"
+            message: "Verification OTP sent to your new email",
         });
     } catch (error) {
         return res.status(HttpStatus.BAD_REQUEST).json({
             success: false,
-            message: error.message
+            message: error.message,
         });
     }
 };
@@ -247,7 +268,7 @@ const verifyNewEmailChangeOTPController = async (req, res) => {
         if (!otp || !/^\d{6}$/.test(otp)) {
             return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
-                message: "Please enter a valid 6-digit OTP"
+                message: "Please enter a valid 6-digit OTP",
             });
         }
 
@@ -263,13 +284,13 @@ const verifyNewEmailChangeOTPController = async (req, res) => {
                 phone: user.phone,
                 role: user.role,
                 profileImageUrl: user.profileImageUrl,
-                authProvider: user.authProvider
-            }
+                authProvider: user.authProvider,
+            },
         });
     } catch (error) {
         return res.status(HttpStatus.BAD_REQUEST).json({
             success: false,
-            message: error.message
+            message: error.message,
         });
     }
 };
@@ -279,88 +300,101 @@ const verifyNewEmailChangeOTPController = async (req, res) => {
 
 const forgotPassword = async (req, res) => {
     try {
-        const { email } = req.body
+        const { email } = req.body;
 
         if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
-                message: "Please provide a valid email address"
-            })
+                message: "Please provide a valid email address",
+            });
         }
 
-        await generatePasswordResetOTP(email)
+        await generatePasswordResetOTP(email);
 
         return res.status(HttpStatus.OK).json({
             success: true,
-            message: "If the email is registered, a password reset OTP has been sent"
-        })
+            message:
+                "If the email is registered, a password reset OTP has been sent",
+        });
     } catch (error) {
-        if (error.message === "This account was created using Google. Please manage your account through your Google Account.") {
+        if (
+            error.message ===
+            "This account was created using Google. Please manage your account through your Google Account."
+        ) {
             return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
-                message: error.message
-            })
+                message: error.message,
+            });
         }
 
         return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
             success: false,
-            message: "Unable to process password reset request"
-        })
+            message: "Unable to process password reset request",
+        });
     }
-}
+};
 
 //--------------------------------------------------------
 //Verify OTP - Password Reset
 
 const verifyPasswordReset = async (req, res) => {
     try {
-        const { email, otp } = req.body
-        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !otp || !/^\d{6}$/.test(otp)) {
+        const { email, otp } = req.body;
+        if (
+            !email ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+            !otp ||
+            !/^\d{6}$/.test(otp)
+        ) {
             return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
-                message: "Valid email and 6-digit OTP are required"
-            })
+                message: "Valid email and 6-digit OTP are required",
+            });
         }
-        await verifyPasswordResetOTP(email, otp)
+        await verifyPasswordResetOTP(email, otp);
         return res.status(HttpStatus.OK).json({
             success: true,
-            message: "OTP verified successfully"
-        })
+            message: "OTP verified successfully",
+        });
     } catch (error) {
         const clientErrors = [
             "Password reset OTP not found or expired",
             "OTP has expired. Please request a new OTP.",
             "Maximum OTP attempts reached. Please request a new OTP.",
             "Invalid OTP",
-            "OTP has already been verified. Please reset your password."
-        ]
+            "OTP has already been verified. Please reset your password.",
+        ];
 
         if (clientErrors.includes(error.message)) {
             return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
-                message: error.message
-            })
+                message: error.message,
+            });
         }
 
         return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
             success: false,
-            message: ErrorMessage.INTERNAL_SERVER_ERROR
-        })
+            message: ErrorMessage.INTERNAL_SERVER_ERROR,
+        });
     }
-}
+};
 
 //---------------------------------------------------------------
 //Password Reset after OTP verification.
 
 const resetPasswordController = async (req, res) => {
     try {
-        const { email, newPassword } = req.body
+        const { email, newPassword } = req.body;
 
-        if (!email || !newPassword || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        if (
+            !email ||
+            !newPassword ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+        ) {
             return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
-                message: "Valid email and new password are required"
-            })
+                message: "Valid email and new password are required",
+            });
         }
 
         // Validates password length, uppercase letter, number and special symbol
@@ -373,37 +407,39 @@ const resetPasswordController = async (req, res) => {
         ) {
             return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
-                message: "Password must contain at least 8 characters, one uppercase letter, one number and one special symbol"
-            })
+                message:
+                    "Password must contain at least 8 characters, one uppercase letter, one number and one special symbol",
+            });
         }
 
-        await resetPassword(email, newPassword)
+        await resetPassword(email, newPassword);
 
         return res.status(HttpStatus.OK).json({
             success: true,
-            message: "Password reset successful. Please login with your new password."
-        })
+            message:
+                "Password reset successful. Please login with your new password.",
+        });
     } catch (error) {
         const clientErrors = [
             "Please verify your password reset OTP first",
             "Password reset session has expired. Please request a new OTP.",
             "User not found",
-            "This account was created using Google. Please manage your account through your Google Account."
-        ]
+            "This account was created using Google. Please manage your account through your Google Account.",
+        ];
 
         if (clientErrors.includes(error.message)) {
             return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
-                message: error.message
-            })
+                message: error.message,
+            });
         }
 
         return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
             success: false,
-            message: ErrorMessage.INTERNAL_SERVER_ERROR
-        })
+            message: ErrorMessage.INTERNAL_SERVER_ERROR,
+        });
     }
-}
+};
 
 //--------------------------------------------------------------
 // Change Password
@@ -423,24 +459,21 @@ const changePasswordController = async (req, res) => {
         ) {
             return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
-                message: "Current password and a valid new password are required. New password must contain at least 8 characters, one uppercase letter, one number and one special symbol"
-            })
+                message:
+                    "Current password and a valid new password are required. New password must contain at least 8 characters, one uppercase letter, one number and one special symbol",
+            });
         }
 
-        await changePasswordService(
-            req.user._id,
-            currentPassword,
-            newPassword
-        );
+        await changePasswordService(req.user._id, currentPassword, newPassword);
 
         return res.status(HttpStatus.OK).json({
             success: true,
-            message: "Password changed successfully. Please login again."
+            message: "Password changed successfully. Please login again.",
         });
     } catch (error) {
         return res.status(HttpStatus.BAD_REQUEST).json({
             success: false,
-            message: error.message
+            message: error.message,
         });
     }
 };
@@ -450,32 +483,32 @@ const changePasswordController = async (req, res) => {
 
 const login = async (req, res) => {
     try {
-        const validationError = validateLogin(req.body || {})
+        const validationError = validateLogin(req.body || {});
         if (validationError) {
             return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
-                message: validationError
-            })
+                message: validationError,
+            });
         }
 
-        const { email, password } = req.body
-        const { user, token, refreshToken } = await loginUser(email, password)
+        const { email, password } = req.body;
+        const { user, token, refreshToken } = await loginUser(email, password);
 
         // Stores the Access Token in an HttpOnly cookie.
         res.cookie("accessToken", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
-            maxAge: 15 * 60 * 1000
-        })
+            maxAge: 15 * 60 * 1000,
+        });
 
         // Stores the Refresh Token in an HttpOnly cookie.
         res.cookie("refreshToken", refreshToken, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
-            maxAge: 7 * 24 * 60 * 60 * 1000
-        })
+            maxAge: 7 * 24 * 60 * 60 * 1000,
+        });
 
         return res.status(HttpStatus.OK).json({
             success: true,
@@ -486,70 +519,74 @@ const login = async (req, res) => {
                 email: user.email,
                 phone: user.phone,
                 role: user.role,
-                authProvider: user.authProvider
-            }
-        })
+                authProvider: user.authProvider,
+            },
+        });
     } catch (error) {
         if (error.message === "Invalid email or password") {
             return res.status(HttpStatus.UNAUTHORIZED).json({
                 success: false,
-                message: error.message
-            })
+                message: error.message,
+            });
         }
 
         if (
-            error.message === "This account was created using Google. Please login using Google."
+            error.message ===
+            "This account was created using Google. Please login using Google."
         ) {
             return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
-                message: error.message
-            })
+                message: error.message,
+            });
         }
 
-        if (error.message === "Your account has been blocked. Please contact support.") {
+        if (
+            error.message ===
+            "Your account has been blocked. Please contact support."
+        ) {
             return res.status(HttpStatus.FORBIDDEN).json({
                 success: false,
-                message: error.message
-            })
+                message: error.message,
+            });
         }
 
         return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
             success: false,
-            message: ErrorMessage.INTERNAL_SERVER_ERROR
-        })
+            message: ErrorMessage.INTERNAL_SERVER_ERROR,
+        });
     }
-}
+};
 
 //------------------------------------------------------------------
 //Login - Google User
 
 const googleLogin = async (req, res) => {
     try {
-        const { idToken } = req.body
+        const { idToken } = req.body;
 
         if (!idToken) {
             return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
-                message: "Google ID token is required"
-            })
+                message: "Google ID token is required",
+            });
         }
 
         const { user, accessToken, refreshToken } =
-            await loginWithGoogle(idToken)
+            await loginWithGoogle(idToken);
 
         res.cookie("accessToken", accessToken, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
-            maxAge: 15 * 60 * 1000
-        })
+            maxAge: 15 * 60 * 1000,
+        });
 
         res.cookie("refreshToken", refreshToken, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
-            maxAge: 7 * 24 * 60 * 60 * 1000
-        })
+            maxAge: 7 * 24 * 60 * 60 * 1000,
+        });
 
         return res.status(HttpStatus.OK).json({
             success: true,
@@ -559,120 +596,122 @@ const googleLogin = async (req, res) => {
                 name: user.name,
                 email: user.email,
                 role: user.role,
-                authProvider: user.authProvider
-            }
-        })
+                authProvider: user.authProvider,
+            },
+        });
     } catch (error) {
         if (
-            error.message === "This email is already registered. Please login using your email and password."
+            error.message ===
+            "This email is already registered. Please login using your email and password."
         ) {
             return res.status(HttpStatus.CONFLICT).json({
                 success: false,
-                message: error.message
-            })
+                message: error.message,
+            });
         }
 
         if (
-            error.message === "Your account has been blocked. Please contact support."
+            error.message ===
+            "Your account has been blocked. Please contact support."
         ) {
             return res.status(HttpStatus.FORBIDDEN).json({
                 success: false,
-                message: error.message
-            })
+                message: error.message,
+            });
         }
 
         if (error.message === "Google email is not verified") {
             return res.status(HttpStatus.UNAUTHORIZED).json({
                 success: false,
-                message: error.message
-            })
+                message: error.message,
+            });
         }
 
-        console.error("Google Login Error:", error)
+        console.error("Google Login Error:", error);
 
         return res.status(HttpStatus.UNAUTHORIZED).json({
             success: false,
-            message: "Google authentication failed"
-        })
+            message: "Google authentication failed",
+        });
     }
-}
+};
 
 //--------------------------------------------------------
 //Logout the user
 
 const logout = async (req, res) => {
     try {
-        const refreshToken = req.cookies?.refreshToken
+        const refreshToken = req.cookies?.refreshToken;
 
-        await logoutUser(refreshToken)
+        await logoutUser(refreshToken);
 
         res.clearCookie("accessToken", {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
-            sameSite: "lax"
-        })
+            sameSite: "lax",
+        });
 
         res.clearCookie("refreshToken", {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
-            sameSite: "lax"
-        })
+            sameSite: "lax",
+        });
 
         return res.status(HttpStatus.OK).json({
             success: true,
-            message: SuccessMessage.LOGOUT_SUCCESS
-        })
+            message: SuccessMessage.LOGOUT_SUCCESS,
+        });
     } catch (error) {
         return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
             success: false,
-            message: "Logout failed"
-        })
+            message: "Logout failed",
+        });
     }
-}
+};
 
 //--------------------------------------------------------
 // Generates a new Access Token using the Refresh Token cookie.
 
 const refreshUserTokenController = async (req, res) => {
     try {
-        const refreshToken = req.cookies?.refreshToken
+        const refreshToken = req.cookies?.refreshToken;
 
         if (!refreshToken) {
             return res.status(HttpStatus.UNAUTHORIZED).json({
                 success: false,
-                message: "Refresh token required. Please login again."
-            })
+                message: "Refresh token required. Please login again.",
+            });
         }
 
         const { accessToken, refreshToken: newRefreshToken } =
-            await refreshUserAccessToken(refreshToken)
+            await refreshUserAccessToken(refreshToken);
 
         res.cookie("accessToken", accessToken, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
-            maxAge: 15 * 60 * 1000
-        })
+            maxAge: 15 * 60 * 1000,
+        });
 
         res.cookie("refreshToken", newRefreshToken, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
-            maxAge: 7 * 24 * 60 * 60 * 1000
-        })
+            maxAge: 7 * 24 * 60 * 60 * 1000,
+        });
 
         return res.status(HttpStatus.OK).json({
             success: true,
-            message: "Access and refresh tokens refreshed successfully"
-        })
+            message: "Access and refresh tokens refreshed successfully",
+        });
     } catch (error) {
-        console.error("Refresh Token Error:", error)
+        console.error("Refresh Token Error:", error);
         return res.status(HttpStatus.UNAUTHORIZED).json({
             success: false,
-            message: "Invalid or expired refresh token. Please login again."
-        })
+            message: "Invalid or expired refresh token. Please login again.",
+        });
     }
-}
+};
 
 //--------------------------------------------------------
 export {
@@ -690,5 +729,5 @@ export {
     verifyCurrentEmailChangeOTPController,
     requestNewEmailChangeOTPController,
     verifyNewEmailChangeOTPController,
-    changePasswordController
+    changePasswordController,
 };

@@ -1,15 +1,15 @@
-import express from "express"
-import adminAuthMiddleware from "../../admin/adminMiddleware/adminAuthMiddleware.js"
+import express from "express";
+import adminAuthMiddleware from "../../admin/adminMiddleware/adminAuthMiddleware.js";
 import {
     adminGetInventoryController,
     adminUpdateVariantStockController,
-} from "../controllers/adminInventoryController.js"
+} from "../controllers/adminInventoryController.js";
 
-const router = express.Router()
+const router = express.Router();
 
-router.use(adminAuthMiddleware)
+router.use(adminAuthMiddleware);
 
-router.get("/", adminGetInventoryController)
-router.patch("/:variantId", adminUpdateVariantStockController)
+router.get("/", adminGetInventoryController);
+router.patch("/:variantId", adminUpdateVariantStockController);
 
-export default router
+export default router;

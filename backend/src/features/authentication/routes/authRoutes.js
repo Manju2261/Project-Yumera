@@ -14,7 +14,7 @@ import {
     verifyCurrentEmailChangeOTPController,
     requestNewEmailChangeOTPController,
     verifyNewEmailChangeOTPController,
-    changePasswordController
+    changePasswordController,
 } from "../controllers/authController.js";
 import authMiddleware from "../middleware/authMiddleware.js";
 import { getUserProfileImageUrlService } from "../../user/userServices/userS3Service.js";
@@ -33,22 +33,34 @@ router
     .post("/forgot-password", forgotPassword)
     .post("/verify-reset-otp", verifyPasswordReset)
     .post("/reset-password", resetPasswordController)
-    .post("/change-email/request-current", authMiddleware, requestCurrentEmailChangeOTPController)
-    .post("/change-email/verify-current", authMiddleware, verifyCurrentEmailChangeOTPController)
-    .post("/change-email/request-new", authMiddleware, requestNewEmailChangeOTPController)
-    .post("/change-email/verify-new", authMiddleware, verifyNewEmailChangeOTPController)
+    .post(
+        "/change-email/request-current",
+        authMiddleware,
+        requestCurrentEmailChangeOTPController
+    )
+    .post(
+        "/change-email/verify-current",
+        authMiddleware,
+        verifyCurrentEmailChangeOTPController
+    )
+    .post(
+        "/change-email/request-new",
+        authMiddleware,
+        requestNewEmailChangeOTPController
+    )
+    .post(
+        "/change-email/verify-new",
+        authMiddleware,
+        verifyNewEmailChangeOTPController
+    );
 
-router.patch(
-    "/change-password",
-    authMiddleware,
-    changePasswordController
-);
+router.patch("/change-password", authMiddleware, changePasswordController);
 
 router.get("/profile", authMiddleware, async (req, res) => {
     try {
         const profileImageUrl = await getUserProfileImageUrlService(
             req.user.profileImageKey
-        )
+        );
         return res.status(HttpStatus.OK).json({
             success: true,
             message: "Authentication successful",
@@ -58,9 +70,9 @@ router.get("/profile", authMiddleware, async (req, res) => {
                 email: req.user.email,
                 role: req.user.role,
                 authProvider: req.user.authProvider,
-                profileImageUrl
-            }
-        })
+                profileImageUrl,
+            },
+        });
     } catch {
         return res.status(HttpStatus.OK).json({
             success: true,
@@ -71,10 +83,10 @@ router.get("/profile", authMiddleware, async (req, res) => {
                 email: req.user.email,
                 role: req.user.role,
                 authProvider: req.user.authProvider,
-                profileImageUrl: null
-            }
-        })
+                profileImageUrl: null,
+            },
+        });
     }
-})
+});
 
 export default router;

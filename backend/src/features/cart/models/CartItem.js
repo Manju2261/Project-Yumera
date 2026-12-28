@@ -1,4 +1,4 @@
-import mongoose from "mongoose"
+import mongoose from "mongoose";
 
 const cartItemSchema = new mongoose.Schema(
     {
@@ -25,8 +25,8 @@ const cartItemSchema = new mongoose.Schema(
         },
     },
     { timestamps: true }
-)
+);
 
-const CartItem = mongoose.model("CartItem", cartItemSchema)
+const CartItem = mongoose.model("CartItem", cartItemSchema);
 
-export default CartItem
+export default CartItem;

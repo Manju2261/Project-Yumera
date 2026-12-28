@@ -3,7 +3,7 @@
     display: flex;
     flex-direction: column;
     background-color: transparent;
-    color: #102A43;
+    color: #102a43;
     font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
@@ -17,19 +17,19 @@
     gap: 8px;
     font-size: 11px;
     letter-spacing: 1.5px;
-    color: #E5C99B;
+    color: #e5c99b;
     box-sizing: border-box;
 }
 
 .shop-breadcrumb a {
-    color: #FAF8F4;
+    color: #faf8f4;
     text-decoration: none;
     font-weight: 600;
 }
 
 .shop-hero-banner {
-    background: linear-gradient(135deg, #102A43 0%, #1B3B5A 100%);
-    color: #FAF8F4;
+    background: linear-gradient(135deg, #102a43 0%, #1b3b5a 100%);
+    color: #faf8f4;
     text-align: center;
     padding: 56px 24px;
 }
@@ -44,7 +44,7 @@
 
 .shop-hero-banner p {
     font-size: 14px;
-    color: #E5C99B;
+    color: #e5c99b;
     letter-spacing: 1px;
     margin: 0;
 }
@@ -62,7 +62,7 @@
 }
 
 .shop-sidebar {
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid rgba(16, 42, 67, 0.1);
     border-radius: 10px;
     padding: 24px;
@@ -87,7 +87,7 @@
 .clear-filters-btn {
     background: none;
     border: none;
-    color: #102A43;
+    color: #102a43;
     font-size: 12px;
     font-weight: 600;
     text-decoration: underline;
@@ -115,8 +115,8 @@
     border: 1px solid rgba(16, 42, 67, 0.2);
     border-radius: 6px;
     font-size: 13px;
-    color: #102A43;
-    background: #FAF8F4;
+    color: #102a43;
+    background: #faf8f4;
     outline: none;
 }
 
@@ -161,8 +161,8 @@
     border: 1px solid rgba(16, 42, 67, 0.2);
     border-radius: 6px 0 0 6px;
     font-size: 13px;
-    background: #FFFFFF;
-    color: #102A43;
+    background: #ffffff;
+    color: #102a43;
     outline: none;
 }
 
@@ -171,16 +171,16 @@
     right: 84px;
     background: none;
     border: none;
-    color: #627D98;
+    color: #627d98;
     cursor: pointer;
     font-size: 14px;
 }
 
 .search-submit-btn {
     padding: 10px 18px;
-    background: #102A43;
-    color: #FAF8F4;
-    border: 1px solid #102A43;
+    background: #102a43;
+    color: #faf8f4;
+    border: 1px solid #102a43;
     border-radius: 0 6px 6px 0;
     font-size: 13px;
     font-weight: 600;
@@ -196,15 +196,15 @@
 .shop-count {
     font-size: 13px;
     font-weight: 600;
-    color: #E5C99B;
+    color: #e5c99b;
 }
 
 .shop-sort-wrap select {
     padding: 10px 12px;
     border: 1px solid rgba(16, 42, 67, 0.2);
     border-radius: 6px;
-    background: #FFFFFF;
-    color: #102A43;
+    background: #ffffff;
+    color: #102a43;
     font-size: 13px;
 }
 
@@ -215,13 +215,15 @@
 }
 
 .shop-card {
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid rgba(16, 42, 67, 0.08);
     border-radius: 10px;
     overflow: hidden;
     text-decoration: none;
     color: inherit;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
 .shop-card:hover {
@@ -232,7 +234,7 @@
 .shop-card-img-wrap {
     position: relative;
     aspect-ratio: 1 / 1;
-    background: #DCEAF7;
+    background: #dceaf7;
     overflow: hidden;
 }
 
@@ -254,13 +256,13 @@
 }
 
 .shop-badge.sale {
-    background: #102A43;
-    color: #E5C99B;
+    background: #102a43;
+    color: #e5c99b;
 }
 
 .shop-badge.out-of-stock {
     background: #822727;
-    color: #FFFFFF;
+    color: #ffffff;
 }
 
 .shop-card-link {
@@ -285,17 +287,19 @@
     justify-content: center;
     cursor: pointer;
     z-index: 2;
-    transition: transform 0.2s ease, background-color 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        background-color 0.2s ease;
 }
 
 .shop-wishlist-btn:hover {
     transform: scale(1.08);
-    background-color: #FFFFFF;
+    background-color: #ffffff;
 }
 
 .shop-toast {
-    background-color: #102A43;
-    color: #FAF8F4;
+    background-color: #102a43;
+    color: #faf8f4;
     padding: 12px 18px;
     border-radius: 6px;
     font-size: 13px;
@@ -309,7 +313,7 @@
 
 .shop-card-cat {
     font-size: 11px;
-    color: #627D98;
+    color: #627d98;
     text-transform: uppercase;
     letter-spacing: 0.8px;
 }
@@ -319,7 +323,7 @@
     font-size: 20px;
     font-weight: 600;
     margin: 6px 0 4px;
-    color: #102A43;
+    color: #102a43;
 }
 
 .shop-card-family {
@@ -337,19 +341,19 @@
 .current-price {
     font-size: 16px;
     font-weight: 700;
-    color: #102A43;
+    color: #102a43;
 }
 
 .original-price {
     font-size: 13px;
-    color: #829AB1;
+    color: #829ab1;
     text-decoration: line-through;
 }
 
 .shop-status {
     text-align: center;
     padding: 60px 20px;
-    background: #FFFFFF;
+    background: #ffffff;
     border-radius: 10px;
     color: #486581;
 }
@@ -359,14 +363,14 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    color: #FAF8F4;
+    color: #faf8f4;
     gap: 16px;
 }
 
 .shop-pagination button {
     padding: 8px 18px;
-    background: #102A43;
-    color: #FAF8F4;
+    background: #102a43;
+    color: #faf8f4;
     border: none;
     border-radius: 6px;
     cursor: pointer;

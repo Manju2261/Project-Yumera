@@ -1,15 +1,15 @@
-import multer from "multer"
+import multer from "multer";
 
 const productUploadMiddleware = multer({
     storage: multer.memoryStorage(),
-    limits: { fileSize: 5 * 1024 * 1024, },
+    limits: { fileSize: 5 * 1024 * 1024 },
     fileFilter: (req, file, cb) => {
-        const allowedTypes = ["image/jpeg", "image/png", "image/webp"]
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
         if (allowedTypes.includes(file.mimetype)) {
-            cb(null, true)
+            cb(null, true);
         } else {
-            cb(new Error("Only JPG, PNG and WEBP images are allowed"))
+            cb(new Error("Only JPG, PNG and WEBP images are allowed"));
         }
-    }
-})
-export default productUploadMiddleware
+    },
+});
+export default productUploadMiddleware;

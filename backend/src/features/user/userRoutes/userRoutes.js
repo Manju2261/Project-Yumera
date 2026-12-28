@@ -7,7 +7,7 @@ import {
     updateUserAddressController,
     deleteUserAddressController,
     setDefaultUserAddressController,
-    updateUserProfileImageController
+    updateUserProfileImageController,
 } from "../userControllers/userController.js";
 
 import authMiddleware from "../../authentication/middleware/authMiddleware.js";
@@ -21,13 +21,21 @@ router
     .patch("/profile", authMiddleware, updateUserProfileController)
     .post("/addresses", authMiddleware, addUserAddressController)
     .patch("/addresses/:addressId", authMiddleware, updateUserAddressController)
-    .delete("/addresses/:addressId", authMiddleware, deleteUserAddressController)
-    .patch("/addresses/:addressId/default", authMiddleware, setDefaultUserAddressController)
+    .delete(
+        "/addresses/:addressId",
+        authMiddleware,
+        deleteUserAddressController
+    )
+    .patch(
+        "/addresses/:addressId/default",
+        authMiddleware,
+        setDefaultUserAddressController
+    )
     .post(
         "/profile/image",
         authMiddleware,
         userUploadMiddleware.single("profileImage"),
         updateUserProfileImageController
-    )
+    );
 
 export default router;

@@ -1,4 +1,4 @@
-import mongoose from "mongoose"
+import mongoose from "mongoose";
 
 const passwordResetOTPSchema = new mongoose.Schema(
     {
@@ -7,26 +7,26 @@ const passwordResetOTPSchema = new mongoose.Schema(
             required: true,
             unique: true,
             lowercase: true,
-            trim: true
+            trim: true,
         },
         otpHash: {
             type: String,
-            required: true
+            required: true,
         },
         expiresAt: {
             type: Date,
             required: true,
-            index: { expires: 0 }
+            index: { expires: 0 },
         },
         attempts: {
             type: Number,
-            default: 0
+            default: 0,
         },
         isVerified: {
             type: Boolean,
-            default: false
-        }
+            default: false,
+        },
     },
     { timestamps: true }
-)
-export default mongoose.model("PasswordResetOTP", passwordResetOTPSchema)
+);
+export default mongoose.model("PasswordResetOTP", passwordResetOTPSchema);

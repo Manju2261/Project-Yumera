@@ -4,7 +4,7 @@ import {
     updateUserAddressService,
     deleteUserAddressService,
     setDefaultUserAddressService,
-    updateUserProfileImageService
+    updateUserProfileImageService,
 } from "../userServices/userService.js";
 
 import { validateUserAddress } from "../userValidators/userAddressValidator.js";
@@ -17,11 +17,11 @@ import { SuccessMessage } from "../../../utils/messages.js"; //
 
 const getUserProfileController = async (req, res) => {
     try {
-        const user = req.user
+        const user = req.user;
 
         const profileImageUrl = await getUserProfileImageUrlService(
             user.profileImageKey
-        )
+        );
 
         return res.status(HttpStatus.OK).json({
             success: true,
@@ -34,18 +34,18 @@ const getUserProfileController = async (req, res) => {
                 authProvider: user.authProvider,
                 profileImageKey: user.profileImageKey,
                 profileImageUrl,
-                addresses: user.addresses
-            }
-        })
+                addresses: user.addresses,
+            },
+        });
     } catch (error) {
-        console.error("Get user profile error:", error)
+        console.error("Get user profile error:", error);
 
         return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
             success: false,
-            message: "Failed to fetch user profile"
-        })
+            message: "Failed to fetch user profile",
+        });
     }
-}
+};
 
 //------------------------------------------------------------
 //Update User Profile
@@ -54,10 +54,10 @@ const updateUserProfileController = async (req, res) => {
     try {
         const { name, phone } = req.body;
 
-        const user = await updateUserProfileService(
-            req.user._id,
-            { name, phone }
-        );
+        const user = await updateUserProfileService(req.user._id, {
+            name,
+            phone,
+        });
 
         return res.status(HttpStatus.OK).json({
             success: true,
@@ -72,12 +72,15 @@ const updateUserProfileController = async (req, res) => {
             },
         });
     } catch (error) {
-        const statusCode = error.message === "User not found" ? HttpStatus.NOT_FOUND : HttpStatus.BAD_REQUEST
+        const statusCode =
+            error.message === "User not found"
+                ? HttpStatus.NOT_FOUND
+                : HttpStatus.BAD_REQUEST;
 
         return res.status(statusCode).json({
             success: false,
-            message: error.message
-        })
+            message: error.message,
+        });
     }
 };
 
@@ -105,18 +108,15 @@ const addUserAddressController = async (req, res) => {
             isDefault,
         } = req.body;
 
-        const addresses = await addUserAddressService(
-            req.user._id,
-            {
-                fullName,
-                phone,
-                addressLine,
-                city,
-                state,
-                pincode,
-                isDefault,
-            }
-        );
+        const addresses = await addUserAddressService(req.user._id, {
+            fullName,
+            phone,
+            addressLine,
+            city,
+            state,
+            pincode,
+            isDefault,
+        });
 
         return res.status(HttpStatus.CREATED).json({
             success: true,
@@ -136,13 +136,13 @@ const addUserAddressController = async (req, res) => {
 
 const updateUserAddressController = async (req, res) => {
     try {
-        const validationError = validateUserAddress(req.body, true)
+        const validationError = validateUserAddress(req.body, true);
 
         if (validationError) {
             return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
                 message: validationError,
-            })
+            });
         }
 
         const { addressId } = req.params;
@@ -150,21 +150,21 @@ const updateUserAddressController = async (req, res) => {
         const addresses = await updateUserAddressService(
             req.user._id,
             addressId,
-            req.body,
-        )
+            req.body
+        );
 
         return res.status(HttpStatus.OK).json({
             success: true,
             message: SuccessMessage.ADDRESS_UPDATED,
             addresses,
-        })
+        });
     } catch (error) {
         return res.status(HttpStatus.BAD_REQUEST).json({
             success: false,
             message: error.message,
-        })
+        });
     }
-}
+};
 
 //---------------------------------------------------------------
 //Delete User Address
@@ -224,27 +224,27 @@ const updateUserProfileImageController = async (req, res) => {
         if (!req.file) {
             return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
-                message: "Please select a profile image"
-            })
+                message: "Please select a profile image",
+            });
         }
 
         const profileImageKey = await updateUserProfileImageService(
             req.user._id,
             req.file
-        )
+        );
 
         return res.status(HttpStatus.OK).json({
             success: true,
             message: SuccessMessage.PROFILE_IMAGE_UPDATED,
-            profileImageKey
-        })
+            profileImageKey,
+        });
     } catch (error) {
         return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
             success: false,
-            message: error.message || "Failed to update profile image"
-        })
+            message: error.message || "Failed to update profile image",
+        });
     }
-}
+};
 
 //--------------------------------------------------------------------
 
@@ -255,5 +255,5 @@ export {
     updateUserAddressController,
     deleteUserAddressController,
     setDefaultUserAddressController,
-    updateUserProfileImageController
+    updateUserProfileImageController,
 };

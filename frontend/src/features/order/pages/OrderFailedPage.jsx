@@ -1,7 +1,7 @@
-import { Link, useLocation } from "react-router-dom"
-import Navbar from "../../../components/common/Navbar"
-import Footer from "../../../components/common/Footer"
-import "./Checkout.css"
+import { Link, useLocation } from 'react-router-dom'
+import Navbar from '../../../components/common/Navbar'
+import Footer from '../../../components/common/Footer'
+import './Checkout.css'
 
 function OrderFailedPage() {
     const location = useLocation()
@@ -16,8 +16,20 @@ function OrderFailedPage() {
                 <div className="chk-success-card">
                     {/* Failed SVG Illustration matching OrderSuccessPage */}
                     <div className="chk-success-icon">
-                        <svg width="84" height="84" viewBox="0 0 84 84" fill="none">
-                            <circle cx="42" cy="42" r="40" fill="#FEF2F2" stroke="#E5C99B" strokeWidth="2.5" />
+                        <svg
+                            width="84"
+                            height="84"
+                            viewBox="0 0 84 84"
+                            fill="none"
+                        >
+                            <circle
+                                cx="42"
+                                cy="42"
+                                r="40"
+                                fill="#FEF2F2"
+                                stroke="#E5C99B"
+                                strokeWidth="2.5"
+                            />
                             <circle cx="42" cy="42" r="30" fill="#991B1B" />
                             <path
                                 d="M33 33L51 51M51 33L33 51"
@@ -32,7 +44,7 @@ function OrderFailedPage() {
                     <h1>Payment Unsuccessful</h1>
                     <p className="chk-success-msg">
                         {errorMessage ||
-                            "Your payment could not be processed at this time. Your order has not been placed."}
+                            'Your payment could not be processed at this time. Your order has not been placed.'}
                     </p>
 
                     <div className="chk-success-meta">

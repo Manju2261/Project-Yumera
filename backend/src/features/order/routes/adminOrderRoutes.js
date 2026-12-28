@@ -1,18 +1,18 @@
-import express from "express"
-import adminAuthMiddleware from "../../admin/adminMiddleware/adminAuthMiddleware.js"
+import express from "express";
+import adminAuthMiddleware from "../../admin/adminMiddleware/adminAuthMiddleware.js";
 import {
     adminGetOrdersController,
     adminGetOrderDetailsController,
     adminUpdateOrderStatusController,
-} from "../controllers/adminOrderController.js"
+} from "../controllers/adminOrderController.js";
 
-const router = express.Router()
+const router = express.Router();
 
 // Admin login check for all routes below
-router.use(adminAuthMiddleware)
+router.use(adminAuthMiddleware);
 
-router.get("/", adminGetOrdersController)
-router.get("/:orderId", adminGetOrderDetailsController)
-router.patch("/:orderId/status", adminUpdateOrderStatusController)
+router.get("/", adminGetOrdersController);
+router.get("/:orderId", adminGetOrderDetailsController);
+router.patch("/:orderId/status", adminUpdateOrderStatusController);
 
-export default router
+export default router;

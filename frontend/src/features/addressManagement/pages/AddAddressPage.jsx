@@ -25,12 +25,20 @@ function AddAddressPage() {
         const pin = event.target.value.trim()
         if (pin.length === 6 && /^[1-9][0-9]{5}$/.test(pin)) {
             try {
-                const res = await fetch(`https://api.postalpincode.in/pincode/${pin}`)
+                const res = await fetch(
+                    `https://api.postalpincode.in/pincode/${pin}`
+                )
                 const data = await res.json()
-                if (data && data[0]?.Status === 'Success' && data[0]?.PostOffice?.length > 0) {
+                if (
+                    data &&
+                    data[0]?.Status === 'Success' &&
+                    data[0]?.PostOffice?.length > 0
+                ) {
                     const postOffice = data[0].PostOffice[0]
                     if (postOffice.State) {
-                        setValue('state', postOffice.State, { shouldValidate: true })
+                        setValue('state', postOffice.State, {
+                            shouldValidate: true
+                        })
                         clearErrors('state')
                     }
                 }
@@ -62,7 +70,7 @@ function AddAddressPage() {
         } catch (error) {
             setServerError(
                 error.response?.data?.message ||
-                'Unable to save address. Please try again.'
+                    'Unable to save address. Please try again.'
             )
         } finally {
             setIsLoading(false)
@@ -75,11 +83,12 @@ function AddAddressPage() {
             subtitle="Add a new shipping destination for your orders"
         >
             <div className="edit-profile-card">
-                {serverError && (
-                    <p className="error-message">{serverError}</p>
-                )}
+                {serverError && <p className="error-message">{serverError}</p>}
 
-                <form onSubmit={handleSubmit(onSubmit)} className="edit-profile-form">
+                <form
+                    onSubmit={handleSubmit(onSubmit)}
+                    className="edit-profile-form"
+                >
                     <div className="edit-form-field">
                         <label>Full Name</label>
                         <input
@@ -88,17 +97,22 @@ function AddAddressPage() {
                             placeholder="Enter recipient's full name"
                             {...register('fullName', {
                                 required: 'Full name is required',
-                                validate: value => {
+                                validate: (value) => {
                                     const trimmed = value.trim()
                                     if (!trimmed) return 'Full name is required'
-                                    if (trimmed.length < 2) return 'Full name must be at least 2 characters'
-                                    if (trimmed.length > 50) return 'Full name cannot exceed 50 characters'
-                                    if (!/^[A-Za-z\s]+$/.test(trimmed)) return 'Name should contain only letters'
+                                    if (trimmed.length < 2)
+                                        return 'Full name must be at least 2 characters'
+                                    if (trimmed.length > 50)
+                                        return 'Full name cannot exceed 50 characters'
+                                    if (!/^[A-Za-z\s]+$/.test(trimmed))
+                                        return 'Name should contain only letters'
                                     return true
                                 }
                             })}
                         />
-                        <p className="error-message">{errors.fullName?.message}</p>
+                        <p className="error-message">
+                            {errors.fullName?.message}
+                        </p>
                     </div>
 
                     <div className="edit-form-field">
@@ -109,7 +123,13 @@ function AddAddressPage() {
                             onKeyDown={(e) => {
                                 if (
                                     !/[0-9]/.test(e.key) &&
-                                    !['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight'].includes(e.key)
+                                    ![
+                                        'Backspace',
+                                        'Delete',
+                                        'Tab',
+                                        'ArrowLeft',
+                                        'ArrowRight'
+                                    ].includes(e.key)
                                 ) {
                                     e.preventDefault()
                                 }
@@ -117,7 +137,7 @@ function AddAddressPage() {
                             placeholder="Enter 10-digit phone number"
                             {...register('phone', {
                                 required: 'Phone number is required',
-                                validate: value => {
+                                validate: (value) => {
                                     const trimmed = value.trim()
                                     if (!/^[6-9]\d{9}$/.test(trimmed)) {
                                         return 'Enter a valid 10-digit Indian phone number (starting with 6-9)'
@@ -137,16 +157,20 @@ function AddAddressPage() {
                             placeholder="Enter detailed street address"
                             {...register('addressLine', {
                                 required: 'Address is required',
-                                validate: value => {
+                                validate: (value) => {
                                     const trimmed = value.trim()
                                     if (!trimmed) return 'Address is required'
-                                    if (trimmed.length < 5) return 'Address must be at least 5 characters'
-                                    if (trimmed.length > 100) return 'Address cannot exceed 100 characters'
+                                    if (trimmed.length < 5)
+                                        return 'Address must be at least 5 characters'
+                                    if (trimmed.length > 100)
+                                        return 'Address cannot exceed 100 characters'
                                     return true
                                 }
                             })}
                         />
-                        <p className="error-message">{errors.addressLine?.message}</p>
+                        <p className="error-message">
+                            {errors.addressLine?.message}
+                        </p>
                     </div>
 
                     <div className="address-form-grid">
@@ -158,16 +182,20 @@ function AddAddressPage() {
                                 placeholder="Enter city"
                                 {...register('city', {
                                     required: 'City is required',
-                                    validate: value => {
+                                    validate: (value) => {
                                         const trimmed = value.trim()
                                         if (!trimmed) return 'City is required'
-                                        if (trimmed.length < 2) return 'City must be at least 2 characters'
-                                        if (!/^[A-Za-z\s]+$/.test(trimmed)) return 'City should contain only letters'
+                                        if (trimmed.length < 2)
+                                            return 'City must be at least 2 characters'
+                                        if (!/^[A-Za-z\s]+$/.test(trimmed))
+                                            return 'City should contain only letters'
                                         return true
                                     }
                                 })}
                             />
-                            <p className="error-message">{errors.city?.message}</p>
+                            <p className="error-message">
+                                {errors.city?.message}
+                            </p>
                         </div>
 
                         <div className="edit-form-field">
@@ -178,16 +206,20 @@ function AddAddressPage() {
                                 placeholder="Enter state"
                                 {...register('state', {
                                     required: 'State is required',
-                                    validate: value => {
+                                    validate: (value) => {
                                         const trimmed = value.trim()
                                         if (!trimmed) return 'State is required'
-                                        if (trimmed.length < 2) return 'State must be at least 2 characters'
-                                        if (!/^[A-Za-z\s]+$/.test(trimmed)) return 'State should contain only letters'
+                                        if (trimmed.length < 2)
+                                            return 'State must be at least 2 characters'
+                                        if (!/^[A-Za-z\s]+$/.test(trimmed))
+                                            return 'State should contain only letters'
                                         return true
                                     }
                                 })}
                             />
-                            <p className="error-message">{errors.state?.message}</p>
+                            <p className="error-message">
+                                {errors.state?.message}
+                            </p>
                         </div>
                     </div>
 
@@ -200,7 +232,13 @@ function AddAddressPage() {
                             onKeyDown={(e) => {
                                 if (
                                     !/[0-9]/.test(e.key) &&
-                                    !['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight'].includes(e.key)
+                                    ![
+                                        'Backspace',
+                                        'Delete',
+                                        'Tab',
+                                        'ArrowLeft',
+                                        'ArrowRight'
+                                    ].includes(e.key)
                                 ) {
                                     e.preventDefault()
                                 }
@@ -208,7 +246,7 @@ function AddAddressPage() {
                             {...register('pincode', {
                                 required: 'Pincode is required',
                                 onChange: handlePincodeChange,
-                                validate: value => {
+                                validate: (value) => {
                                     const trimmed = value.trim()
                                     if (!/^[1-9][0-9]{5}$/.test(trimmed)) {
                                         return 'Enter a valid 6-digit Indian pincode'
@@ -217,11 +255,17 @@ function AddAddressPage() {
                                 }
                             })}
                         />
-                        <p className="error-message">{errors.pincode?.message}</p>
+                        <p className="error-message">
+                            {errors.pincode?.message}
+                        </p>
                     </div>
 
                     <div className="edit-form-actions">
-                        <button type="submit" className="profile-save-btn" disabled={isLoading}>
+                        <button
+                            type="submit"
+                            className="profile-save-btn"
+                            disabled={isLoading}
+                        >
                             {isLoading ? 'SAVING...' : 'SAVE ADDRESS →'}
                         </button>
                         <Link to="/addresses" className="profile-cancel-btn">

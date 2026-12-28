@@ -1,15 +1,15 @@
-import express from "express"
+import express from "express";
 import {
     getShopFiltersController,
     getShopProductsController,
     getShopProductDetailsController,
-} from "../controllers/shopController.js"
+} from "../controllers/shopController.js";
 
-const router = express.Router()
+const router = express.Router();
 
 router
     .get("/filters", getShopFiltersController)
     .get("/", getShopProductsController)
-    .get("/:productId", getShopProductDetailsController)
+    .get("/:productId", getShopProductDetailsController);
 
-export default router
+export default router;

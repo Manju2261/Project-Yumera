@@ -1,4 +1,4 @@
-import mongoose from "mongoose"
+import mongoose from "mongoose";
 
 const orderItemSchema = new mongoose.Schema(
     {
@@ -77,8 +77,8 @@ const orderItemSchema = new mongoose.Schema(
         returnedAt: { type: Date, default: null },
     },
     { timestamps: true }
-)
+);
 
-const OrderItem = mongoose.model("OrderItem", orderItemSchema)
+const OrderItem = mongoose.model("OrderItem", orderItemSchema);
 
-export default OrderItem
+export default OrderItem;

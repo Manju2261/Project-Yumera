@@ -17,7 +17,7 @@ function VerifyOTPPage() {
     const location = useLocation()
 
     //Stores OTP verification status and backend error
-    const [serverError, setServerError] = useState("")
+    const [serverError, setServerError] = useState('')
     const [isLoading, setIsLoading] = useState(false)
 
     //-----------------------------------------------------------------
@@ -66,17 +66,23 @@ function VerifyOTPPage() {
                 } else if (location.state?.from === 'change-email-new') {
                     // New email verified! Email successfully changed
                     sessionStorage.removeItem('yumera_otp_expiry')
-                    dispatch(setCredentials({
-                        ...user,
-                        ...response.data.user
-                    }))
+                    dispatch(
+                        setCredentials({
+                            ...user,
+                            ...response.data.user
+                        })
+                    )
                     navigate('/profile', { replace: true })
                 } else {
                     sessionStorage.removeItem('yumera_otp_expiry')
-                    const pendingRef = location.state?.referralCode || localStorage.getItem('pendingReferralCode')
+                    const pendingRef =
+                        location.state?.referralCode ||
+                        localStorage.getItem('pendingReferralCode')
                     if (pendingRef) {
                         try {
-                            await api.post('/referrals/apply', { referralCode: pendingRef })
+                            await api.post('/referrals/apply', {
+                                referralCode: pendingRef
+                            })
                         } catch {
                             // Ignore if invalid or already claimed
                         } finally {
@@ -90,7 +96,7 @@ function VerifyOTPPage() {
         } catch (error) {
             setServerError(
                 error.response?.data?.message ||
-                'OTP verification failed. Please try again.'
+                    'OTP verification failed. Please try again.'
             )
         } finally {
             setIsLoading(false)
@@ -123,7 +129,7 @@ function VerifyOTPPage() {
         } catch (error) {
             setServerError(
                 error.response?.data?.message ||
-                'Unable to resend OTP. Please try again.'
+                    'Unable to resend OTP. Please try again.'
             )
 
             return false
@@ -145,7 +151,10 @@ function VerifyOTPPage() {
                     {location.state?.isNewEmailStep
                         ? 'Current email verified! Now enter the 6-digit OTP sent to your new email: '
                         : 'Enter the 6-digit OTP sent to '}
-                    <strong>{location.state?.email || 'your email address'}</strong>.
+                    <strong>
+                        {location.state?.email || 'your email address'}
+                    </strong>
+                    .
                 </p>
 
                 <OTPVerification

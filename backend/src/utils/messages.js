@@ -15,7 +15,8 @@ const SuccessMessage = Object.freeze({
     DEFAULT_ADDRESS_UPDATED: "Default address updated successfully",
 
     // Email & OTP
-    OTP_SENT: "OTP sent to your email. Please verify your email to complete registration",
+    OTP_SENT:
+        "OTP sent to your email. Please verify your email to complete registration",
     OTP_RESENT: "A new OTP has been sent to your email",
     EMAIL_VERIFIED: "Email verified successfully",
     PASSWORD_RESET_SUCCESS: "Password reset successfully",

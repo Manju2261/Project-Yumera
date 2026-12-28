@@ -1,7 +1,7 @@
 import User from "../../authentication/models/User.js";
 import {
     uploadUserProfileImageService,
-    deleteUserProfileImageService
+    deleteUserProfileImageService,
 } from "./userS3Service.js";
 
 //---------------------------------------------------------------------
@@ -9,11 +9,14 @@ import {
 
 const updateUserProfileService = async (userId, profileData) => {
     if (profileData.name !== undefined && !profileData.name.trim()) {
-        throw new Error("Name cannot be empty")
+        throw new Error("Name cannot be empty");
     }
 
-    if (profileData.phone !== undefined && !/^[6-9]\d{9}$/.test(profileData.phone.trim())) {
-        throw new Error("Please enter a valid 10-digit Indian mobile number")
+    if (
+        profileData.phone !== undefined &&
+        !/^[6-9]\d{9}$/.test(profileData.phone.trim())
+    ) {
+        throw new Error("Please enter a valid 10-digit Indian mobile number");
     }
 
     const user = await User.findById(userId);
@@ -66,16 +69,16 @@ const addUserAddressService = async (userId, addressData) => {
 //Update User Address
 
 const updateUserAddressService = async (userId, addressId, addressData) => {
-    const user = await User.findById(userId)
+    const user = await User.findById(userId);
 
     if (!user) {
-        throw new Error("User not found")
+        throw new Error("User not found");
     }
 
-    const address = user.addresses.id(addressId)
+    const address = user.addresses.id(addressId);
 
     if (!address) {
-        throw new Error("Address not found")
+        throw new Error("Address not found");
     }
 
     const allowedFields = [
@@ -85,49 +88,50 @@ const updateUserAddressService = async (userId, addressId, addressData) => {
         "city",
         "state",
         "pincode",
-        "isDefault"
-    ]
+        "isDefault",
+    ];
 
     allowedFields.forEach((field) => {
         if (addressData[field] !== undefined) {
-            address[field] = field === "isDefault"
-                ? addressData[field]
-                : addressData[field].trim()
+            address[field] =
+                field === "isDefault"
+                    ? addressData[field]
+                    : addressData[field].trim();
         }
-    })
+    });
 
-    await user.save()
+    await user.save();
 
-    return user.addresses
+    return user.addresses;
 };
 
 //---------------------------------------------------------------------
 //Delete Address
 
 const deleteUserAddressService = async (userId, addressId) => {
-    const user = await User.findById(userId)
+    const user = await User.findById(userId);
 
     if (!user) {
-        throw new Error("User not found")
+        throw new Error("User not found");
     }
 
-    const address = user.addresses.id(addressId)
+    const address = user.addresses.id(addressId);
 
     if (!address) {
-        throw new Error("Address not found")
+        throw new Error("Address not found");
     }
 
-    const wasDefault = address.isDefault
-    address.deleteOne()
+    const wasDefault = address.isDefault;
+    address.deleteOne();
 
     if (wasDefault && user.addresses.length > 0) {
-        user.addresses[0].isDefault = true
+        user.addresses[0].isDefault = true;
     }
 
-    await user.save()
+    await user.save();
 
-    return user.addresses
-}
+    return user.addresses;
+};
 
 //--------------------------------------------------------
 //Set Default Address
@@ -158,28 +162,28 @@ const setDefaultUserAddressService = async (userId, addressId) => {
 //Image User Profile Image
 
 const updateUserProfileImageService = async (userId, file) => {
-    const user = await User.findById(userId)
+    const user = await User.findById(userId);
 
     if (!user) {
-        throw new Error("User not found")
+        throw new Error("User not found");
     }
 
-    const newImageKey = await uploadUserProfileImageService(file)
-    const oldImageKey = user.profileImageKey
+    const newImageKey = await uploadUserProfileImageService(file);
+    const oldImageKey = user.profileImageKey;
 
-    user.profileImageKey = newImageKey
-    await user.save()
+    user.profileImageKey = newImageKey;
+    await user.save();
 
     if (oldImageKey) {
         try {
-            await deleteUserProfileImageService(oldImageKey)
+            await deleteUserProfileImageService(oldImageKey);
         } catch (error) {
-            console.error("Failed to delete old profile image:", error)
+            console.error("Failed to delete old profile image:", error);
         }
     }
 
-    return user.profileImageKey
-}
+    return user.profileImageKey;
+};
 
 //--------------------------------------------------------
 
@@ -189,5 +193,5 @@ export {
     updateUserAddressService,
     deleteUserAddressService,
     setDefaultUserAddressService,
-    updateUserProfileImageService
+    updateUserProfileImageService,
 };

@@ -3,7 +3,7 @@
     display: flex;
     flex-direction: column;
     background-color: transparent;
-    color: #102A43;
+    color: #102a43;
     font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
@@ -14,7 +14,7 @@
     justify-content: center;
     padding: 80px 20px;
     font-size: 15px;
-    color: #E5C99B;
+    color: #e5c99b;
 }
 
 .pdp-breadcrumb {
@@ -26,12 +26,12 @@
     align-items: center;
     gap: 8px;
     font-size: 12px;
-    color: #E5C99B;
+    color: #e5c99b;
     box-sizing: border-box;
 }
 
 .pdp-breadcrumb a {
-    color: #FAF8F4;
+    color: #faf8f4;
     text-decoration: none;
     font-weight: 500;
 }
@@ -64,7 +64,7 @@
     position: relative;
     width: 100%;
     aspect-ratio: 1 / 1;
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid rgba(16, 42, 67, 0.1);
     border-radius: 10px;
     overflow: hidden;
@@ -80,8 +80,8 @@
     height: 36px;
     border-radius: 50%;
     border: 1px solid rgba(16, 42, 67, 0.15);
-    background: #FFFFFF;
-    color: #102A43;
+    background: #ffffff;
+    color: #102a43;
     font-size: 18px;
     cursor: pointer;
     display: flex;
@@ -114,11 +114,11 @@
     overflow: hidden;
     aspect-ratio: 1 / 1;
     cursor: pointer;
-    background: #FFFFFF;
+    background: #ffffff;
 }
 
 .pdp-thumb-btn.active {
-    border-color: #102A43;
+    border-color: #102a43;
 }
 
 .pdp-thumb-btn img {
@@ -134,7 +134,7 @@
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 3px;
-    color: #E5C99B;
+    color: #e5c99b;
 }
 
 .pdp-title {
@@ -142,14 +142,14 @@
     font-size: 38px;
     font-weight: 600;
     margin: 6px 0 6px;
-    color: #FAF8F4;
+    color: #faf8f4;
 }
 
 .pdp-subtitle {
     font-size: 12px;
     letter-spacing: 1.2px;
     text-transform: uppercase;
-    color: #E5C99B;
+    color: #e5c99b;
     margin: 0 0 14px;
 }
 
@@ -161,14 +161,14 @@
 }
 
 .pdp-stars {
-    color: #E5C99B;
+    color: #e5c99b;
     font-size: 14px;
     letter-spacing: 2px;
 }
 
 .pdp-rating-text {
     font-size: 12px;
-    color: #FAF8F4;
+    color: #faf8f4;
 }
 
 .pdp-price-row {
@@ -181,7 +181,7 @@
 .pdp-current-price {
     font-size: 26px;
     font-weight: 700;
-    color: #FAF8F4;
+    color: #faf8f4;
 }
 
 .pdp-original-price {
@@ -191,8 +191,8 @@
 }
 
 .pdp-discount-badge {
-    background: #E5C99B;
-    color: #102A43;
+    background: #e5c99b;
+    color: #102a43;
     font-size: 11px;
     font-weight: 700;
     padding: 4px 10px;
@@ -206,11 +206,11 @@
 }
 
 .pdp-stock-status.in {
-    color: #68D391;
+    color: #68d391;
 }
 
 .pdp-stock-status.out {
-    color: #FEB2B2;
+    color: #feb2b2;
 }
 
 .pdp-section-label {
@@ -218,7 +218,7 @@
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 1.5px;
-    color: #E5C99B;
+    color: #e5c99b;
     margin-bottom: 8px;
 }
 
@@ -236,17 +236,17 @@
     padding: 10px 20px;
     border: 1px solid rgba(16, 42, 67, 0.25);
     border-radius: 6px;
-    background: #FFFFFF;
-    color: #102A43;
+    background: #ffffff;
+    color: #102a43;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
 }
 
 .pdp-variant-btn.active {
-    background: #102A43;
-    color: #FAF8F4;
-    border-color: #102A43;
+    background: #102a43;
+    color: #faf8f4;
+    border-color: #102a43;
 }
 
 .pdp-qty-section {
@@ -258,7 +258,7 @@
     align-items: center;
     border: 1px solid rgba(16, 42, 67, 0.25);
     border-radius: 6px;
-    background: #FFFFFF;
+    background: #ffffff;
 }
 
 .pdp-qty-box button {
@@ -267,7 +267,7 @@
     border: none;
     background: none;
     font-size: 18px;
-    color: #102A43;
+    color: #102a43;
     cursor: pointer;
 }
 
@@ -302,15 +302,15 @@
 }
 
 .pdp-add-cart-btn {
-    background: #102A43;
-    color: #FAF8F4;
+    background: #102a43;
+    color: #faf8f4;
     border: none;
 }
 
 .pdp-buy-now-btn {
-    background: #FAF8F4;
-    color: #102A43;
-    border: 1.5px solid #102A43;
+    background: #faf8f4;
+    color: #102a43;
+    border: 1.5px solid #102a43;
 }
 
 .pdp-add-cart-btn:disabled,
@@ -321,7 +321,7 @@
 
 /* Reviews Card */
 .pdp-reviews-card {
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid rgba(16, 42, 67, 0.1);
     border-radius: 10px;
     padding: 22px;
@@ -345,12 +345,12 @@
 .score-num {
     font-size: 34px;
     font-weight: 700;
-    color: #102A43;
+    color: #102a43;
 }
 
 .score-sub {
     font-size: 12px;
-    color: #627D98;
+    color: #627d98;
 }
 
 .pdp-reviews-note {
@@ -386,7 +386,7 @@
     justify-content: space-between;
     align-items: center;
     font-size: 13px;
-    color: #102A43;
+    color: #102a43;
     margin-bottom: 4px;
 }
 
@@ -399,7 +399,7 @@
 
 .pdp-review-date {
     font-size: 11px;
-    color: #829AB1;
+    color: #829ab1;
 }
 
 /* Details Grid */
@@ -411,7 +411,7 @@
 }
 
 .pdp-detail-card {
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid rgba(16, 42, 67, 0.1);
     border-radius: 10px;
     padding: 22px;
@@ -420,7 +420,7 @@
 .pdp-detail-card h4 {
     font-size: 12px;
     letter-spacing: 1.5px;
-    color: #102A43;
+    color: #102a43;
     margin: 0 0 12px;
 }
 
@@ -439,13 +439,13 @@
 .pdp-related-section h2 {
     font-family: 'Cormorant Garamond', 'Playfair Display', serif;
     font-size: 32px;
-    color: #FAF8F4;
+    color: #faf8f4;
     margin: 0 0 6px;
 }
 
 .pdp-related-sub {
     font-size: 13px;
-    color: #E5C99B;
+    color: #e5c99b;
     margin: 0 0 24px;
 }
 
@@ -456,13 +456,15 @@
 }
 
 .pdp-related-card {
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid rgba(16, 42, 67, 0.08);
     border-radius: 10px;
     overflow: hidden;
     text-decoration: none;
     color: inherit;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .pdp-related-card:hover {
@@ -472,7 +474,7 @@
 
 .pdp-related-img {
     aspect-ratio: 1 / 1;
-    background: #DCEAF7;
+    background: #dceaf7;
 }
 
 .pdp-related-img img {
@@ -487,7 +489,7 @@
 
 .pdp-related-cat {
     font-size: 11px;
-    color: #627D98;
+    color: #627d98;
     text-transform: uppercase;
 }
 
@@ -508,7 +510,7 @@
 .pdp-related-price del {
     font-weight: 400;
     font-size: 13px;
-    color: #829AB1;
+    color: #829ab1;
 }
 
 @media (max-width: 1024px) {
@@ -547,14 +549,14 @@
 
 .pdp-bar-track {
     height: 6px;
-    background: #E2E8F0;
+    background: #e2e8f0;
     border-radius: 99px;
     overflow: hidden;
 }
 
 .pdp-bar-fill {
     height: 100%;
-    background: #102A43;
+    background: #102a43;
     border-radius: 99px;
 }
 
@@ -581,14 +583,14 @@
     height: 30px;
     border-radius: 50%;
     border: 1px solid rgba(16, 42, 67, 0.15);
-    background: #FFFFFF;
-    color: #102A43;
+    background: #ffffff;
+    color: #102a43;
     cursor: pointer;
 }
 
 .pdp-related-stars {
     font-size: 12px;
-    color: #D69E2E;
+    color: #d69e2e;
     margin-bottom: 6px;
 }
 
@@ -606,8 +608,8 @@
     width: 100%;
     text-align: center;
     padding: 10px;
-    background: #102A43;
-    color: #FAF8F4;
+    background: #102a43;
+    color: #faf8f4;
     text-decoration: none;
     border-radius: 6px;
     font-size: 11px;
@@ -637,8 +639,8 @@
 .pdp-feedback-msg {
     font-size: 13px;
     font-weight: 600;
-    color: #102A43;
-    background: #DCEAF7;
+    color: #102a43;
+    background: #dceaf7;
     padding: 8px 12px;
     border-radius: 6px;
     margin: 0 0 12px;

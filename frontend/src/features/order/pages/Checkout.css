@@ -1,7 +1,7 @@
 .chk-page {
     min-height: 100vh;
-    background: #FAF8F4;
-    color: #0F172A;
+    background: #faf8f4;
+    color: #0f172a;
     display: flex;
     flex-direction: column;
 }
@@ -26,7 +26,7 @@
 .chk-eyebrow {
     font-size: 11px;
     letter-spacing: 2px;
-    color: #8A6D3B;
+    color: #8a6d3b;
     font-weight: 600;
 }
 
@@ -37,7 +37,7 @@
 }
 
 .chk-top-bar p {
-    color: #64748B;
+    color: #64748b;
     font-size: 14px;
     margin: 0;
 }
@@ -52,22 +52,22 @@
     font-size: 13px;
     padding: 6px 14px;
     border-radius: 999px;
-    border: 1px solid #E2E8F0;
-    color: #64748B;
+    border: 1px solid #e2e8f0;
+    color: #64748b;
     text-decoration: none;
-    background: #FFFFFF;
+    background: #ffffff;
 }
 
 .chk-step.active {
-    background: #0F172A;
-    color: #FAF8F4;
-    border-color: #0F172A;
+    background: #0f172a;
+    color: #faf8f4;
+    border-color: #0f172a;
 }
 
 .chk-alert {
-    background: #FEF2F2;
-    color: #B91C1C;
-    border: 1px solid #FECACA;
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
     padding: 12px 16px;
     border-radius: 8px;
     margin-bottom: 20px;
@@ -75,11 +75,11 @@
 }
 
 .chk-empty {
-    background: #FFFFFF;
+    background: #ffffff;
     padding: 48px 24px;
     text-align: center;
     border-radius: 10px;
-    border: 1px solid #E5E7EB;
+    border: 1px solid #e5e7eb;
 }
 
 .chk-grid {
@@ -97,8 +97,8 @@
 
 .chk-card,
 .chk-summary-card {
-    background: #FFFFFF;
-    border: 1px solid #E5E7EB;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
     border-radius: 10px;
     padding: 24px;
 }
@@ -125,8 +125,8 @@
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background: #0F172A;
-    color: #E5C99B;
+    background: #0f172a;
+    color: #e5c99b;
     font-size: 12px;
     display: inline-flex;
     align-items: center;
@@ -136,7 +136,7 @@
 
 .chk-badge-step {
     font-size: 11px;
-    background: #F1F5F9;
+    background: #f1f5f9;
     color: #475569;
     padding: 4px 10px;
     border-radius: 4px;
@@ -152,17 +152,19 @@
 
 .chk-address-box,
 .chk-payment-box {
-    border: 1px solid #E2E8F0;
+    border: 1px solid #e2e8f0;
     border-radius: 8px;
     padding: 16px;
     cursor: pointer;
-    transition: border-color 0.2s, background 0.2s;
+    transition:
+        border-color 0.2s,
+        background 0.2s;
 }
 
 .chk-address-box.selected,
 .chk-payment-box.selected {
-    border-color: #0F172A;
-    background: #F8FAFC;
+    border-color: #0f172a;
+    background: #f8fafc;
 }
 
 .chk-address-top {
@@ -179,8 +181,8 @@
 }
 
 .chk-primary-tag {
-    background: #0F172A;
-    color: #E5C99B;
+    background: #0f172a;
+    color: #e5c99b;
     font-size: 10px;
     padding: 2px 8px;
     border-radius: 4px;
@@ -195,7 +197,7 @@
 .chk-link-btn {
     background: none;
     border: none;
-    color: #1E3A8A;
+    color: #1e3a8a;
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
@@ -214,9 +216,9 @@
 .chk-add-addr-btn {
     width: 100%;
     padding: 12px;
-    border: 1px dashed #CBD5E1;
+    border: 1px dashed #cbd5e1;
     background: transparent;
-    color: #0F172A;
+    color: #0f172a;
     font-weight: 600;
     font-size: 13px;
     border-radius: 8px;
@@ -226,8 +228,8 @@
 .chk-addr-form {
     margin-top: 14px;
     padding: 16px;
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
     border-radius: 8px;
     display: flex;
     flex-direction: column;
@@ -248,15 +250,15 @@
 .chk-field-error {
     margin: 0;
     font-size: 12px;
-    color: #DC2626;
+    color: #dc2626;
     font-weight: 500;
 }
 
-.chk-addr-form input[type="text"],
-.chk-addr-form input[type="tel"] {
+.chk-addr-form input[type='text'],
+.chk-addr-form input[type='tel'] {
     width: 100%;
     padding: 10px 12px;
-    border: 1px solid #CBD5E1;
+    border: 1px solid #cbd5e1;
     border-radius: 6px;
     font-size: 14px;
     box-sizing: border-box;
@@ -285,7 +287,7 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    border-bottom: 1px solid #E5E7EB;
+    border-bottom: 1px solid #e5e7eb;
     padding-bottom: 16px;
     margin-bottom: 16px;
 }
@@ -301,7 +303,7 @@
     height: 52px;
     object-fit: cover;
     border-radius: 6px;
-    border: 1px solid #E5E7EB;
+    border: 1px solid #e5e7eb;
 }
 
 .chk-item-info {
@@ -315,7 +317,7 @@
 
 .chk-item-info span {
     font-size: 12px;
-    color: #64748B;
+    color: #64748b;
 }
 
 .chk-item-price {
@@ -338,15 +340,15 @@
 }
 
 .chk-discount {
-    color: #15803D;
+    color: #15803d;
 }
 
 .chk-grand-total {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #FAF8F4;
-    border: 1px solid #E5C99B;
+    background: #faf8f4;
+    border: 1px solid #e5c99b;
     padding: 14px;
     border-radius: 8px;
     margin-top: 6px;
@@ -355,12 +357,12 @@
 .chk-grand-total small {
     display: block;
     font-size: 11px;
-    color: #64748B;
+    color: #64748b;
 }
 
 .chk-primary-btn {
-    background: #0F172A;
-    color: #E5C99B;
+    background: #0f172a;
+    color: #e5c99b;
     border: none;
     padding: 12px 22px;
     border-radius: 6px;
@@ -380,8 +382,8 @@
 
 .chk-outline-btn {
     background: transparent;
-    color: #0F172A;
-    border: 1px solid #0F172A;
+    color: #0f172a;
+    border: 1px solid #0f172a;
     padding: 11px 20px;
     border-radius: 6px;
     font-weight: 600;
@@ -406,8 +408,8 @@
 }
 
 .chk-success-card {
-    background: #FFFFFF;
-    border: 1px solid #E5C99B;
+    background: #ffffff;
+    border: 1px solid #e5c99b;
     border-radius: 12px;
     padding: 44px 32px;
     max-width: 540px;
@@ -435,7 +437,7 @@
 .chk-success-meta {
     display: flex;
     justify-content: space-around;
-    background: #FAF8F4;
+    background: #faf8f4;
     border-radius: 8px;
     padding: 14px;
     margin-bottom: 24px;
@@ -444,12 +446,12 @@
 .chk-success-meta span {
     display: block;
     font-size: 12px;
-    color: #64748B;
+    color: #64748b;
 }
 
 .chk-success-meta strong {
     font-size: 15px;
-    color: #0F172A;
+    color: #0f172a;
 }
 
 .chk-success-actions {

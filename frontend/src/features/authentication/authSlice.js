@@ -1,4 +1,3 @@
-
 import { createSlice } from '@reduxjs/toolkit'
 
 const authSlice = createSlice({
@@ -44,12 +43,11 @@ const authSlice = createSlice({
     }
 })
 
-export const 
-    {
-        setCredentials, 
-        logout, 
-        setAdminCredentials,
-        adminLogout,
-        setLoading
-    } = authSlice.actions
+export const {
+    setCredentials,
+    logout,
+    setAdminCredentials,
+    adminLogout,
+    setLoading
+} = authSlice.actions
 export default authSlice.reducer

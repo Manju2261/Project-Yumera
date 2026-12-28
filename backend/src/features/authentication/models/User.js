@@ -1,4 +1,4 @@
-import mongoose from "mongoose"
+import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema(
     {
@@ -19,7 +19,7 @@ const userSchema = new mongoose.Schema(
         phone: {
             type: String,
             required: function () {
-                return this.authProvider === "local"
+                return this.authProvider === "local";
             },
             trim: true,
         },
@@ -27,7 +27,7 @@ const userSchema = new mongoose.Schema(
         password: {
             type: String,
             required: function () {
-                return this.authProvider === "local"
+                return this.authProvider === "local";
             },
             select: false,
         },
@@ -40,7 +40,7 @@ const userSchema = new mongoose.Schema(
 
         isBlocked: {
             type: Boolean,
-            default: false
+            default: false,
         },
 
         isVerified: {
@@ -51,25 +51,24 @@ const userSchema = new mongoose.Schema(
         authProvider: {
             type: String,
             enum: ["local", "google"],
-            default: "local"
+            default: "local",
         },
 
-        refreshTokenHash:
-        {
+        refreshTokenHash: {
             type: String,
             default: null,
-            select: false
+            select: false,
         },
 
         adminRefreshTokenHash: {
             type: String,
             default: null,
-            select: false
+            select: false,
         },
 
         profileImageKey: {
             type: String,
-            default: null
+            default: null,
         },
 
         addresses: [
@@ -127,5 +126,5 @@ const userSchema = new mongoose.Schema(
     { timestamps: true }
 );
 
-const User = mongoose.model("User", userSchema)
-export default User
+const User = mongoose.model("User", userSchema);
+export default User;

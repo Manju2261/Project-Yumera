@@ -9,53 +9,56 @@ import Subcategory from "../models/Subcategory.js";
 //---------------
 
 const validateCategoryName = (name) => {
-    const trimmed = (name || "").trim()
-    if (!trimmed) throw new Error("Name cannot be empty")
-    if (trimmed.length < 3) throw new Error("Name must be at least 3 characters")
-    if (trimmed.length > 20) throw new Error("Name cannot exceed 20 characters")
-    if (!/^[A-Za-z\s&]+$/.test(trimmed)) throw new Error("Name should contain only letters and &")
-    return trimmed
-}
+    const trimmed = (name || "").trim();
+    if (!trimmed) throw new Error("Name cannot be empty");
+    if (trimmed.length < 3)
+        throw new Error("Name must be at least 3 characters");
+    if (trimmed.length > 20)
+        throw new Error("Name cannot exceed 20 characters");
+    if (!/^[A-Za-z\s&]+$/.test(trimmed))
+        throw new Error("Name should contain only letters and &");
+    return trimmed;
+};
 
 const createCategoryService = async (name, isActive = true) => {
-    const trimmedName = validateCategoryName(name)
+    const trimmedName = validateCategoryName(name);
     const existing = await Category.findOne({
         name: { $regex: `^${trimmedName}$`, $options: "i" },
-    })
+    });
 
     if (existing) {
-        throw new Error("Category already exists")
+        throw new Error("Category already exists");
     }
 
-    return await Category.create({ name: trimmedName, isActive })
-}
+    return await Category.create({ name: trimmedName, isActive });
+};
 //------------------------------------------------------------------------------
 //Update Category
 //-----------------
 
 const updateCategoryService = async (categoryId, { name, isActive }) => {
-    const category = await Category.findById(categoryId)
+    const category = await Category.findById(categoryId);
     if (!category) {
-        throw new Error("Category not found")
+        throw new Error("Category not found");
     }
 
     if (name !== undefined) {
-        const trimmedName = validateCategoryName(name)
+        const trimmedName = validateCategoryName(name);
         const duplicate = await Category.findOne({
             _id: { $ne: categoryId },
             name: { $regex: `^${trimmedName}$`, $options: "i" },
-        })
+        });
 
         if (duplicate) {
-            throw new Error("Category name already exists")
+            throw new Error("Category name already exists");
         }
-        category.name = trimmedName
+        category.name = trimmedName;
     }
     if (isActive !== undefined) {
         category.isActive = isActive;
     }
-    return await category.save()
-}
+    return await category.save();
+};
 
 //-------------------------------------------------------------------------
 //Soft Delete (set isActive: false)
@@ -66,13 +69,13 @@ const softDeleteCategoryService = async (categoryId) => {
         categoryId,
         { isActive: false },
         { returnDocument: "after" }
-    )
+    );
 
     if (!category) {
-        throw new Error("Category not found")
+        throw new Error("Category not found");
     }
-    return category
-}
+    return category;
+};
 
 //------------------------------------------------------------------
 //Get All Category
@@ -80,15 +83,10 @@ const softDeleteCategoryService = async (categoryId) => {
 
 const getAllCategoriesService = async (page = 1, limit = 10, search = "") => {
     const skip = (page - 1) * limit;
-    const filter = search
-        ? { name: { $regex: search, $options: "i" } }
-        : {};
+    const filter = search ? { name: { $regex: search, $options: "i" } } : {};
 
     const [categories, totalCategories] = await Promise.all([
-        Category.find(filter)
-            .sort({ createdAt: -1 })
-            .skip(skip)
-            .limit(limit),
+        Category.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
         Category.countDocuments(filter),
     ]);
 
@@ -103,12 +101,16 @@ const getAllCategoriesService = async (page = 1, limit = 10, search = "") => {
     };
 };
 
-
 //...................................................................................
 //Create SubCategory
 //------------------
 
-const createSubcategoryService = async ({ categoryId, name, description, isActive = true }) => {
+const createSubcategoryService = async ({
+    categoryId,
+    name,
+    description,
+    isActive = true,
+}) => {
     const category = await Category.findById(categoryId);
     if (!category) {
         throw new Error("Parent category not found");
@@ -136,7 +138,10 @@ const createSubcategoryService = async ({ categoryId, name, description, isActiv
 //Update SubCategory
 //------------------
 
-const updateSubcategoryService = async (subcategoryId, { categoryId, name, description, isActive }) => {
+const updateSubcategoryService = async (
+    subcategoryId,
+    { categoryId, name, description, isActive }
+) => {
     const subcategory = await Subcategory.findById(subcategoryId);
     if (!subcategory) {
         throw new Error("Subcategory not found");
@@ -196,7 +201,13 @@ const softDeleteSubcategoryService = async (subcategoryId) => {
 //Get SubCattegory
 //----------------
 
-const getAllSubcategoriesService = async (page = 1, limit = 5, search = "", categoryId = "", status = "") => {
+const getAllSubcategoriesService = async (
+    page = 1,
+    limit = 5,
+    search = "",
+    categoryId = "",
+    status = ""
+) => {
     const skip = (page - 1) * limit;
     const filter = {};
 

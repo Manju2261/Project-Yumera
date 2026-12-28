@@ -11,7 +11,7 @@ import './ProfilePage.css'
 function EditProfilePage() {
     const navigate = useNavigate()
     const dispatch = useDispatch()
-    const user = useSelector(state => state.auth.user)
+    const user = useSelector((state) => state.auth.user)
 
     const [profileImage, setProfileImage] = useState(null)
     const [imagePreview, setImagePreview] = useState(null)
@@ -44,7 +44,7 @@ function EditProfilePage() {
             } catch (error) {
                 setServerError(
                     error.response?.data?.message ||
-                    'Unable to load profile details.'
+                        'Unable to load profile details.'
                 )
             }
         }
@@ -87,7 +87,7 @@ function EditProfilePage() {
         } catch (error) {
             setServerError(
                 error.response?.data?.message ||
-                'Unable to update profile. Please try again.'
+                    'Unable to update profile. Please try again.'
             )
         } finally {
             setIsLoading(false)
@@ -108,9 +108,7 @@ function EditProfilePage() {
             subtitle="Update your profile photo, full name and contact number"
         >
             <div className="edit-profile-card">
-                {serverError && (
-                    <p className="error-message">{serverError}</p>
-                )}
+                {serverError && <p className="error-message">{serverError}</p>}
 
                 {/* Avatar Preview & Upload */}
                 <div className="avatar-upload-section">
@@ -120,7 +118,11 @@ function EditProfilePage() {
                         ) : user?.profileImageUrl ? (
                             <img src={user.profileImageUrl} alt="Profile" />
                         ) : (
-                            <span>{user?.name ? user.name.charAt(0).toUpperCase() : 'U'}</span>
+                            <span>
+                                {user?.name
+                                    ? user.name.charAt(0).toUpperCase()
+                                    : 'U'}
+                            </span>
                         )}
                     </div>
 
@@ -140,7 +142,10 @@ function EditProfilePage() {
                 </div>
 
                 {/* Edit Details Form */}
-                <form onSubmit={handleSubmit(onSubmit)} className="edit-profile-form">
+                <form
+                    onSubmit={handleSubmit(onSubmit)}
+                    className="edit-profile-form"
+                >
                     <div className="edit-form-field">
                         <label>Full Name</label>
                         <input
@@ -149,12 +154,15 @@ function EditProfilePage() {
                             placeholder="Enter your full name"
                             {...register('name', {
                                 required: 'Full name is required',
-                                validate: value => {
+                                validate: (value) => {
                                     const trimmed = value.trim()
                                     if (!trimmed) return 'Name cannot be empty'
-                                    if (trimmed.length < 2) return 'Name must be at least 2 characters'
-                                    if (trimmed.length > 50) return 'Name cannot exceed 50 characters'
-                                    if (!/^[A-Za-z\s]+$/.test(trimmed)) return 'Name should contain only letters'
+                                    if (trimmed.length < 2)
+                                        return 'Name must be at least 2 characters'
+                                    if (trimmed.length > 50)
+                                        return 'Name cannot exceed 50 characters'
+                                    if (!/^[A-Za-z\s]+$/.test(trimmed))
+                                        return 'Name should contain only letters'
                                     return true
                                 }
                             })}
@@ -170,7 +178,13 @@ function EditProfilePage() {
                             onKeyDown={(e) => {
                                 if (
                                     !/[0-9]/.test(e.key) &&
-                                    !['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight'].includes(e.key)
+                                    ![
+                                        'Backspace',
+                                        'Delete',
+                                        'Tab',
+                                        'ArrowLeft',
+                                        'ArrowRight'
+                                    ].includes(e.key)
                                 ) {
                                     e.preventDefault()
                                 }
@@ -178,7 +192,7 @@ function EditProfilePage() {
                             placeholder="Enter 10-digit phone number"
                             {...register('phone', {
                                 required: 'Phone number is required',
-                                validate: value => {
+                                validate: (value) => {
                                     const trimmed = value.trim()
                                     if (!/^[6-9]\d{9}$/.test(trimmed)) {
                                         return 'Enter a valid 10-digit Indian phone number (starting with 6-9)'
@@ -191,7 +205,11 @@ function EditProfilePage() {
                     </div>
 
                     <div className="edit-form-actions">
-                        <button type="submit" className="profile-save-btn" disabled={isLoading}>
+                        <button
+                            type="submit"
+                            className="profile-save-btn"
+                            disabled={isLoading}
+                        >
                             {isLoading ? 'SAVING...' : 'SAVE CHANGES →'}
                         </button>
 

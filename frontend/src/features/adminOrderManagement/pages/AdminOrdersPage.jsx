@@ -1,73 +1,77 @@
-import { useCallback, useEffect, useState } from "react"
-import { Link } from "react-router-dom"
-import api from "../../../services/api"
-import AdminLayout from "../../../layouts/AdminLayout"
-import DebouncedSearch from "../../../components/common/DebouncedSearch"
-import "./AdminOrders.css"
+import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import api from '../../../services/api'
+import AdminLayout from '../../../layouts/AdminLayout'
+import DebouncedSearch from '../../../components/common/DebouncedSearch'
+import './AdminOrders.css'
 
 const STATUS_OPTIONS = [
-    { value: "pending", label: "Pending" },
-    { value: "processing", label: "Processing" },
-    { value: "shipped", label: "Shipped" },
-    { value: "out for delivery", label: "Out for Delivery" },
-    { value: "delivered", label: "Delivered" },
-    { value: "cancelled", label: "Cancelled" },
-    { value: "return requested", label: "Return Requested" },
-    { value: "return approved", label: "Return Approved" },
-    { value: "return rejected", label: "Return Rejected" },
-    { value: "picked up", label: "Picked Up" },
-    { value: "refund processing", label: "Refund Processing" },
-    { value: "refunded", label: "Refunded" },
+    { value: 'pending', label: 'Pending' },
+    { value: 'processing', label: 'Processing' },
+    { value: 'shipped', label: 'Shipped' },
+    { value: 'out for delivery', label: 'Out for Delivery' },
+    { value: 'delivered', label: 'Delivered' },
+    { value: 'cancelled', label: 'Cancelled' },
+    { value: 'return requested', label: 'Return Requested' },
+    { value: 'return approved', label: 'Return Approved' },
+    { value: 'return rejected', label: 'Return Rejected' },
+    { value: 'picked up', label: 'Picked Up' },
+    { value: 'refund processing', label: 'Refund Processing' },
+    { value: 'refunded', label: 'Refunded' }
 ]
 
 const ALLOWED_STATUS_TRANSITIONS = {
-    pending: ["processing", "cancelled"],
-    processing: ["shipped", "cancelled"],
-    shipped: ["out for delivery", "cancelled"],
-    "out for delivery": ["delivered", "cancelled"],
+    pending: ['processing', 'cancelled'],
+    processing: ['shipped', 'cancelled'],
+    shipped: ['out for delivery', 'cancelled'],
+    'out for delivery': ['delivered', 'cancelled'],
     delivered: [],
     cancelled: [],
-    "return requested": ["return approved", "return rejected"],
-    "return approved": ["picked up"],
-    "return rejected": [],
-    "picked up": ["refund processing"],
-    "refund processing": ["refunded"],
+    'return requested': ['return approved', 'return rejected'],
+    'return approved': ['picked up'],
+    'return rejected': [],
+    'picked up': ['refund processing'],
+    'refund processing': ['refunded'],
     refunded: [],
-    returned: [],
+    returned: []
 }
 
 const CANCEL_REASONS = [
-    "Out of stock",
-    "Pricing or listing error",
-    "Customer requested cancellation",
-    "Unable to deliver to address",
-    "Damaged or quality issue",
-    "Other",
+    'Out of stock',
+    'Pricing or listing error',
+    'Customer requested cancellation',
+    'Unable to deliver to address',
+    'Damaged or quality issue',
+    'Other'
 ]
 
 const REJECT_REASONS = [
-    "Return window expired",
-    "Product seal broken or used",
-    "Product damaged after delivery",
-    "Original packaging or tag missing",
-    "Return policy not met",
-    "Other",
+    'Return window expired',
+    'Product seal broken or used',
+    'Product damaged after delivery',
+    'Original packaging or tag missing',
+    'Return policy not met',
+    'Other'
 ]
 
 function AdminOrdersPage() {
     const [orders, setOrders] = useState([])
     const [loading, setLoading] = useState(true)
-    const [errorMsg, setErrorMsg] = useState("")
-    const [updatingOrderId, setUpdatingOrderId] = useState("")
+    const [errorMsg, setErrorMsg] = useState('')
+    const [updatingOrderId, setUpdatingOrderId] = useState('')
 
-    const [reasonModal, setReasonModal] = useState({ open: false, orderId: "", status: "" })
-    const [selectedReason, setSelectedReason] = useState("")
-    const [customReason, setCustomReason] = useState("")
+    const [reasonModal, setReasonModal] = useState({
+        open: false,
+        orderId: '',
+        status: ''
+    })
+    const [selectedReason, setSelectedReason] = useState('')
+    const [customReason, setCustomReason] = useState('')
 
-    const [searchText, setSearchText] = useState("")
+    const [searchText, setSearchText] = useState('')
     const [searchKey, setSearchKey] = useState(0)
-    const [statusFilter, setStatusFilter] = useState("all")
-    const [sortOrder, setSortOrder] = useState("newest")
+    const [statusFilter, setStatusFilter] = useState('all')
+    const [sortOrder, setSortOrder] = useState('newest')
     const [currentPage, setCurrentPage] = useState(1)
     const [totalPages, setTotalPages] = useState(1)
     const [totalOrders, setTotalOrders] = useState(0)
@@ -77,25 +81,27 @@ function AdminOrdersPage() {
 
         const fetchOrders = async () => {
             try {
-                const response = await api.get("/admin/orders", {
+                const response = await api.get('/admin/orders', {
                     params: {
                         page: currentPage,
                         limit: 6,
                         search: searchText,
                         status: statusFilter,
-                        sort: sortOrder,
-                    },
+                        sort: sortOrder
+                    }
                 })
 
                 if (isMounted) {
                     setOrders(response.data.orders || [])
                     setTotalPages(response.data.totalPages || 1)
                     setTotalOrders(response.data.totalOrders || 0)
-                    setErrorMsg("")
+                    setErrorMsg('')
                 }
             } catch (error) {
                 if (isMounted) {
-                    setErrorMsg(error.response?.data?.message || "Failed to load orders")
+                    setErrorMsg(
+                        error.response?.data?.message || 'Failed to load orders'
+                    )
                 }
             } finally {
                 if (isMounted) {
@@ -131,10 +137,10 @@ function AdminOrdersPage() {
 
     const handleClearFilters = () => {
         setLoading(true)
-        setSearchText("")
+        setSearchText('')
         setSearchKey((prev) => prev + 1)
-        setStatusFilter("all")
-        setSortOrder("newest")
+        setStatusFilter('all')
+        setSortOrder('newest')
         setCurrentPage(1)
     }
 
@@ -144,39 +150,46 @@ function AdminOrdersPage() {
     }
 
     const formatStatusClass = (status) => {
-        return `ao-status-pill ao-status-${status.replace(/\s+/g, "-")}`
+        return `ao-status-pill ao-status-${status.replace(/\s+/g, '-')}`
     }
 
-    const submitStatusUpdate = async (orderId, newStatus, reason = "") => {
+    const submitStatusUpdate = async (orderId, newStatus, reason = '') => {
         setUpdatingOrderId(orderId)
-        setErrorMsg("")
+        setErrorMsg('')
         try {
-            const response = await api.patch(`/admin/orders/${orderId}/status`, {
-                status: newStatus,
-                reason,
-            })
+            const response = await api.patch(
+                `/admin/orders/${orderId}/status`,
+                {
+                    status: newStatus,
+                    reason
+                }
+            )
             const updatedOrder = response.data.order
             setOrders((prevOrders) =>
                 prevOrders.map((item) =>
-                    item._id === orderId ? { ...item, status: updatedOrder.status } : item
+                    item._id === orderId
+                        ? { ...item, status: updatedOrder.status }
+                        : item
                 )
             )
-            setReasonModal({ open: false, orderId: "", status: "" })
-            setSelectedReason("")
-            setCustomReason("")
+            setReasonModal({ open: false, orderId: '', status: '' })
+            setSelectedReason('')
+            setCustomReason('')
         } catch (error) {
-            setErrorMsg(error.response?.data?.message || "Failed to update order status")
+            setErrorMsg(
+                error.response?.data?.message || 'Failed to update order status'
+            )
         } finally {
-            setUpdatingOrderId("")
+            setUpdatingOrderId('')
         }
     }
 
     const handleTableStatusChange = (orderId, currentStatus, newStatus) => {
         if (!newStatus || newStatus === currentStatus) return
 
-        if (newStatus === "cancelled" || newStatus === "return rejected") {
-            setSelectedReason("")
-            setCustomReason("")
+        if (newStatus === 'cancelled' || newStatus === 'return rejected') {
+            setSelectedReason('')
+            setCustomReason('')
             setReasonModal({ open: true, orderId, status: newStatus })
             return
         }
@@ -185,9 +198,11 @@ function AdminOrdersPage() {
     }
 
     const finalModalReason =
-        selectedReason === "Other" ? customReason.trim() : selectedReason.trim()
+        selectedReason === 'Other' ? customReason.trim() : selectedReason.trim()
     const modalReasonOptions =
-        reasonModal.status === "return rejected" ? REJECT_REASONS : CANCEL_REASONS
+        reasonModal.status === 'return rejected'
+            ? REJECT_REASONS
+            : CANCEL_REASONS
 
     return (
         <AdminLayout>
@@ -217,14 +232,24 @@ function AdminOrdersPage() {
                             <option value="pending">Pending</option>
                             <option value="processing">Processing</option>
                             <option value="shipped">Shipped</option>
-                            <option value="out for delivery">Out for Delivery</option>
+                            <option value="out for delivery">
+                                Out for Delivery
+                            </option>
                             <option value="delivered">Delivered</option>
                             <option value="cancelled">Cancelled</option>
-                            <option value="return requested">Return Requested</option>
-                            <option value="return approved">Return Approved</option>
-                            <option value="return rejected">Return Rejected</option>
+                            <option value="return requested">
+                                Return Requested
+                            </option>
+                            <option value="return approved">
+                                Return Approved
+                            </option>
+                            <option value="return rejected">
+                                Return Rejected
+                            </option>
                             <option value="picked up">Picked Up</option>
-                            <option value="refund processing">Refund Processing</option>
+                            <option value="refund processing">
+                                Refund Processing
+                            </option>
                             <option value="refunded">Refunded</option>
                         </select>
 
@@ -235,11 +260,17 @@ function AdminOrdersPage() {
                         >
                             <option value="newest">Date: Newest First</option>
                             <option value="oldest">Date: Oldest First</option>
-                            <option value="amount_high">Amount: High to Low</option>
-                            <option value="amount_low">Amount: Low to High</option>
+                            <option value="amount_high">
+                                Amount: High to Low
+                            </option>
+                            <option value="amount_low">
+                                Amount: Low to High
+                            </option>
                         </select>
 
-                        {(searchText || statusFilter !== "all" || sortOrder !== "newest") && (
+                        {(searchText ||
+                            statusFilter !== 'all' ||
+                            sortOrder !== 'newest') && (
                             <button
                                 type="button"
                                 className="admin-clear-btn"
@@ -270,66 +301,128 @@ function AdminOrdersPage() {
                         <tbody>
                             {loading ? (
                                 <tr>
-                                    <td colSpan="7" className="ao-empty">Loading orders...</td>
+                                    <td colSpan="7" className="ao-empty">
+                                        Loading orders...
+                                    </td>
                                 </tr>
                             ) : orders.length === 0 ? (
                                 <tr>
-                                    <td colSpan="7" className="ao-empty">No orders found matching your filters.</td>
+                                    <td colSpan="7" className="ao-empty">
+                                        No orders found matching your filters.
+                                    </td>
                                 </tr>
                             ) : (
                                 orders.map((order) => (
                                     <tr key={order._id}>
-                                        <td className="ao-order-id">#{order.orderNumber}</td>
+                                        <td className="ao-order-id">
+                                            #{order.orderNumber}
+                                        </td>
                                         <td>
                                             <div className="ao-customer-name">
-                                                {order.userId?.name || order.shippingAddress?.fullName || "Customer"}
+                                                {order.userId?.name ||
+                                                    order.shippingAddress
+                                                        ?.fullName ||
+                                                    'Customer'}
                                             </div>
                                             <div className="ao-customer-email">
-                                                {order.userId?.email || "—"}
+                                                {order.userId?.email || '—'}
                                             </div>
                                         </td>
                                         <td>
-                                            {new Date(order.createdAt).toLocaleDateString("en-IN", {
-                                                day: "2-digit",
-                                                month: "short",
-                                                year: "numeric",
+                                            {new Date(
+                                                order.createdAt
+                                            ).toLocaleDateString('en-IN', {
+                                                day: '2-digit',
+                                                month: 'short',
+                                                year: 'numeric'
                                             })}
                                         </td>
                                         <td className="ao-amount">
-                                            ₹{Number(order.total || 0).toLocaleString("en-IN")}
+                                            ₹
+                                            {Number(
+                                                order.total || 0
+                                            ).toLocaleString('en-IN')}
                                         </td>
                                         <td>
-                                            {order.paymentMethod === "COD" ? "Cash on Delivery" : order.paymentMethod}
+                                            {order.paymentMethod === 'COD'
+                                                ? 'Cash on Delivery'
+                                                : order.paymentMethod}
                                         </td>
                                         <td>
                                             {(() => {
-                                                const allowedNext = ALLOWED_STATUS_TRANSITIONS[order.status] || []
-                                                const isLocked = allowedNext.length === 0
+                                                const allowedNext =
+                                                    ALLOWED_STATUS_TRANSITIONS[
+                                                        order.status
+                                                    ] || []
+                                                const isLocked =
+                                                    allowedNext.length === 0
                                                 return (
                                                     <select
                                                         className={`${formatStatusClass(order.status)} ao-table-status-select`}
                                                         value={order.status}
-                                                        disabled={isLocked || updatingOrderId === order._id}
+                                                        disabled={
+                                                            isLocked ||
+                                                            updatingOrderId ===
+                                                                order._id
+                                                        }
                                                         onChange={(event) =>
-                                                            handleTableStatusChange(order._id, order.status, event.target.value)
+                                                            handleTableStatusChange(
+                                                                order._id,
+                                                                order.status,
+                                                                event.target
+                                                                    .value
+                                                            )
                                                         }
                                                     >
-                                                        {STATUS_OPTIONS.map((opt) => {
-                                                            const isCurrent = opt.value === order.status
-                                                            const isAllowed = allowedNext.includes(opt.value)
-                                                            if (!isCurrent && !isAllowed && !isLocked) {
+                                                        {STATUS_OPTIONS.map(
+                                                            (opt) => {
+                                                                const isCurrent =
+                                                                    opt.value ===
+                                                                    order.status
+                                                                const isAllowed =
+                                                                    allowedNext.includes(
+                                                                        opt.value
+                                                                    )
+                                                                if (
+                                                                    !isCurrent &&
+                                                                    !isAllowed &&
+                                                                    !isLocked
+                                                                ) {
+                                                                    return (
+                                                                        <option
+                                                                            key={
+                                                                                opt.value
+                                                                            }
+                                                                            value={
+                                                                                opt.value
+                                                                            }
+                                                                            disabled
+                                                                        >
+                                                                            {
+                                                                                opt.label
+                                                                            }
+                                                                        </option>
+                                                                    )
+                                                                }
                                                                 return (
-                                                                    <option key={opt.value} value={opt.value} disabled>
-                                                                        {opt.label}
+                                                                    <option
+                                                                        key={
+                                                                            opt.value
+                                                                        }
+                                                                        value={
+                                                                            opt.value
+                                                                        }
+                                                                        disabled={
+                                                                            isCurrent
+                                                                        }
+                                                                    >
+                                                                        {isCurrent
+                                                                            ? `${opt.label} (Current)`
+                                                                            : opt.label}
                                                                     </option>
                                                                 )
                                                             }
-                                                            return (
-                                                                <option key={opt.value} value={opt.value} disabled={isCurrent}>
-                                                                    {isCurrent ? `${opt.label} (Current)` : opt.label}
-                                                                </option>
-                                                            )
-                                                        })}
+                                                        )}
                                                     </select>
                                                 )
                                             })()}
@@ -338,7 +431,9 @@ function AdminOrdersPage() {
                                             <Link
                                                 to={`/admin/orders/${order._id}`}
                                                 className="edit-btn"
-                                                style={{ textDecoration: "none" }}
+                                                style={{
+                                                    textDecoration: 'none'
+                                                }}
                                             >
                                                 View
                                             </Link>
@@ -354,20 +449,25 @@ function AdminOrdersPage() {
                 {!loading && totalPages > 0 && (
                     <div className="admin-pagination">
                         <span>
-                            Page {currentPage} of {totalPages} ({totalOrders} orders)
+                            Page {currentPage} of {totalPages} ({totalOrders}{' '}
+                            orders)
                         </span>
                         <div className="pagination-controls">
                             <button
                                 type="button"
                                 disabled={currentPage <= 1}
-                                onClick={() => handlePageChange(currentPage - 1)}
+                                onClick={() =>
+                                    handlePageChange(currentPage - 1)
+                                }
                             >
                                 Previous
                             </button>
                             <button
                                 type="button"
                                 disabled={currentPage >= totalPages}
-                                onClick={() => handlePageChange(currentPage + 1)}
+                                onClick={() =>
+                                    handlePageChange(currentPage + 1)
+                                }
                             >
                                 Next
                             </button>
@@ -378,18 +478,21 @@ function AdminOrdersPage() {
                 {reasonModal.open && (
                     <div className="ao-modal-backdrop">
                         <div className="ao-modal-box">
-                            <h3 className="ao-section-title" style={{ marginTop: 0 }}>
-                                {reasonModal.status === "return rejected"
-                                    ? "Return Rejection Reason (Required)"
-                                    : "Cancellation Reason (Required)"}
+                            <h3
+                                className="ao-section-title"
+                                style={{ marginTop: 0 }}
+                            >
+                                {reasonModal.status === 'return rejected'
+                                    ? 'Return Rejection Reason (Required)'
+                                    : 'Cancellation Reason (Required)'}
                             </h3>
                             <select
                                 className="category-filter-select ao-full-width"
                                 value={selectedReason}
                                 onChange={(event) => {
                                     setSelectedReason(event.target.value)
-                                    if (event.target.value !== "Other") {
-                                        setCustomReason("")
+                                    if (event.target.value !== 'Other') {
+                                        setCustomReason('')
                                     }
                                 }}
                                 disabled={Boolean(updatingOrderId)}
@@ -402,23 +505,30 @@ function AdminOrdersPage() {
                                 ))}
                             </select>
 
-                            {selectedReason === "Other" && (
+                            {selectedReason === 'Other' && (
                                 <>
                                     <textarea
                                         className="ao-select ao-full-width"
-                                        style={{ marginTop: "10px" }}
+                                        style={{ marginTop: '10px' }}
                                         rows="3"
                                         maxLength={300}
                                         placeholder="Write the reason (min 5 characters)..."
                                         value={customReason}
-                                        onChange={(event) => setCustomReason(event.target.value)}
+                                        onChange={(event) =>
+                                            setCustomReason(event.target.value)
+                                        }
                                         disabled={Boolean(updatingOrderId)}
                                     />
-                                    {customReason.trim().length > 0 && customReason.trim().length < 5 && (
-                                        <p className="error-message" style={{ marginTop: "6px" }}>
-                                            Reason must be at least 5 characters
-                                        </p>
-                                    )}
+                                    {customReason.trim().length > 0 &&
+                                        customReason.trim().length < 5 && (
+                                            <p
+                                                className="error-message"
+                                                style={{ marginTop: '6px' }}
+                                            >
+                                                Reason must be at least 5
+                                                characters
+                                            </p>
+                                        )}
                                 </>
                             )}
 
@@ -427,7 +537,13 @@ function AdminOrdersPage() {
                                     type="button"
                                     className="admin-clear-btn"
                                     disabled={Boolean(updatingOrderId)}
-                                    onClick={() => setReasonModal({ open: false, orderId: "", status: "" })}
+                                    onClick={() =>
+                                        setReasonModal({
+                                            open: false,
+                                            orderId: '',
+                                            status: ''
+                                        })
+                                    }
                                 >
                                     Cancel
                                 </button>
@@ -436,14 +552,21 @@ function AdminOrdersPage() {
                                     className="category-add-btn"
                                     disabled={
                                         !finalModalReason ||
-                                        (selectedReason === "Other" && finalModalReason.length < 5) ||
+                                        (selectedReason === 'Other' &&
+                                            finalModalReason.length < 5) ||
                                         Boolean(updatingOrderId)
                                     }
                                     onClick={() =>
-                                        submitStatusUpdate(reasonModal.orderId, reasonModal.status, finalModalReason)
+                                        submitStatusUpdate(
+                                            reasonModal.orderId,
+                                            reasonModal.status,
+                                            finalModalReason
+                                        )
                                     }
                                 >
-                                    {updatingOrderId ? "Updating..." : "Confirm"}
+                                    {updatingOrderId
+                                        ? 'Updating...'
+                                        : 'Confirm'}
                                 </button>
                             </div>
                         </div>

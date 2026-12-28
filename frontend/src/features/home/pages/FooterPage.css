@@ -68,7 +68,7 @@
 }
 
 .fp-card h2 {
-    font-family: "Cormorant Garamond", "Playfair Display", serif;
+    font-family: 'Cormorant Garamond', 'Playfair Display', serif;
     font-size: 26px;
     color: #102a43;
     margin: 0 0 12px;
@@ -175,7 +175,6 @@
 }
 
 @media (max-width: 900px) {
-
     .fp-layout,
     .fp-contact-grid {
         grid-template-columns: 1fr;

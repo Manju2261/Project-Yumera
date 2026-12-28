@@ -1,4 +1,4 @@
-import mongoose from "mongoose"
+import mongoose from "mongoose";
 const emailOTPSchema = new mongoose.Schema(
     {
         email: {
@@ -26,13 +26,12 @@ const emailOTPSchema = new mongoose.Schema(
         },
 
         //Temporarily stores registration details until email verification is completed.
-        registrationData:
-        {
+        registrationData: {
             name: String,
             phone: String,
-            passwordHash: String
-        }
+            passwordHash: String,
+        },
     },
     { timestamps: true }
-)
-export default mongoose.model("EmailOTP", emailOTPSchema)
+);
+export default mongoose.model("EmailOTP", emailOTPSchema);

@@ -50,7 +50,7 @@ function AdminUsersPage() {
                 if (isMounted) {
                     setServerError(
                         error.response?.data?.message ||
-                        'Failed to fetch users. Please try again.'
+                            'Failed to fetch users. Please try again.'
                     )
                 }
             } finally {
@@ -68,7 +68,7 @@ function AdminUsersPage() {
     }, [currentPage, pagination.limit, searchTerm])
 
     // Finds the selected user for block/unblock modal
-    const selectedUser = users.find(user => user._id === selectedUserId)
+    const selectedUser = users.find((user) => user._id === selectedUserId)
 
     const toggleUserStatus = (id) => {
         setSelectedUserId(id)
@@ -85,8 +85,8 @@ function AdminUsersPage() {
 
             await api.patch(endpoint)
 
-            setUsers(prevUsers =>
-                prevUsers.map(user =>
+            setUsers((prevUsers) =>
+                prevUsers.map((user) =>
                     user._id === selectedUserId
                         ? { ...user, isBlocked: !selectedUser.isBlocked }
                         : user
@@ -96,7 +96,7 @@ function AdminUsersPage() {
         } catch (error) {
             setServerError(
                 error.response?.data?.message ||
-                'Failed to update user status. Please try again.'
+                    'Failed to update user status. Please try again.'
             )
         }
     }
@@ -147,14 +147,14 @@ function AdminUsersPage() {
                 </div>
 
                 {/* Error Banner */}
-                {serverError && (
-                    <p className="error-message">{serverError}</p>
-                )}
+                {serverError && <p className="error-message">{serverError}</p>}
 
                 {/* Table Card */}
                 <div className="admin-table-card">
                     {isLoading ? (
-                        <div className="admin-empty-state">Loading users...</div>
+                        <div className="admin-empty-state">
+                            Loading users...
+                        </div>
                     ) : users.length === 0 ? (
                         <div className="admin-empty-state">No users found.</div>
                     ) : (
@@ -173,31 +173,52 @@ function AdminUsersPage() {
                                 {users.map((user, index) => (
                                     <tr key={user._id}>
                                         <td className="col-idx">
-                                            {(pagination.currentPage - 1) * pagination.limit + index + 1}
+                                            {(pagination.currentPage - 1) *
+                                                pagination.limit +
+                                                index +
+                                                1}
                                         </td>
                                         <td className="col-user">
                                             <div className="user-cell">
                                                 <div className="user-avatar">
-                                                    {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
+                                                    {user.name
+                                                        ? user.name
+                                                              .charAt(0)
+                                                              .toUpperCase()
+                                                        : 'U'}
                                                 </div>
-                                                <span className="user-name">{user.name}</span>
+                                                <span className="user-name">
+                                                    {user.name}
+                                                </span>
                                             </div>
                                         </td>
-                                        <td className="col-email">{user.email}</td>
-                                        <td className="col-phone">{user.phone || '—'}</td>
+                                        <td className="col-email">
+                                            {user.email}
+                                        </td>
+                                        <td className="col-phone">
+                                            {user.phone || '—'}
+                                        </td>
                                         <td className="col-status">
-                                            <span className={`status-badge ${user.isBlocked ? 'blocked' : 'active'}`}>
+                                            <span
+                                                className={`status-badge ${user.isBlocked ? 'blocked' : 'active'}`}
+                                            >
                                                 <span className="status-dot"></span>
-                                                {user.isBlocked ? 'Blocked' : 'Active'}
+                                                {user.isBlocked
+                                                    ? 'Blocked'
+                                                    : 'Active'}
                                             </span>
                                         </td>
                                         <td className="col-action">
                                             <button
                                                 type="button"
                                                 className={`user-action-btn ${user.isBlocked ? 'unblock' : 'block'}`}
-                                                onClick={() => toggleUserStatus(user._id)}
+                                                onClick={() =>
+                                                    toggleUserStatus(user._id)
+                                                }
                                             >
-                                                {user.isBlocked ? 'Unblock' : 'Block'}
+                                                {user.isBlocked
+                                                    ? 'Unblock'
+                                                    : 'Block'}
                                             </button>
                                         </td>
                                     </tr>
@@ -210,23 +231,34 @@ function AdminUsersPage() {
                     {pagination.totalPages > 0 && (
                         <div className="admin-pagination-bar">
                             <span className="pagination-info">
-                                Page {pagination.currentPage} of {pagination.totalPages}
+                                Page {pagination.currentPage} of{' '}
+                                {pagination.totalPages}
                             </span>
 
                             <div className="pagination-controls">
                                 <button
                                     type="button"
                                     className="pagination-btn"
-                                    disabled={pagination.currentPage === 1 || isLoading}
-                                    onClick={() => setCurrentPage(currentPage - 1)}
+                                    disabled={
+                                        pagination.currentPage === 1 ||
+                                        isLoading
+                                    }
+                                    onClick={() =>
+                                        setCurrentPage(currentPage - 1)
+                                    }
                                 >
                                     Previous
                                 </button>
                                 <button
                                     type="button"
                                     className="pagination-btn"
-                                    disabled={pagination.currentPage === pagination.totalPages || isLoading}
-                                    onClick={() => setCurrentPage(currentPage + 1)}
+                                    disabled={
+                                        pagination.currentPage ===
+                                            pagination.totalPages || isLoading
+                                    }
+                                    onClick={() =>
+                                        setCurrentPage(currentPage + 1)
+                                    }
                                 >
                                     Next
                                 </button>

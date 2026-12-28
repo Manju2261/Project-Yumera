@@ -49,7 +49,7 @@ import AdminDashboardPage from './features/adminReportManagement/pages/AdminDash
 import ErrorPage from './components/common/ErrorPage'
 import ErrorBoundary from './components/common/ErrorBoundary'
 import PageLoader from './components/common/PageLoader'
-import { GoogleOAuthProvider } from "@react-oauth/google"
+import { GoogleOAuthProvider } from '@react-oauth/google'
 
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
@@ -98,7 +98,12 @@ function ProtectedUserRoute({ children, sessionLoading, isAuthenticated }) {
 }
 
 // Redirects authenticated users away from guest-only pages.
-function GuestRoute({ children, sessionLoading, isAuthenticated, redirectTo = "/" }) {
+function GuestRoute({
+    children,
+    sessionLoading,
+    isAuthenticated,
+    redirectTo = '/'
+}) {
     if (sessionLoading) {
         return <PageLoader />
     }
@@ -107,14 +112,20 @@ function GuestRoute({ children, sessionLoading, isAuthenticated, redirectTo = "/
 }
 
 // Protected Admin Route.
-function ProtectedAdminRoute({ children, sessionLoading, isAdminAuthenticated }) {
+function ProtectedAdminRoute({
+    children,
+    sessionLoading,
+    isAdminAuthenticated
+}) {
     if (sessionLoading) {
         return <PageLoader />
     }
 
-    return isAdminAuthenticated
-        ? children
-        : <Navigate to="/admin/login" replace />
+    return isAdminAuthenticated ? (
+        children
+    ) : (
+        <Navigate to="/admin/login" replace />
+    )
 }
 
 //------------------------------------------------------------------------------------
@@ -161,14 +172,32 @@ function App() {
                         {/* Public route */}
                         <Route path="/" element={<HomePage />} />
                         <Route path="/about" element={<AboutUsPage />} />
-                        <Route path="/shipping-returns" element={<ShippingReturnsPage />} />
-                        <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
-                        <Route path="/terms-of-service" element={<TermsOfServicePage />} />
+                        <Route
+                            path="/shipping-returns"
+                            element={<ShippingReturnsPage />}
+                        />
+                        <Route
+                            path="/privacy-policy"
+                            element={<PrivacyPolicyPage />}
+                        />
+                        <Route
+                            path="/terms-of-service"
+                            element={<TermsOfServicePage />}
+                        />
                         <Route path="/contact-us" element={<ContactUsPage />} />
                         <Route path="/shop" element={<ShopPage />} />
-                        <Route path="/men" element={<ShopPage defaultCategoryName="Men" />} />
-                        <Route path="/women" element={<ShopPage defaultCategoryName="Women" />} />
-                        <Route path="/product/:id" element={<ProductDetailsPage />} />
+                        <Route
+                            path="/men"
+                            element={<ShopPage defaultCategoryName="Men" />}
+                        />
+                        <Route
+                            path="/women"
+                            element={<ShopPage defaultCategoryName="Women" />}
+                        />
+                        <Route
+                            path="/product/:id"
+                            element={<ProductDetailsPage />}
+                        />
 
                         {/* Guest-only routes */}
                         <Route
@@ -196,15 +225,24 @@ function App() {
 
                         {/* Public authentication flow routes */}
                         <Route path="/verify-otp" element={<VerifyOTPPage />} />
-                        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-                        <Route path="/reset-password" element={<ResetPasswordPage />} />
+                        <Route
+                            path="/forgot-password"
+                            element={<ForgotPasswordPage />}
+                        />
+                        <Route
+                            path="/reset-password"
+                            element={<ResetPasswordPage />}
+                        />
 
                         {/* Protected user routes */}
                         {/* Protected user routes */}
                         <Route
                             path="/wishlist"
                             element={
-                                <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
+                                <ProtectedUserRoute
+                                    sessionLoading={sessionLoading}
+                                    isAuthenticated={isAuthenticated}
+                                >
                                     <WishlistPage />
                                 </ProtectedUserRoute>
                             }
@@ -212,7 +250,10 @@ function App() {
                         <Route
                             path="/cart"
                             element={
-                                <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
+                                <ProtectedUserRoute
+                                    sessionLoading={sessionLoading}
+                                    isAuthenticated={isAuthenticated}
+                                >
                                     <CartPage />
                                 </ProtectedUserRoute>
                             }
@@ -220,7 +261,10 @@ function App() {
                         <Route
                             path="/checkout"
                             element={
-                                <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
+                                <ProtectedUserRoute
+                                    sessionLoading={sessionLoading}
+                                    isAuthenticated={isAuthenticated}
+                                >
                                     <CheckoutPage />
                                 </ProtectedUserRoute>
                             }
@@ -228,7 +272,10 @@ function App() {
                         <Route
                             path="/order-success/:orderId"
                             element={
-                                <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
+                                <ProtectedUserRoute
+                                    sessionLoading={sessionLoading}
+                                    isAuthenticated={isAuthenticated}
+                                >
                                     <OrderSuccessPage />
                                 </ProtectedUserRoute>
                             }
@@ -236,7 +283,10 @@ function App() {
                         <Route
                             path="/order-failed"
                             element={
-                                <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
+                                <ProtectedUserRoute
+                                    sessionLoading={sessionLoading}
+                                    isAuthenticated={isAuthenticated}
+                                >
                                     <OrderFailedPage />
                                 </ProtectedUserRoute>
                             }
@@ -244,7 +294,10 @@ function App() {
                         <Route
                             path="/orders"
                             element={
-                                <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
+                                <ProtectedUserRoute
+                                    sessionLoading={sessionLoading}
+                                    isAuthenticated={isAuthenticated}
+                                >
                                     <OrderPage />
                                 </ProtectedUserRoute>
                             }
@@ -252,7 +305,10 @@ function App() {
                         <Route
                             path="/orders/:orderId"
                             element={
-                                <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
+                                <ProtectedUserRoute
+                                    sessionLoading={sessionLoading}
+                                    isAuthenticated={isAuthenticated}
+                                >
                                     <OrderDetailsPage />
                                 </ProtectedUserRoute>
                             }
@@ -260,7 +316,10 @@ function App() {
                         <Route
                             path="/orders/:orderId/review"
                             element={
-                                <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
+                                <ProtectedUserRoute
+                                    sessionLoading={sessionLoading}
+                                    isAuthenticated={isAuthenticated}
+                                >
                                     <WriteReviewPage />
                                 </ProtectedUserRoute>
                             }
@@ -268,7 +327,10 @@ function App() {
                         <Route
                             path="/reviews"
                             element={
-                                <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
+                                <ProtectedUserRoute
+                                    sessionLoading={sessionLoading}
+                                    isAuthenticated={isAuthenticated}
+                                >
                                     <MyReviewsPage />
                                 </ProtectedUserRoute>
                             }
@@ -276,7 +338,10 @@ function App() {
                         <Route
                             path="/wallet"
                             element={
-                                <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
+                                <ProtectedUserRoute
+                                    sessionLoading={sessionLoading}
+                                    isAuthenticated={isAuthenticated}
+                                >
                                     <WalletPage />
                                 </ProtectedUserRoute>
                             }
@@ -284,7 +349,10 @@ function App() {
                         <Route
                             path="/profile"
                             element={
-                                <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
+                                <ProtectedUserRoute
+                                    sessionLoading={sessionLoading}
+                                    isAuthenticated={isAuthenticated}
+                                >
                                     <ProfilePage />
                                 </ProtectedUserRoute>
                             }
@@ -292,7 +360,10 @@ function App() {
                         <Route
                             path="/profile/edit"
                             element={
-                                <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
+                                <ProtectedUserRoute
+                                    sessionLoading={sessionLoading}
+                                    isAuthenticated={isAuthenticated}
+                                >
                                     <EditProfilePage />
                                 </ProtectedUserRoute>
                             }
@@ -300,7 +371,10 @@ function App() {
                         <Route
                             path="/profile/change-password"
                             element={
-                                <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
+                                <ProtectedUserRoute
+                                    sessionLoading={sessionLoading}
+                                    isAuthenticated={isAuthenticated}
+                                >
                                     <ChangePasswordPage />
                                 </ProtectedUserRoute>
                             }
@@ -308,7 +382,10 @@ function App() {
                         <Route
                             path="/profile/change-email"
                             element={
-                                <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
+                                <ProtectedUserRoute
+                                    sessionLoading={sessionLoading}
+                                    isAuthenticated={isAuthenticated}
+                                >
                                     <ChangeEmailPage />
                                 </ProtectedUserRoute>
                             }
@@ -316,7 +393,10 @@ function App() {
                         <Route
                             path="/addresses"
                             element={
-                                <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
+                                <ProtectedUserRoute
+                                    sessionLoading={sessionLoading}
+                                    isAuthenticated={isAuthenticated}
+                                >
                                     <AddressListPage />
                                 </ProtectedUserRoute>
                             }
@@ -324,7 +404,10 @@ function App() {
                         <Route
                             path="/address/add"
                             element={
-                                <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
+                                <ProtectedUserRoute
+                                    sessionLoading={sessionLoading}
+                                    isAuthenticated={isAuthenticated}
+                                >
                                     <AddAddressPage />
                                 </ProtectedUserRoute>
                             }
@@ -332,14 +415,20 @@ function App() {
                         <Route
                             path="/address/edit/:id"
                             element={
-                                <ProtectedUserRoute sessionLoading={sessionLoading} isAuthenticated={isAuthenticated}>
+                                <ProtectedUserRoute
+                                    sessionLoading={sessionLoading}
+                                    isAuthenticated={isAuthenticated}
+                                >
                                     <EditAddressPage />
                                 </ProtectedUserRoute>
                             }
                         />
 
                         {/* Admin routes */}
-                        <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+                        <Route
+                            path="/admin"
+                            element={<Navigate to="/admin/dashboard" replace />}
+                        />
                         <Route
                             path="/admin/login"
                             element={
@@ -478,7 +567,7 @@ function App() {
                     </Routes>
                 </ErrorBoundary>
             </BrowserRouter>
-        </GoogleOAuthProvider >
+        </GoogleOAuthProvider>
     )
 }
 

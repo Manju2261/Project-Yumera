@@ -1,7 +1,7 @@
-import axios from "axios"
+import axios from 'axios'
 
 const api = axios.create({
-    baseURL: "/api",
+    baseURL: '/api',
     withCredentials: true
     // HttpOnly Refresh Token share with browser
 })
@@ -46,16 +46,20 @@ api.interceptors.response.use(
                 try {
                     if (isAdminRequest) {
                         if (!adminRefreshPromise) {
-                            adminRefreshPromise = api.post('/admin/refresh').finally(() => {
-                                adminRefreshPromise = null
-                            })
+                            adminRefreshPromise = api
+                                .post('/admin/refresh')
+                                .finally(() => {
+                                    adminRefreshPromise = null
+                                })
                         }
                         await adminRefreshPromise
                     } else {
                         if (!userRefreshPromise) {
-                            userRefreshPromise = api.post('/auth/refresh').finally(() => {
-                                userRefreshPromise = null
-                            })
+                            userRefreshPromise = api
+                                .post('/auth/refresh')
+                                .finally(() => {
+                                    userRefreshPromise = null
+                                })
                         }
                         await userRefreshPromise
                     }
@@ -67,7 +71,10 @@ api.interceptors.response.use(
             }
         }
 
-        if (error.response?.status >= 500 && window.location.pathname !== '/500') {
+        if (
+            error.response?.status >= 500 &&
+            window.location.pathname !== '/500'
+        ) {
             window.location.href = '/500'
         }
 

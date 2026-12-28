@@ -6,10 +6,10 @@ import {
     createSubcategoryService,
     updateSubcategoryService,
     softDeleteSubcategoryService,
-    getAllSubcategoriesService
-} from "../services/CategoryServices.js"
-import HttpStatus from "../../../utils/httpStatus.js"
-import { SuccessMessage, ErrorMessage } from "../../../utils/messages.js"
+    getAllSubcategoriesService,
+} from "../services/CategoryServices.js";
+import HttpStatus from "../../../utils/httpStatus.js";
+import { SuccessMessage, ErrorMessage } from "../../../utils/messages.js";
 
 //....................................................................
 // 1. CATEGORY CONTROLLERS
@@ -19,7 +19,7 @@ import { SuccessMessage, ErrorMessage } from "../../../utils/messages.js"
 //---------------
 const createCategoryController = async (req, res) => {
     try {
-        const { name, isActive } = req.body
+        const { name, isActive } = req.body;
         if (!name || !name.trim()) {
             return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
@@ -34,9 +34,10 @@ const createCategoryController = async (req, res) => {
             category,
         });
     } catch (error) {
-        const status = error.message === "Category already exists"
-            ? HttpStatus.CONFLICT
-            : HttpStatus.INTERNAL_SERVER_ERROR;
+        const status =
+            error.message === "Category already exists"
+                ? HttpStatus.CONFLICT
+                : HttpStatus.INTERNAL_SERVER_ERROR;
 
         return res.status(status).json({
             success: false,
@@ -53,16 +54,20 @@ const updateCategoryController = async (req, res) => {
         const { categoryId } = req.params;
         const { name, isActive } = req.body;
 
-        const category = await updateCategoryService(categoryId, { name, isActive });
+        const category = await updateCategoryService(categoryId, {
+            name,
+            isActive,
+        });
         return res.status(HttpStatus.OK).json({
             success: true,
             message: "Category updated successfully",
             category,
         });
     } catch (error) {
-        const status = error.message === "Category not found"
-            ? HttpStatus.NOT_FOUND
-            : HttpStatus.BAD_REQUEST;
+        const status =
+            error.message === "Category not found"
+                ? HttpStatus.NOT_FOUND
+                : HttpStatus.BAD_REQUEST;
 
         return res.status(status).json({
             success: false,
@@ -85,9 +90,10 @@ const softDeleteCategoryController = async (req, res) => {
             category,
         });
     } catch (error) {
-        const status = error.message === "Category not found"
-            ? HttpStatus.NOT_FOUND
-            : HttpStatus.INTERNAL_SERVER_ERROR;
+        const status =
+            error.message === "Category not found"
+                ? HttpStatus.NOT_FOUND
+                : HttpStatus.INTERNAL_SERVER_ERROR;
 
         return res.status(status).json({
             success: false,
@@ -102,7 +108,10 @@ const softDeleteCategoryController = async (req, res) => {
 const getAllCategoriesController = async (req, res) => {
     try {
         const page = Math.max(1, parseInt(req.query.page) || 1);
-        const limit = Math.min(50, Math.max(1, parseInt(req.query.limit) || 10));
+        const limit = Math.min(
+            50,
+            Math.max(1, parseInt(req.query.limit) || 10)
+        );
         const search = (req.query.search || "").trim();
 
         const result = await getAllCategoriesService(page, limit, search);
@@ -134,7 +143,12 @@ const createSubcategoryController = async (req, res) => {
             });
         }
 
-        const subcategory = await createSubcategoryService({ categoryId, name, description, isActive });
+        const subcategory = await createSubcategoryService({
+            categoryId,
+            name,
+            description,
+            isActive,
+        });
         return res.status(HttpStatus.CREATED).json({
             success: true,
             message: "Subcategory created successfully",
@@ -144,8 +158,8 @@ const createSubcategoryController = async (req, res) => {
         const status = error.message.includes("already exists")
             ? HttpStatus.CONFLICT
             : error.message === "Parent category not found"
-                ? HttpStatus.NOT_FOUND
-                : HttpStatus.BAD_REQUEST;
+              ? HttpStatus.NOT_FOUND
+              : HttpStatus.BAD_REQUEST;
 
         return res.status(status).json({
             success: false,
@@ -200,9 +214,10 @@ const softDeleteSubcategoryController = async (req, res) => {
             subcategory,
         });
     } catch (error) {
-        const status = error.message === "Subcategory not found"
-            ? HttpStatus.NOT_FOUND
-            : HttpStatus.INTERNAL_SERVER_ERROR;
+        const status =
+            error.message === "Subcategory not found"
+                ? HttpStatus.NOT_FOUND
+                : HttpStatus.INTERNAL_SERVER_ERROR;
 
         return res.status(status).json({
             success: false,
@@ -217,12 +232,21 @@ const softDeleteSubcategoryController = async (req, res) => {
 const getAllSubcategoriesController = async (req, res) => {
     try {
         const page = Math.max(1, parseInt(req.query.page) || 1);
-        const limit = Math.min(50, Math.max(1, parseInt(req.query.limit) || 10));
+        const limit = Math.min(
+            50,
+            Math.max(1, parseInt(req.query.limit) || 10)
+        );
         const search = (req.query.search || "").trim();
         const categoryId = (req.query.categoryId || "").trim();
         const status = (req.query.status || "").trim();
 
-        const result = await getAllSubcategoriesService(page, limit, search, categoryId, status);
+        const result = await getAllSubcategoriesService(
+            page,
+            limit,
+            search,
+            categoryId,
+            status
+        );
         return res.status(HttpStatus.OK).json({
             success: true,
             message: SuccessMessage.DATA_FETCHED,
@@ -247,5 +271,3 @@ export {
     softDeleteSubcategoryController,
     getAllSubcategoriesController,
 };
-
-

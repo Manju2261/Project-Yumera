@@ -18,7 +18,7 @@ function ForgotPasswordPage() {
         formState: { errors }
     } = useForm()
 
-    const [serverError, setServerError] = useState("")
+    const [serverError, setServerError] = useState('')
     const [isloading, setIsLoading] = useState(false)
 
     // Sends the password reset OTP to the email address.
@@ -43,7 +43,7 @@ function ForgotPasswordPage() {
         } catch (error) {
             setServerError(
                 error.response?.data?.message ||
-                'Unable to process your request. Please try again.'
+                    'Unable to process your request. Please try again.'
             )
         } finally {
             setIsLoading(false)
@@ -57,7 +57,10 @@ function ForgotPasswordPage() {
                 <p>The Essence of You.</p>
 
                 <h2>Forgot Password?</h2>
-                <p>We will send a password reset OTP to your registered email address.</p>
+                <p>
+                    We will send a password reset OTP to your registered email
+                    address.
+                </p>
 
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <label>Registered Email Address</label>

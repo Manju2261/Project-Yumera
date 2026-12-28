@@ -1,4 +1,4 @@
-import mongoose from "mongoose"
+import mongoose from "mongoose";
 
 const reviewSchema = new mongoose.Schema(
     {
@@ -31,10 +31,10 @@ const reviewSchema = new mongoose.Schema(
         },
     },
     { timestamps: true }
-)
+);
 
-reviewSchema.index({ userId: 1, productId: 1, orderId: 1 }, { unique: true })
+reviewSchema.index({ userId: 1, productId: 1, orderId: 1 }, { unique: true });
 
-const Review = mongoose.model("Review", reviewSchema)
+const Review = mongoose.model("Review", reviewSchema);
 
-export default Review
+export default Review;

@@ -1,14 +1,14 @@
-import express from "express"
-import authMiddleware from "../../authentication/middleware/authMiddleware.js"
+import express from "express";
+import authMiddleware from "../../authentication/middleware/authMiddleware.js";
 import {
     getAvailableCouponsController,
     applyCouponController,
-} from "../controllers/couponController.js"
+} from "../controllers/couponController.js";
 
-const router = express.Router()
+const router = express.Router();
 
 router
     .get("/available", authMiddleware, getAvailableCouponsController)
-    .post("/apply", authMiddleware, applyCouponController)
+    .post("/apply", authMiddleware, applyCouponController);
 
-export default router
+export default router;

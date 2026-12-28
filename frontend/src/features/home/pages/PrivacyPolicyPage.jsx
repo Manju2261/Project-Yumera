@@ -1,35 +1,35 @@
-import { Link } from "react-router-dom"
-import Navbar from "../../../components/common/Navbar"
-import Footer from "../../../components/common/Footer"
-import "./AboutUsPage.css"
-import "./FooterPage.css"
+import { Link } from 'react-router-dom'
+import Navbar from '../../../components/common/Navbar'
+import Footer from '../../../components/common/Footer'
+import './AboutUsPage.css'
+import './FooterPage.css'
 
 const SECTIONS = [
     {
-        id: "collect",
-        title: "1. Information We Collect",
-        body: "When you create an account, browse our fragrances, or place an order on YUMERA, we collect basic personal details such as your name, email address, phone number, and delivery addresses.",
+        id: 'collect',
+        title: '1. Information We Collect',
+        body: 'When you create an account, browse our fragrances, or place an order on YUMERA, we collect basic personal details such as your name, email address, phone number, and delivery addresses.'
     },
     {
-        id: "use",
-        title: "2. How We Use Your Information",
-        body: "Your information is used strictly to process orders, deliver packages, manage your Yumera Wallet and refunds, send order updates, and improve your shopping experience.",
+        id: 'use',
+        title: '2. How We Use Your Information',
+        body: 'Your information is used strictly to process orders, deliver packages, manage your Yumera Wallet and refunds, send order updates, and improve your shopping experience.'
     },
     {
-        id: "payments",
-        title: "3. Payment Security",
-        body: "Online payments are processed securely through Razorpay. YUMERA does not store your full debit/credit card numbers, CVV, or UPI PINs on our servers.",
+        id: 'payments',
+        title: '3. Payment Security',
+        body: 'Online payments are processed securely through Razorpay. YUMERA does not store your full debit/credit card numbers, CVV, or UPI PINs on our servers.'
     },
     {
-        id: "cookies",
-        title: "4. Cookies & Sessions",
-        body: "We use secure httpOnly cookies solely to keep you safely signed in and protect your account against unauthorized access.",
+        id: 'cookies',
+        title: '4. Cookies & Sessions',
+        body: 'We use secure httpOnly cookies solely to keep you safely signed in and protect your account against unauthorized access.'
     },
     {
-        id: "rights",
-        title: "5. Your Privacy Rights",
-        body: "You can view, update, or manage your profile details, saved addresses, and email preferences anytime from your My Account dashboard.",
-    },
+        id: 'rights',
+        title: '5. Your Privacy Rights',
+        body: 'You can view, update, or manage your profile details, saved addresses, and email preferences anytime from your My Account dashboard.'
+    }
 ]
 
 function PrivacyPolicyPage() {
@@ -66,7 +66,7 @@ function PrivacyPolicyPage() {
                             <section
                                 key={sec.id}
                                 id={sec.id}
-                                className={`fp-card ${index % 2 === 1 ? "fp-card--white" : ""}`}
+                                className={`fp-card ${index % 2 === 1 ? 'fp-card--white' : ''}`}
                             >
                                 <h2>{sec.title}</h2>
                                 <p>{sec.body}</p>

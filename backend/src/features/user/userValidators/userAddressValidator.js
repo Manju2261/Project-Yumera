@@ -4,7 +4,7 @@ const validateUserAddress = (addressData, isUpdate = false) => {
         typeof addressData !== "object" ||
         Array.isArray(addressData)
     ) {
-        return "Invalid address data"
+        return "Invalid address data";
     }
 
     const requiredFields = [
@@ -13,14 +13,14 @@ const validateUserAddress = (addressData, isUpdate = false) => {
         "addressLine",
         "city",
         "state",
-        "pincode"
-    ]
+        "pincode",
+    ];
 
     if (
         isUpdate &&
         !requiredFields.some((field) => addressData[field] !== undefined)
     ) {
-        return "At least one address field is required"
+        return "At least one address field is required";
     }
 
     for (const field of requiredFields) {
@@ -29,7 +29,7 @@ const validateUserAddress = (addressData, isUpdate = false) => {
                 typeof addressData[field] !== "string" ||
                 !addressData[field].trim()
             ) {
-                return `${field} is required`
+                return `${field} is required`;
             }
         }
     }
@@ -38,24 +38,24 @@ const validateUserAddress = (addressData, isUpdate = false) => {
         addressData.phone !== undefined &&
         !/^[6-9]\d{9}$/.test(addressData.phone.trim())
     ) {
-        return "Please enter a valid 10-digit Indian mobile number"
+        return "Please enter a valid 10-digit Indian mobile number";
     }
 
     if (
         addressData.pincode !== undefined &&
         !/^\d{6}$/.test(addressData.pincode.trim())
     ) {
-        return "Pincode must contain exactly 6 digits"
+        return "Pincode must contain exactly 6 digits";
     }
 
     if (
         addressData.isDefault !== undefined &&
         typeof addressData.isDefault !== "boolean"
     ) {
-        return "isDefault must be a boolean value"
+        return "isDefault must be a boolean value";
     }
 
-    return null
-}
+    return null;
+};
 
-export { validateUserAddress }
+export { validateUserAddress };

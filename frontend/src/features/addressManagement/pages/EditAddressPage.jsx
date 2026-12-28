@@ -26,12 +26,20 @@ function EditAddressPage() {
         const pin = event.target.value.trim()
         if (pin.length === 6 && /^[1-9][0-9]{5}$/.test(pin)) {
             try {
-                const res = await fetch(`https://api.postalpincode.in/pincode/${pin}`)
+                const res = await fetch(
+                    `https://api.postalpincode.in/pincode/${pin}`
+                )
                 const data = await res.json()
-                if (data && data[0]?.Status === 'Success' && data[0]?.PostOffice?.length > 0) {
+                if (
+                    data &&
+                    data[0]?.Status === 'Success' &&
+                    data[0]?.PostOffice?.length > 0
+                ) {
                     const postOffice = data[0].PostOffice[0]
                     if (postOffice.State) {
-                        setValue('state', postOffice.State, { shouldValidate: true })
+                        setValue('state', postOffice.State, {
+                            shouldValidate: true
+                        })
                         clearErrors('state')
                     }
                 }
@@ -53,7 +61,7 @@ function EditAddressPage() {
                 const response = await api.get('/user/profile')
 
                 const address = response.data.user.addresses.find(
-                    item => item._id === id
+                    (item) => item._id === id
                 )
 
                 if (!address) {
@@ -72,7 +80,7 @@ function EditAddressPage() {
             } catch (error) {
                 setLoadError(
                     error.response?.data?.message ||
-                    'Unable to load address. Please try again.'
+                        'Unable to load address. Please try again.'
                 )
             } finally {
                 setIsLoading(false)
@@ -103,7 +111,7 @@ function EditAddressPage() {
         } catch (error) {
             setServerError(
                 error.response?.data?.message ||
-                'Unable to update address. Please try again.'
+                    'Unable to update address. Please try again.'
             )
         } finally {
             setIsSaving(false)
@@ -124,14 +132,19 @@ function EditAddressPage() {
                         </Link>
                     </div>
                 ) : isLoading ? (
-                    <p className="profile-loading-text">Loading address details...</p>
+                    <p className="profile-loading-text">
+                        Loading address details...
+                    </p>
                 ) : (
                     <>
                         {serverError && (
                             <p className="error-message">{serverError}</p>
                         )}
 
-                        <form onSubmit={handleSubmit(onSubmit)} className="edit-profile-form">
+                        <form
+                            onSubmit={handleSubmit(onSubmit)}
+                            className="edit-profile-form"
+                        >
                             <div className="edit-form-field">
                                 <label>Full Name</label>
                                 <input
@@ -140,17 +153,23 @@ function EditAddressPage() {
                                     placeholder="Enter recipient's full name"
                                     {...register('fullName', {
                                         required: 'Full name is required',
-                                        validate: value => {
+                                        validate: (value) => {
                                             const trimmed = value.trim()
-                                            if (!trimmed) return 'Full name is required'
-                                            if (trimmed.length < 2) return 'Full name must be at least 2 characters'
-                                            if (trimmed.length > 50) return 'Full name cannot exceed 50 characters'
-                                            if (!/^[A-Za-z\s]+$/.test(trimmed)) return 'Name should contain only letters'
+                                            if (!trimmed)
+                                                return 'Full name is required'
+                                            if (trimmed.length < 2)
+                                                return 'Full name must be at least 2 characters'
+                                            if (trimmed.length > 50)
+                                                return 'Full name cannot exceed 50 characters'
+                                            if (!/^[A-Za-z\s]+$/.test(trimmed))
+                                                return 'Name should contain only letters'
                                             return true
                                         }
                                     })}
                                 />
-                                <p className="error-message">{errors.fullName?.message}</p>
+                                <p className="error-message">
+                                    {errors.fullName?.message}
+                                </p>
                             </div>
 
                             <div className="edit-form-field">
@@ -161,7 +180,13 @@ function EditAddressPage() {
                                     onKeyDown={(e) => {
                                         if (
                                             !/[0-9]/.test(e.key) &&
-                                            !['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight'].includes(e.key)
+                                            ![
+                                                'Backspace',
+                                                'Delete',
+                                                'Tab',
+                                                'ArrowLeft',
+                                                'ArrowRight'
+                                            ].includes(e.key)
                                         ) {
                                             e.preventDefault()
                                         }
@@ -169,7 +194,7 @@ function EditAddressPage() {
                                     placeholder="Enter 10-digit phone number"
                                     {...register('phone', {
                                         required: 'Phone number is required',
-                                        validate: value => {
+                                        validate: (value) => {
                                             const trimmed = value.trim()
                                             if (!/^[6-9]\d{9}$/.test(trimmed)) {
                                                 return 'Enter a valid 10-digit Indian phone number (starting with 6-9)'
@@ -178,7 +203,9 @@ function EditAddressPage() {
                                         }
                                     })}
                                 />
-                                <p className="error-message">{errors.phone?.message}</p>
+                                <p className="error-message">
+                                    {errors.phone?.message}
+                                </p>
                             </div>
 
                             <div className="edit-form-field">
@@ -189,16 +216,21 @@ function EditAddressPage() {
                                     placeholder="Enter street address"
                                     {...register('addressLine', {
                                         required: 'Address is required',
-                                        validate: value => {
+                                        validate: (value) => {
                                             const trimmed = value.trim()
-                                            if (!trimmed) return 'Address is required'
-                                            if (trimmed.length < 5) return 'Address must be at least 5 characters'
-                                            if (trimmed.length > 100) return 'Address cannot exceed 100 characters'
+                                            if (!trimmed)
+                                                return 'Address is required'
+                                            if (trimmed.length < 5)
+                                                return 'Address must be at least 5 characters'
+                                            if (trimmed.length > 100)
+                                                return 'Address cannot exceed 100 characters'
                                             return true
                                         }
                                     })}
                                 />
-                                <p className="error-message">{errors.addressLine?.message}</p>
+                                <p className="error-message">
+                                    {errors.addressLine?.message}
+                                </p>
                             </div>
 
                             <div className="address-form-grid">
@@ -210,16 +242,25 @@ function EditAddressPage() {
                                         placeholder="Enter city"
                                         {...register('city', {
                                             required: 'City is required',
-                                            validate: value => {
+                                            validate: (value) => {
                                                 const trimmed = value.trim()
-                                                if (!trimmed) return 'City is required'
-                                                if (trimmed.length < 2) return 'City must be at least 2 characters'
-                                                if (!/^[A-Za-z\s]+$/.test(trimmed)) return 'City should contain only letters'
+                                                if (!trimmed)
+                                                    return 'City is required'
+                                                if (trimmed.length < 2)
+                                                    return 'City must be at least 2 characters'
+                                                if (
+                                                    !/^[A-Za-z\s]+$/.test(
+                                                        trimmed
+                                                    )
+                                                )
+                                                    return 'City should contain only letters'
                                                 return true
                                             }
                                         })}
                                     />
-                                    <p className="error-message">{errors.city?.message}</p>
+                                    <p className="error-message">
+                                        {errors.city?.message}
+                                    </p>
                                 </div>
 
                                 <div className="edit-form-field">
@@ -230,16 +271,25 @@ function EditAddressPage() {
                                         placeholder="Enter state"
                                         {...register('state', {
                                             required: 'State is required',
-                                            validate: value => {
+                                            validate: (value) => {
                                                 const trimmed = value.trim()
-                                                if (!trimmed) return 'State is required'
-                                                if (trimmed.length < 2) return 'State must be at least 2 characters'
-                                                if (!/^[A-Za-z\s]+$/.test(trimmed)) return 'State should contain only letters'
+                                                if (!trimmed)
+                                                    return 'State is required'
+                                                if (trimmed.length < 2)
+                                                    return 'State must be at least 2 characters'
+                                                if (
+                                                    !/^[A-Za-z\s]+$/.test(
+                                                        trimmed
+                                                    )
+                                                )
+                                                    return 'State should contain only letters'
                                                 return true
                                             }
                                         })}
                                     />
-                                    <p className="error-message">{errors.state?.message}</p>
+                                    <p className="error-message">
+                                        {errors.state?.message}
+                                    </p>
                                 </div>
                             </div>
 
@@ -252,7 +302,13 @@ function EditAddressPage() {
                                     onKeyDown={(e) => {
                                         if (
                                             !/[0-9]/.test(e.key) &&
-                                            !['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight'].includes(e.key)
+                                            ![
+                                                'Backspace',
+                                                'Delete',
+                                                'Tab',
+                                                'ArrowLeft',
+                                                'ArrowRight'
+                                            ].includes(e.key)
                                         ) {
                                             e.preventDefault()
                                         }
@@ -260,23 +316,36 @@ function EditAddressPage() {
                                     {...register('pincode', {
                                         required: 'Pincode is required',
                                         onChange: handlePincodeChange,
-                                        validate: value => {
+                                        validate: (value) => {
                                             const trimmed = value.trim()
-                                            if (!/^[1-9][0-9]{5}$/.test(trimmed)) {
+                                            if (
+                                                !/^[1-9][0-9]{5}$/.test(trimmed)
+                                            ) {
                                                 return 'Enter a valid 6-digit Indian pincode'
                                             }
                                             return true
                                         }
                                     })}
                                 />
-                                <p className="error-message">{errors.pincode?.message}</p>
+                                <p className="error-message">
+                                    {errors.pincode?.message}
+                                </p>
                             </div>
 
                             <div className="edit-form-actions">
-                                <button type="submit" className="profile-save-btn" disabled={isSaving}>
-                                    {isSaving ? 'UPDATING...' : 'UPDATE ADDRESS →'}
+                                <button
+                                    type="submit"
+                                    className="profile-save-btn"
+                                    disabled={isSaving}
+                                >
+                                    {isSaving
+                                        ? 'UPDATING...'
+                                        : 'UPDATE ADDRESS →'}
                                 </button>
-                                <Link to="/addresses" className="profile-cancel-btn">
+                                <Link
+                                    to="/addresses"
+                                    className="profile-cancel-btn"
+                                >
                                     Cancel
                                 </Link>
                             </div>

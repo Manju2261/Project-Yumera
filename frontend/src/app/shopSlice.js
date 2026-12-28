@@ -1,7 +1,7 @@
-import { createSlice } from "@reduxjs/toolkit"
+import { createSlice } from '@reduxjs/toolkit'
 
 const shopSlice = createSlice({
-    name: "shop",
+    name: 'shop',
     initialState: {
         cartCount: 0,
         wishlistCount: 0

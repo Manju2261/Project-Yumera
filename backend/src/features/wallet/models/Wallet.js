@@ -1,4 +1,4 @@
-import mongoose from "mongoose"
+import mongoose from "mongoose";
 
 const walletTransactionSchema = new mongoose.Schema(
     {
@@ -23,7 +23,7 @@ const walletTransactionSchema = new mongoose.Schema(
         },
     },
     { timestamps: true }
-)
+);
 
 const walletSchema = new mongoose.Schema(
     {
@@ -44,8 +44,8 @@ const walletSchema = new mongoose.Schema(
         },
     },
     { timestamps: true }
-)
+);
 
-const Wallet = mongoose.model("Wallet", walletSchema)
+const Wallet = mongoose.model("Wallet", walletSchema);
 
-export default Wallet
+export default Wallet;

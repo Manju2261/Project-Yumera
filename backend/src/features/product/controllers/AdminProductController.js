@@ -17,7 +17,8 @@ const createProductController = async (req, res) => {
         if (!name || !subcategoryId || !description || !price) {
             return res.status(HttpStatus.BAD_REQUEST).json({
                 success: false,
-                message: "Name, subcategory, description and price are required",
+                message:
+                    "Name, subcategory, description and price are required",
             });
         }
 
@@ -41,7 +42,11 @@ const createProductController = async (req, res) => {
 const updateProductController = async (req, res) => {
     try {
         const { productId } = req.params;
-        const result = await updateProductService(productId, req.body, req.files || []);
+        const result = await updateProductService(
+            productId,
+            req.body,
+            req.files || []
+        );
 
         return res.status(HttpStatus.OK).json({
             success: true,
@@ -49,9 +54,10 @@ const updateProductController = async (req, res) => {
             ...result,
         });
     } catch (error) {
-        const status = error.message === "Product not found"
-            ? HttpStatus.NOT_FOUND
-            : HttpStatus.BAD_REQUEST;
+        const status =
+            error.message === "Product not found"
+                ? HttpStatus.NOT_FOUND
+                : HttpStatus.BAD_REQUEST;
 
         return res.status(status).json({
             success: false,
@@ -71,9 +77,10 @@ const softDeleteProductController = async (req, res) => {
             product,
         });
     } catch (error) {
-        const status = error.message === "Product not found"
-            ? HttpStatus.NOT_FOUND
-            : HttpStatus.INTERNAL_SERVER_ERROR;
+        const status =
+            error.message === "Product not found"
+                ? HttpStatus.NOT_FOUND
+                : HttpStatus.INTERNAL_SERVER_ERROR;
 
         return res.status(status).json({
             success: false,
@@ -93,7 +100,13 @@ const adminGetAllProductsController = async (req, res) => {
         const categoryId = (req.query.categoryId || "").trim();
         const status = (req.query.status || "").trim();
 
-        const result = await adminGetAllProductsService(page, limit, search, categoryId, status);
+        const result = await adminGetAllProductsService(
+            page,
+            limit,
+            search,
+            categoryId,
+            status
+        );
         return res.status(HttpStatus.OK).json({
             success: true,
             message: SuccessMessage.DATA_FETCHED,
@@ -114,10 +127,3 @@ export {
     softDeleteProductController,
     adminGetAllProductsController,
 };
-
-
-
-
-
-
-

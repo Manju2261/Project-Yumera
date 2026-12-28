@@ -1,10 +1,10 @@
-import { useState, useEffect, useCallback } from "react"
-import { useNavigate } from "react-router-dom"
-import api from "../../../services/api"
-import AdminLayout from "../../../layouts/AdminLayout"
-import ConfirmationModal from "../../../components/common/ConfirmationModal"
-import DebouncedSearch from "../../../components/common/DebouncedSearch"
-import "./AdminProductsPage.css"
+import { useState, useEffect, useCallback } from 'react'
+import { useNavigate } from 'react-router-dom'
+import api from '../../../services/api'
+import AdminLayout from '../../../layouts/AdminLayout'
+import ConfirmationModal from '../../../components/common/ConfirmationModal'
+import DebouncedSearch from '../../../components/common/DebouncedSearch'
+import './AdminProductsPage.css'
 
 function AdminProductsPage() {
     const navigate = useNavigate()
@@ -12,13 +12,13 @@ function AdminProductsPage() {
     // Product List & Status
     const [products, setProducts] = useState([])
     const [isLoading, setIsLoading] = useState(true)
-    const [serverError, setServerError] = useState("")
+    const [serverError, setServerError] = useState('')
 
     // Search, Filter & Pagination
-    const [searchTerm, setSearchTerm] = useState("")
+    const [searchTerm, setSearchTerm] = useState('')
     const [allCategories, setAllCategories] = useState([])
-    const [selectedCategoryId, setSelectedCategoryId] = useState("")
-    const [selectedStatus, setSelectedStatus] = useState("")
+    const [selectedCategoryId, setSelectedCategoryId] = useState('')
+    const [selectedStatus, setSelectedStatus] = useState('')
     const [currentPage, setCurrentPage] = useState(1)
     const [pagination, setPagination] = useState({
         currentPage: 1,
@@ -35,16 +35,18 @@ function AdminProductsPage() {
     const [selectedVariants, setSelectedVariants] = useState({})
     const [stockInputs, setStockInputs] = useState({})
     const [updatingVariantId, setUpdatingVariantId] = useState(null)
-    const [stockSuccessMsg, setStockSuccessMsg] = useState("")
+    const [stockSuccessMsg, setStockSuccessMsg] = useState('')
 
     // Load Categories for Filter
     useEffect(() => {
         const loadCategories = async () => {
             try {
-                const res = await api.get("/admin/categories", { params: { page: 1, limit: 50 } })
+                const res = await api.get('/admin/categories', {
+                    params: { page: 1, limit: 50 }
+                })
                 setAllCategories(res.data.categories || [])
             } catch (error) {
-                console.error("Failed to load categories:", error)
+                console.error('Failed to load categories:', error)
             }
         }
         loadCategories()
@@ -56,34 +58,51 @@ function AdminProductsPage() {
         const loadProducts = async () => {
             try {
                 setIsLoading(true)
-                const params = { page: currentPage, limit: 5, search: searchTerm }
+                const params = {
+                    page: currentPage,
+                    limit: 5,
+                    search: searchTerm
+                }
                 if (selectedCategoryId) params.categoryId = selectedCategoryId
                 if (selectedStatus) params.status = selectedStatus
 
-                const response = await api.get("/admin/products", { params })
+                const response = await api.get('/admin/products', { params })
                 const loadedProducts = response.data.products || []
                 setProducts(loadedProducts)
 
                 const initialStockInputs = {}
                 loadedProducts.forEach((productItem) => {
-                    ; (productItem.variants || []).forEach((variant) => {
+                    ;(productItem.variants || []).forEach((variant) => {
                         initialStockInputs[variant._id] = variant.stock
                     })
                 })
                 setStockInputs(initialStockInputs)
 
                 setPagination(
-                    response.data.pagination || { currentPage: 1, totalPages: 1, totalProducts: 0, limit: 5 }
+                    response.data.pagination || {
+                        currentPage: 1,
+                        totalPages: 1,
+                        totalProducts: 0,
+                        limit: 5
+                    }
                 )
-                setServerError("")
+                setServerError('')
             } catch (error) {
-                setServerError(error.response?.data?.message || "Failed to load products.")
+                setServerError(
+                    error.response?.data?.message || 'Failed to load products.'
+                )
             } finally {
                 setIsLoading(false)
             }
         }
         loadProducts()
-    }, [currentPage, searchTerm, selectedCategoryId, selectedStatus, reloadCount])
+    }, [
+        currentPage,
+        searchTerm,
+        selectedCategoryId,
+        selectedStatus,
+        reloadCount
+    ])
 
     // -------------------------------------------------------------------------------
     // SEARCH HANDLER
@@ -94,7 +113,7 @@ function AdminProductsPage() {
     }, [])
 
     // ---------------------------------------------------------------------------------
-    // DELETE / RESTORE PRODUCT 
+    // DELETE / RESTORE PRODUCT
 
     const confirmToggleProductStatus = async () => {
         if (!confirmProduct) return
@@ -102,12 +121,17 @@ function AdminProductsPage() {
             if (confirmProduct.isActive) {
                 await api.patch(`/admin/products/${confirmProduct._id}/delete`)
             } else {
-                await api.patch(`/admin/products/${confirmProduct._id}`, { isActive: true })
+                await api.patch(`/admin/products/${confirmProduct._id}`, {
+                    isActive: true
+                })
             }
             setConfirmProduct(null)
             setReloadCount((previousCount) => previousCount + 1)
         } catch (error) {
-            setServerError(error.response?.data?.message || "Failed to update product status.")
+            setServerError(
+                error.response?.data?.message ||
+                    'Failed to update product status.'
+            )
             setConfirmProduct(null)
         }
     }
@@ -118,42 +142,46 @@ function AdminProductsPage() {
     const handleStockInputChange = (variantId, value) => {
         setStockInputs((prev) => ({
             ...prev,
-            [variantId]: value,
+            [variantId]: value
         }))
     }
 
     const handleUpdateVariantStock = async (variantId) => {
         const newStock = Number(stockInputs[variantId])
         if (!Number.isInteger(newStock) || newStock < 0) {
-            setServerError("Stock must be a whole number (0 or greater).")
+            setServerError('Stock must be a whole number (0 or greater).')
             return
         }
 
         setUpdatingVariantId(variantId)
-        setServerError("")
-        setStockSuccessMsg("")
+        setServerError('')
+        setStockSuccessMsg('')
         try {
-            await api.patch(`/admin/inventory/${variantId}`, { stock: newStock })
-            setStockSuccessMsg("Stock updated successfully.")
+            await api.patch(`/admin/inventory/${variantId}`, {
+                stock: newStock
+            })
+            setStockSuccessMsg('Stock updated successfully.')
             setReloadCount((previousCount) => previousCount + 1)
         } catch (error) {
-            setServerError(error.response?.data?.message || "Failed to update stock.")
+            setServerError(
+                error.response?.data?.message || 'Failed to update stock.'
+            )
         } finally {
             setUpdatingVariantId(null)
         }
     }
 
     const getStockStatus = (stock) => {
-        if (stock === 0) return { label: "Out of Stock", className: "out" }
-        if (stock <= 5) return { label: "Low Stock", className: "low" }
-        return { label: "In Stock", className: "in" }
+        if (stock === 0) return { label: 'Out of Stock', className: 'out' }
+        if (stock <= 5) return { label: 'Low Stock', className: 'low' }
+        return { label: 'In Stock', className: 'in' }
     }
 
     // ------------------------------------------------------------------
-    // OFFER % 
+    // OFFER %
 
     const getOfferPercent = (price, discountPrice) => {
-        if (!discountPrice || discountPrice >= price) return "-"
+        if (!discountPrice || discountPrice >= price) return '-'
         return `${Math.round(((price - discountPrice) / price) * 100)}%`
     }
 
@@ -208,14 +236,18 @@ function AdminProductsPage() {
                     <button
                         type="button"
                         className="category-add-btn"
-                        onClick={() => navigate("/admin/products/add")}
+                        onClick={() => navigate('/admin/products/add')}
                     >
                         + ADD PRODUCT
                     </button>
                 </div>
 
-                {serverError && <p className="admin-error-banner">{serverError}</p>}
-                {stockSuccessMsg && <p className="admin-success-banner">{stockSuccessMsg}</p>}
+                {serverError && (
+                    <p className="admin-error-banner">{serverError}</p>
+                )}
+                {stockSuccessMsg && (
+                    <p className="admin-success-banner">{stockSuccessMsg}</p>
+                )}
 
                 {/* Product Table */}
                 <div className="admin-table-card">
@@ -240,9 +272,15 @@ function AdminProductsPage() {
                             <tbody>
                                 {products.map((product) => {
                                     const variants = product.variants || []
-                                    const activeVariantId = selectedVariants[product._id] || variants[0]?._id
+                                    const activeVariantId =
+                                        selectedVariants[product._id] ||
+                                        variants[0]?._id
                                     const activeVariant =
-                                        variants.find((v) => v._id === activeVariantId) || variants[0] || null
+                                        variants.find(
+                                            (v) => v._id === activeVariantId
+                                        ) ||
+                                        variants[0] ||
+                                        null
 
                                     const displayPrice = activeVariant
                                         ? activeVariant.price
@@ -250,28 +288,44 @@ function AdminProductsPage() {
                                     const originalPrice = activeVariant
                                         ? activeVariant.originalPrice
                                         : product.price
-                                    const displayStock = activeVariant ? activeVariant.stock : product.stock
-                                    const stockInfo = getStockStatus(displayStock)
+                                    const displayStock = activeVariant
+                                        ? activeVariant.stock
+                                        : product.stock
+                                    const stockInfo =
+                                        getStockStatus(displayStock)
 
                                     return (
                                         <tr key={product._id}>
                                             <td>
                                                 <div className="product-cell">
                                                     <img
-                                                        src={product.signedImageUrl || "https://via.placeholder.com/42"}
+                                                        src={
+                                                            product.signedImageUrl ||
+                                                            'https://via.placeholder.com/42'
+                                                        }
                                                         alt={product.name}
                                                         className="product-thumb"
                                                     />
                                                     <div>
-                                                        <span>{product.name}</span>
+                                                        <span>
+                                                            {product.name}
+                                                        </span>
                                                         <small className="product-id-sub">
-                                                            ID: {product._id.slice(-6).toUpperCase()}
+                                                            ID:{' '}
+                                                            {product._id
+                                                                .slice(-6)
+                                                                .toUpperCase()}
                                                         </small>
                                                     </div>
                                                 </div>
                                             </td>
                                             <td>
-                                                {product.subcategoryId?.categoryId?.name || "-"} / {product.subcategoryId?.name || "-"}
+                                                {product.subcategoryId
+                                                    ?.categoryId?.name ||
+                                                    '-'}{' '}
+                                                /{' '}
+                                                {product.subcategoryId?.name ||
+                                                    '-'}
                                             </td>
                                             <td>
                                                 {variants.length === 0 ? (
@@ -279,50 +333,93 @@ function AdminProductsPage() {
                                                 ) : (
                                                     <select
                                                         className="variant-select"
-                                                        value={activeVariant?._id || ""}
+                                                        value={
+                                                            activeVariant?._id ||
+                                                            ''
+                                                        }
                                                         onChange={(e) =>
-                                                            setSelectedVariants((prev) => ({
-                                                                ...prev,
-                                                                [product._id]: e.target.value,
-                                                            }))
+                                                            setSelectedVariants(
+                                                                (prev) => ({
+                                                                    ...prev,
+                                                                    [product._id]:
+                                                                        e.target
+                                                                            .value
+                                                                })
+                                                            )
                                                         }
                                                     >
-                                                        {variants.map((variant) => (
-                                                            <option key={variant._id} value={variant._id}>
-                                                                {variant.size}
-                                                            </option>
-                                                        ))}
+                                                        {variants.map(
+                                                            (variant) => (
+                                                                <option
+                                                                    key={
+                                                                        variant._id
+                                                                    }
+                                                                    value={
+                                                                        variant._id
+                                                                    }
+                                                                >
+                                                                    {
+                                                                        variant.size
+                                                                    }
+                                                                </option>
+                                                            )
+                                                        )}
                                                     </select>
                                                 )}
                                             </td>
                                             <td>₹{displayPrice}</td>
                                             <td>
                                                 <span className="offer-badge">
-                                                    {getOfferPercent(originalPrice, displayPrice)}
+                                                    {getOfferPercent(
+                                                        originalPrice,
+                                                        displayPrice
+                                                    )}
                                                 </span>
                                             </td>
                                             <td>
                                                 {activeVariant ? (
                                                     <div className="variant-stock-row">
-                                                        <span className={`variant-stock-pill ${stockInfo.className}`}>
+                                                        <span
+                                                            className={`variant-stock-pill ${stockInfo.className}`}
+                                                        >
                                                             {stockInfo.label}
                                                         </span>
                                                         <input
                                                             type="number"
                                                             min="0"
                                                             className="variant-stock-input"
-                                                            value={stockInputs[activeVariant._id] ?? activeVariant.stock}
+                                                            value={
+                                                                stockInputs[
+                                                                    activeVariant
+                                                                        ._id
+                                                                ] ??
+                                                                activeVariant.stock
+                                                            }
                                                             onChange={(e) =>
-                                                                handleStockInputChange(activeVariant._id, e.target.value)
+                                                                handleStockInputChange(
+                                                                    activeVariant._id,
+                                                                    e.target
+                                                                        .value
+                                                                )
                                                             }
                                                         />
                                                         <button
                                                             type="button"
                                                             className="variant-update-btn"
-                                                            disabled={updatingVariantId === activeVariant._id}
-                                                            onClick={() => handleUpdateVariantStock(activeVariant._id)}
+                                                            disabled={
+                                                                updatingVariantId ===
+                                                                activeVariant._id
+                                                            }
+                                                            onClick={() =>
+                                                                handleUpdateVariantStock(
+                                                                    activeVariant._id
+                                                                )
+                                                            }
                                                         >
-                                                            {updatingVariantId === activeVariant._id ? "..." : "Update"}
+                                                            {updatingVariantId ===
+                                                            activeVariant._id
+                                                                ? '...'
+                                                                : 'Update'}
                                                         </button>
                                                     </div>
                                                 ) : (
@@ -330,8 +427,12 @@ function AdminProductsPage() {
                                                 )}
                                             </td>
                                             <td>
-                                                <span className={`status-badge ${product.isActive ? "active" : "blocked"}`}>
-                                                    {product.isActive ? "Active" : "Deleted"}
+                                                <span
+                                                    className={`status-badge ${product.isActive ? 'active' : 'blocked'}`}
+                                                >
+                                                    {product.isActive
+                                                        ? 'Active'
+                                                        : 'Deleted'}
                                                 </span>
                                             </td>
                                             <td>
@@ -340,19 +441,34 @@ function AdminProductsPage() {
                                                         type="button"
                                                         className="edit-btn"
                                                         onClick={() =>
-                                                            navigate(`/admin/products/edit/${product._id}`, {
-                                                                state: { product }
-                                                            })
+                                                            navigate(
+                                                                `/admin/products/edit/${product._id}`,
+                                                                {
+                                                                    state: {
+                                                                        product
+                                                                    }
+                                                                }
+                                                            )
                                                         }
                                                     >
                                                         Edit
                                                     </button>
                                                     <button
                                                         type="button"
-                                                        className={product.isActive ? "block-btn" : "unblock-btn"}
-                                                        onClick={() => setConfirmProduct(product)}
+                                                        className={
+                                                            product.isActive
+                                                                ? 'block-btn'
+                                                                : 'unblock-btn'
+                                                        }
+                                                        onClick={() =>
+                                                            setConfirmProduct(
+                                                                product
+                                                            )
+                                                        }
                                                     >
-                                                        {product.isActive ? "Delete" : "Restore"}
+                                                        {product.isActive
+                                                            ? 'Delete'
+                                                            : 'Restore'}
                                                     </button>
                                                 </div>
                                             </td>
@@ -368,20 +484,30 @@ function AdminProductsPage() {
                 {pagination.totalPages > 1 && (
                     <div className="admin-pagination">
                         <span>
-                            Page {pagination.currentPage} of {pagination.totalPages} ({pagination.totalProducts} products)
+                            Page {pagination.currentPage} of{' '}
+                            {pagination.totalPages} ({pagination.totalProducts}{' '}
+                            products)
                         </span>
                         <div className="pagination-controls">
                             <button
                                 type="button"
                                 disabled={currentPage <= 1}
-                                onClick={() => setCurrentPage((previousPage) => previousPage - 1)}
+                                onClick={() =>
+                                    setCurrentPage(
+                                        (previousPage) => previousPage - 1
+                                    )
+                                }
                             >
                                 Previous
                             </button>
                             <button
                                 type="button"
                                 disabled={currentPage >= pagination.totalPages}
-                                onClick={() => setCurrentPage((previousPage) => previousPage + 1)}
+                                onClick={() =>
+                                    setCurrentPage(
+                                        (previousPage) => previousPage + 1
+                                    )
+                                }
                             >
                                 Next
                             </button>
@@ -392,8 +518,12 @@ function AdminProductsPage() {
                 {/* Delete / Restore Modal */}
                 {confirmProduct && (
                     <ConfirmationModal
-                        title={confirmProduct.isActive ? "Soft Delete Product" : "Restore Product"}
-                        message={`Are you sure you want to ${confirmProduct.isActive ? "soft delete" : "restore"} "${confirmProduct.name}"?`}
+                        title={
+                            confirmProduct.isActive
+                                ? 'Soft Delete Product'
+                                : 'Restore Product'
+                        }
+                        message={`Are you sure you want to ${confirmProduct.isActive ? 'soft delete' : 'restore'} "${confirmProduct.name}"?`}
                         onConfirm={confirmToggleProductStatus}
                         onCancel={() => setConfirmProduct(null)}
                     />

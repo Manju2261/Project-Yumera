@@ -2,8 +2,8 @@
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    background-color: #FAF8F4;
-    color: #102A43;
+    background-color: #faf8f4;
+    color: #102a43;
     font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
@@ -26,7 +26,7 @@
 .cw-back-btn {
     background: transparent;
     border: none;
-    color: #102A43;
+    color: #102a43;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
@@ -39,7 +39,7 @@
 }
 
 .cw-back-link {
-    color: #102A43;
+    color: #102a43;
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
@@ -71,7 +71,7 @@
 }
 
 .cw-alert {
-    background: #FED7D7;
+    background: #fed7d7;
     color: #822727;
     padding: 12px 16px;
     border-radius: 6px;
@@ -80,7 +80,7 @@
 }
 
 .cw-empty {
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid rgba(16, 42, 67, 0.1);
     border-radius: 10px;
     padding: 60px 20px;
@@ -95,8 +95,8 @@
 .cw-primary-btn {
     display: inline-block;
     padding: 12px 22px;
-    background: #102A43;
-    color: #FAF8F4;
+    background: #102a43;
+    color: #faf8f4;
     border: none;
     border-radius: 6px;
     font-size: 12px;
@@ -118,7 +118,7 @@
 .cw-outline-btn {
     padding: 10px 16px;
     background: transparent;
-    color: #102A43;
+    color: #102a43;
     border: 1px solid rgba(16, 42, 67, 0.25);
     border-radius: 6px;
     font-size: 12px;
@@ -134,7 +134,7 @@
 }
 
 .cw-wish-card {
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid rgba(16, 42, 67, 0.1);
     border-radius: 10px;
     overflow: hidden;
@@ -145,7 +145,7 @@
 .cw-wish-img {
     position: relative;
     aspect-ratio: 1 / 1;
-    background: #DCEAF7;
+    background: #dceaf7;
 }
 
 .cw-wish-img img {
@@ -159,7 +159,7 @@
     top: 10px;
     left: 10px;
     background: #822727;
-    color: #FFFFFF;
+    color: #ffffff;
     font-size: 11px;
     padding: 4px 8px;
     border-radius: 4px;
@@ -181,7 +181,7 @@
 
 .cw-size {
     font-size: 12px;
-    color: #627D98;
+    color: #627d98;
 }
 
 .cw-price-row {
@@ -194,7 +194,7 @@
 .cw-price-row del {
     font-weight: 400;
     font-size: 13px;
-    color: #829AB1;
+    color: #829ab1;
 }
 
 .cw-wish-actions {
@@ -219,7 +219,7 @@
 }
 
 .cw-cart-item {
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid rgba(16, 42, 67, 0.1);
     border-radius: 10px;
     padding: 16px;
@@ -232,7 +232,7 @@
 .cw-checkbox {
     width: 18px;
     height: 18px;
-    accent-color: #102A43;
+    accent-color: #102a43;
     cursor: pointer;
 }
 
@@ -245,7 +245,7 @@
     height: 100px;
     border-radius: 8px;
     overflow: hidden;
-    background: #DCEAF7;
+    background: #dceaf7;
 }
 
 .cw-cart-img img {
@@ -261,7 +261,7 @@
 }
 
 .cw-item-warn {
-    color: #9B2C2C;
+    color: #9b2c2c;
     font-size: 12px;
     margin: 6px 0 0;
     font-weight: 600;
@@ -317,7 +317,7 @@
 }
 
 .cw-summary-card {
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid rgba(16, 42, 67, 0.1);
     border-radius: 10px;
     padding: 24px;
@@ -347,7 +347,7 @@
 
 .cw-checkout-warn {
     font-size: 12px;
-    color: #9B2C2C;
+    color: #9b2c2c;
     margin: 0 0 12px;
 }
 

@@ -1,8 +1,13 @@
-import { useState, useCallback } from "react"
-import Cropper from "react-easy-crop"
-import "./ImageCropModal.css"
+import { useState, useCallback } from 'react'
+import Cropper from 'react-easy-crop'
+import './ImageCropModal.css'
 
-function ImageCropModal({ imageSrc, fileName = "product.jpg", onCropComplete, onCancel }) {
+function ImageCropModal({
+    imageSrc,
+    fileName = 'product.jpg',
+    onCropComplete,
+    onCancel
+}) {
     const [crop, setCrop] = useState({ x: 0, y: 0 })
     const [zoom, setZoom] = useState(1)
     const [croppedAreaPixels, setCroppedAreaPixels] = useState(null)
@@ -19,10 +24,10 @@ function ImageCropModal({ imageSrc, fileName = "product.jpg", onCropComplete, on
         image.src = imageSrc
         image.onload = () => {
             const outputSize = 800
-            const canvas = document.createElement("canvas")
+            const canvas = document.createElement('canvas')
             canvas.width = outputSize
             canvas.height = outputSize
-            const ctx = canvas.getContext("2d")
+            const ctx = canvas.getContext('2d')
 
             ctx.drawImage(
                 image,
@@ -39,12 +44,16 @@ function ImageCropModal({ imageSrc, fileName = "product.jpg", onCropComplete, on
             canvas.toBlob(
                 (blob) => {
                     if (!blob) return
-                    const croppedFile = new File([blob], fileName.replace(/\.\w+$/, ".jpg"), {
-                        type: "image/jpeg"
-                    })
+                    const croppedFile = new File(
+                        [blob],
+                        fileName.replace(/\.\w+$/, '.jpg'),
+                        {
+                            type: 'image/jpeg'
+                        }
+                    )
                     onCropComplete(croppedFile)
                 },
-                "image/jpeg",
+                'image/jpeg',
                 0.9
             )
         }
@@ -80,10 +89,18 @@ function ImageCropModal({ imageSrc, fileName = "product.jpg", onCropComplete, on
                 </div>
 
                 <div className="crop-actions">
-                    <button type="button" className="edit-btn" onClick={onCancel}>
+                    <button
+                        type="button"
+                        className="edit-btn"
+                        onClick={onCancel}
+                    >
                         Cancel
                     </button>
-                    <button type="button" className="category-add-btn" onClick={handleApplyCrop}>
+                    <button
+                        type="button"
+                        className="category-add-btn"
+                        onClick={handleApplyCrop}
+                    >
                         Crop & Save
                     </button>
                 </div>

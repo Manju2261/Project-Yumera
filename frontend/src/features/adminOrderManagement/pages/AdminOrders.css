@@ -618,7 +618,7 @@
 }
 
 .ao-timeline-item:not(:last-child)::after {
-    content: "";
+    content: '';
     position: absolute;
     top: 5px;
     left: calc(50% + 10px);

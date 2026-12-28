@@ -1,5 +1,5 @@
-import { Link } from "react-router-dom"
-import "./Footer.css"
+import { Link } from 'react-router-dom'
+import './Footer.css'
 
 function Footer() {
     return (
@@ -9,28 +9,47 @@ function Footer() {
                     <h2 className="footer-logo">YUMERA</h2>
                     <p className="footer-tagline">The Essence of You.</p>
                     <p className="footer-desc">
-                        Timeless French perfumery crafted with uncompromising attention to detail,
-                        pure natural extracts, and a signature lasting presence.
+                        Timeless French perfumery crafted with uncompromising
+                        attention to detail, pure natural extracts, and a
+                        signature lasting presence.
                     </p>
                 </div>
 
                 <div className="footer-col">
                     <h4>QUICK LINKS</h4>
                     <ul>
-                        <li><Link to="/">Home</Link></li>
-                        <li><Link to="/shop">Shop All</Link></li>
-                        <li><Link to="/men">Men</Link></li>
-                        <li><Link to="/women">Women</Link></li>
+                        <li>
+                            <Link to="/">Home</Link>
+                        </li>
+                        <li>
+                            <Link to="/shop">Shop All</Link>
+                        </li>
+                        <li>
+                            <Link to="/men">Men</Link>
+                        </li>
+                        <li>
+                            <Link to="/women">Women</Link>
+                        </li>
                     </ul>
                 </div>
 
                 <div className="footer-col">
                     <h4>CUSTOMER CARE</h4>
                     <ul>
-                        <li><Link to="/shipping-returns">Shipping &amp; Returns</Link></li>
-                        <li><Link to="/contact-us">Contact Us</Link></li>
-                        <li><Link to="/privacy-policy">Privacy Policy</Link></li>
-                        <li><Link to="/terms-of-service">Terms of Service</Link></li>
+                        <li>
+                            <Link to="/shipping-returns">
+                                Shipping &amp; Returns
+                            </Link>
+                        </li>
+                        <li>
+                            <Link to="/contact-us">Contact Us</Link>
+                        </li>
+                        <li>
+                            <Link to="/privacy-policy">Privacy Policy</Link>
+                        </li>
+                        <li>
+                            <Link to="/terms-of-service">Terms of Service</Link>
+                        </li>
                     </ul>
                 </div>
 
@@ -45,7 +64,10 @@ function Footer() {
             </div>
 
             <div className="footer-bottom">
-                <span>© {new Date().getFullYear()} YUMERA Perfumes. All Rights Reserved.</span>
+                <span>
+                    © {new Date().getFullYear()} YUMERA Perfumes. All Rights
+                    Reserved.
+                </span>
                 <span>The Essence of You.</span>
             </div>
         </footer>

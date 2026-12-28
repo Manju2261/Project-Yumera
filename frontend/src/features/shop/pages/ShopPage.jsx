@@ -1,13 +1,13 @@
-import { useEffect, useState } from "react"
-import { Link, useNavigate } from "react-router-dom"
-import { useSelector } from "react-redux"
-import api from "../../../services/api"
-import Navbar from "../../../components/common/Navbar"
-import Footer from "../../../components/common/Footer"
-import "./ShopPage.css"
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useSelector } from 'react-redux'
+import api from '../../../services/api'
+import Navbar from '../../../components/common/Navbar'
+import Footer from '../../../components/common/Footer'
+import './ShopPage.css'
 //-------------------------------------------------------------------
 
-function ShopPage({ defaultCategoryName = "" }) {
+function ShopPage({ defaultCategoryName = '' }) {
     const navigate = useNavigate()
     const { isAuthenticated } = useSelector((state) => state.auth)
 
@@ -16,22 +16,22 @@ function ShopPage({ defaultCategoryName = "" }) {
     const [loading, setLoading] = useState(true)
 
     // Search
-    const [searchInput, setSearchInput] = useState("")
-    const [search, setSearch] = useState("")
+    const [searchInput, setSearchInput] = useState('')
+    const [search, setSearch] = useState('')
 
     // Filter
     const [categories, setCategories] = useState([])
     const [subcategories, setSubcategories] = useState([])
-    const [selectedCategory, setSelectedCategory] = useState("")
-    const [selectedSubcategory, setSelectedSubcategory] = useState("")
-    const [minPrice, setMinPrice] = useState("")
-    const [maxPrice, setMaxPrice] = useState("")
-    const [debouncedMinPrice, setDebouncedMinPrice] = useState("")
-    const [debouncedMaxPrice, setDebouncedMaxPrice] = useState("")
+    const [selectedCategory, setSelectedCategory] = useState('')
+    const [selectedSubcategory, setSelectedSubcategory] = useState('')
+    const [minPrice, setMinPrice] = useState('')
+    const [maxPrice, setMaxPrice] = useState('')
+    const [debouncedMinPrice, setDebouncedMinPrice] = useState('')
+    const [debouncedMaxPrice, setDebouncedMaxPrice] = useState('')
     const [filtersReady, setFiltersReady] = useState(!defaultCategoryName)
 
     // Sorting
-    const [sort, setSort] = useState("newest")
+    const [sort, setSort] = useState('newest')
 
     // Pagination
     const [page, setPage] = useState(1)
@@ -40,19 +40,21 @@ function ShopPage({ defaultCategoryName = "" }) {
 
     // Wishlist
     const [wishlistIds, setWishlistIds] = useState([])
-    const [wishlistMessage, setWishlistMessage] = useState("")
+    const [wishlistMessage, setWishlistMessage] = useState('')
 
     //------------------------------------------------------------
-    // WISHLIST 
+    // WISHLIST
 
     useEffect(() => {
         if (!isAuthenticated) return
 
         const loadWishlist = async () => {
             try {
-                const response = await api.get("/wishlist")
+                const response = await api.get('/wishlist')
                 if (response.data.success) {
-                    const ids = (response.data.items || []).map((item) => item.productId)
+                    const ids = (response.data.items || []).map(
+                        (item) => item.productId
+                    )
                     setWishlistIds(ids)
                 }
             } catch {
@@ -64,11 +66,11 @@ function ShopPage({ defaultCategoryName = "" }) {
 
     const handleToggleWishlist = async (productId) => {
         if (!isAuthenticated) {
-            navigate("/login")
+            navigate('/login')
             return
         }
         try {
-            const { data } = await api.post("/wishlist/toggle", { productId })
+            const { data } = await api.post('/wishlist/toggle', { productId })
             if (!data.success) return
 
             setWishlistIds((previousIds) =>
@@ -76,21 +78,26 @@ function ShopPage({ defaultCategoryName = "" }) {
                     ? [...previousIds, productId]
                     : previousIds.filter((id) => id !== productId)
             )
-            setWishlistMessage(data.message || (data.added ? "Added to wishlist" : "Removed from wishlist"))
-            setTimeout(() => setWishlistMessage(""), 2500)
-            window.dispatchEvent(new Event("updateNavbarCounts"))
+            setWishlistMessage(
+                data.message ||
+                    (data.added ? 'Added to wishlist' : 'Removed from wishlist')
+            )
+            setTimeout(() => setWishlistMessage(''), 2500)
+            window.dispatchEvent(new Event('updateNavbarCounts'))
         } catch (error) {
-            setWishlistMessage(error.response?.data?.message || "Could not update wishlist")
-            setTimeout(() => setWishlistMessage(""), 2500)
+            setWishlistMessage(
+                error.response?.data?.message || 'Could not update wishlist'
+            )
+            setTimeout(() => setWishlistMessage(''), 2500)
         }
     }
     //--------------------------------------------------------------------------
-    //  FILTER (Categories & Subcategories) 
+    //  FILTER (Categories & Subcategories)
 
     useEffect(() => {
         const fetchFilters = async () => {
             try {
-                const response = await api.get("/products/filters")
+                const response = await api.get('/products/filters')
                 const fetchedCategories = response.data.categories || []
                 setCategories(fetchedCategories)
                 setSubcategories(response.data.subcategories || [])
@@ -98,20 +105,26 @@ function ShopPage({ defaultCategoryName = "" }) {
                 if (defaultCategoryName) {
                     const matchedCategory =
                         fetchedCategories.find(
-                            (category) => category.name.toLowerCase() === defaultCategoryName.toLowerCase()
+                            (category) =>
+                                category.name.toLowerCase() ===
+                                defaultCategoryName.toLowerCase()
                         ) ||
-                        fetchedCategories.find(
-                            (category) => category.name.toLowerCase().includes(defaultCategoryName.toLowerCase())
+                        fetchedCategories.find((category) =>
+                            category.name
+                                .toLowerCase()
+                                .includes(defaultCategoryName.toLowerCase())
                         )
-                    setSelectedCategory(matchedCategory ? matchedCategory._id : "")
+                    setSelectedCategory(
+                        matchedCategory ? matchedCategory._id : ''
+                    )
                 } else {
-                    setSelectedCategory("")
+                    setSelectedCategory('')
                 }
 
-                setSelectedSubcategory("")
+                setSelectedSubcategory('')
                 setPage(1)
             } catch (error) {
-                console.error("Failed to fetch filters:", error)
+                console.error('Failed to fetch filters:', error)
             } finally {
                 setFiltersReady(true)
             }
@@ -120,17 +133,22 @@ function ShopPage({ defaultCategoryName = "" }) {
     }, [defaultCategoryName])
 
     const filteredSubcategories = selectedCategory
-        ? subcategories.filter((subcategory) => subcategory.categoryId === selectedCategory)
+        ? subcategories.filter(
+              (subcategory) => subcategory.categoryId === selectedCategory
+          )
         : subcategories
 
     const priceRangeError =
-        minPrice !== "" && maxPrice !== "" && Number(minPrice) >= Number(maxPrice)
-            ? "Min price cannot exceed Max price"
-            : ""
+        minPrice !== '' &&
+        maxPrice !== '' &&
+        Number(minPrice) >= Number(maxPrice)
+            ? 'Min price cannot exceed Max price'
+            : ''
 
     useEffect(() => {
         if (priceRangeError) return
-        if (minPrice === debouncedMinPrice && maxPrice === debouncedMaxPrice) return
+        if (minPrice === debouncedMinPrice && maxPrice === debouncedMaxPrice)
+            return
 
         const timer = setTimeout(() => {
             setDebouncedMinPrice(minPrice)
@@ -139,15 +157,21 @@ function ShopPage({ defaultCategoryName = "" }) {
         }, 800)
 
         return () => clearTimeout(timer)
-    }, [minPrice, maxPrice, debouncedMinPrice, debouncedMaxPrice, priceRangeError])
+    }, [
+        minPrice,
+        maxPrice,
+        debouncedMinPrice,
+        debouncedMaxPrice,
+        priceRangeError
+    ])
     //-------------------------------------------------------------------------------------
     // PRODUCTS (Search, Filter, Sorting, Pagination)
 
     useEffect(() => {
         if (!filtersReady) return
         if (
-            debouncedMinPrice !== "" &&
-            debouncedMaxPrice !== "" &&
+            debouncedMinPrice !== '' &&
+            debouncedMaxPrice !== '' &&
             Number(debouncedMinPrice) >= Number(debouncedMaxPrice)
         ) {
             return
@@ -163,26 +187,38 @@ function ShopPage({ defaultCategoryName = "" }) {
                 }
                 if (search) params.search = search
                 if (selectedCategory) params.category = selectedCategory
-                if (selectedSubcategory) params.subcategory = selectedSubcategory
-                if (debouncedMinPrice !== "") params.minPrice = debouncedMinPrice
-                if (debouncedMaxPrice !== "") params.maxPrice = debouncedMaxPrice
+                if (selectedSubcategory)
+                    params.subcategory = selectedSubcategory
+                if (debouncedMinPrice !== '')
+                    params.minPrice = debouncedMinPrice
+                if (debouncedMaxPrice !== '')
+                    params.maxPrice = debouncedMaxPrice
 
-                const response = await api.get("/products", { params })
+                const response = await api.get('/products', { params })
                 setProducts(response.data.products || [])
                 setTotalPages(response.data.totalPages || 1)
                 setTotal(response.data.total || 0)
             } catch (error) {
-                console.error("Failed to fetch products:", error)
+                console.error('Failed to fetch products:', error)
                 setProducts([])
             } finally {
                 setLoading(false)
             }
         }
         fetchProducts()
-    }, [filtersReady, search, selectedCategory, selectedSubcategory, debouncedMinPrice, debouncedMaxPrice, sort, page])
+    }, [
+        filtersReady,
+        search,
+        selectedCategory,
+        selectedSubcategory,
+        debouncedMinPrice,
+        debouncedMaxPrice,
+        sort,
+        page
+    ])
 
     //-----------------------------------------------------------------------------
-    // SEARCH 
+    // SEARCH
 
     const handleSearchSubmit = (event) => {
         event.preventDefault()
@@ -191,16 +227,16 @@ function ShopPage({ defaultCategoryName = "" }) {
     }
 
     const handleClearSearch = () => {
-        setSearchInput("")
-        setSearch("")
+        setSearchInput('')
+        setSearch('')
         setPage(1)
     }
     //------------------------------------------------------------------
-    // FILTER 
+    // FILTER
 
     const handleCategoryChange = (categoryId) => {
         setSelectedCategory(categoryId)
-        setSelectedSubcategory("")
+        setSelectedSubcategory('')
         setPage(1)
     }
 
@@ -210,30 +246,30 @@ function ShopPage({ defaultCategoryName = "" }) {
     }
 
     const blockInvalidNumberChars = (event) => {
-        if (["-", "+", "e", "E"].includes(event.key)) {
+        if (['-', '+', 'e', 'E'].includes(event.key)) {
             event.preventDefault()
         }
     }
 
     const handlePriceChange = (setterFunction, value) => {
-        if (value !== "" && Number(value) < 0) return
+        if (value !== '' && Number(value) < 0) return
         setterFunction(value)
     }
 
     const handleResetFilters = () => {
-        setSearchInput("")
-        setSearch("")
-        setSelectedCategory("")
-        setSelectedSubcategory("")
-        setMinPrice("")
-        setMaxPrice("")
-        setDebouncedMinPrice("")
-        setDebouncedMaxPrice("")
-        setSort("newest")
+        setSearchInput('')
+        setSearch('')
+        setSelectedCategory('')
+        setSelectedSubcategory('')
+        setMinPrice('')
+        setMaxPrice('')
+        setDebouncedMinPrice('')
+        setDebouncedMaxPrice('')
+        setSort('newest')
         setPage(1)
     }
     //---------------------------------------------------------------------
-    //  SORTING 
+    //  SORTING
     const handleSortChange = (newSort) => {
         setSort(newSort)
         setPage(1)
@@ -246,23 +282,27 @@ function ShopPage({ defaultCategoryName = "" }) {
             <div className="shop-breadcrumb">
                 <Link to="/">HOME</Link>
                 <span>/</span>
-                <span>{defaultCategoryName ? defaultCategoryName.toUpperCase() : "SHOP"}</span>
+                <span>
+                    {defaultCategoryName
+                        ? defaultCategoryName.toUpperCase()
+                        : 'SHOP'}
+                </span>
             </div>
 
             <section className="shop-hero-banner">
                 <h1>
-                    {defaultCategoryName === "Men"
+                    {defaultCategoryName === 'Men'
                         ? "Men's Fragrances"
-                        : defaultCategoryName === "Women"
-                            ? "Women's Fragrances"
-                            : "Our Fragrance Collection"}
+                        : defaultCategoryName === 'Women'
+                          ? "Women's Fragrances"
+                          : 'Our Fragrance Collection'}
                 </h1>
                 <p>
-                    {defaultCategoryName === "Men"
-                        ? "Distinctive scents crafted for confidence, character, and every unforgettable moment."
-                        : defaultCategoryName === "Women"
-                            ? "Timeless feminine scents crafted for grace, elegance, and every unforgettable moment."
-                            : "Discover signature luxury scents crafted for every moment."}
+                    {defaultCategoryName === 'Men'
+                        ? 'Distinctive scents crafted for confidence, character, and every unforgettable moment.'
+                        : defaultCategoryName === 'Women'
+                          ? 'Timeless feminine scents crafted for grace, elegance, and every unforgettable moment.'
+                          : 'Discover signature luxury scents crafted for every moment.'}
                 </p>
             </section>
 
@@ -271,7 +311,11 @@ function ShopPage({ defaultCategoryName = "" }) {
                 <aside className="shop-sidebar">
                     <div className="filter-header">
                         <h3>Filters</h3>
-                        <button type="button" className="clear-filters-btn" onClick={handleResetFilters}>
+                        <button
+                            type="button"
+                            className="clear-filters-btn"
+                            onClick={handleResetFilters}
+                        >
                             Clear All
                         </button>
                     </div>
@@ -280,7 +324,9 @@ function ShopPage({ defaultCategoryName = "" }) {
                         <label>Category</label>
                         <select
                             value={selectedCategory}
-                            onChange={(event) => handleCategoryChange(event.target.value)}
+                            onChange={(event) =>
+                                handleCategoryChange(event.target.value)
+                            }
                         >
                             <option value="">All Categories</option>
                             {categories.map((category) => (
@@ -295,11 +341,16 @@ function ShopPage({ defaultCategoryName = "" }) {
                         <label>Subcategory</label>
                         <select
                             value={selectedSubcategory}
-                            onChange={(event) => handleSubcategoryChange(event.target.value)}
+                            onChange={(event) =>
+                                handleSubcategoryChange(event.target.value)
+                            }
                         >
                             <option value="">All Subcategories</option>
                             {filteredSubcategories.map((subcategory) => (
-                                <option key={subcategory._id} value={subcategory._id}>
+                                <option
+                                    key={subcategory._id}
+                                    value={subcategory._id}
+                                >
                                     {subcategory.name}
                                 </option>
                             ))}
@@ -315,7 +366,12 @@ function ShopPage({ defaultCategoryName = "" }) {
                                 placeholder="Min"
                                 value={minPrice}
                                 onKeyDown={blockInvalidNumberChars}
-                                onChange={(event) => handlePriceChange(setMinPrice, event.target.value)}
+                                onChange={(event) =>
+                                    handlePriceChange(
+                                        setMinPrice,
+                                        event.target.value
+                                    )
+                                }
                             />
                             <span>-</span>
                             <input
@@ -324,10 +380,19 @@ function ShopPage({ defaultCategoryName = "" }) {
                                 placeholder="Max"
                                 value={maxPrice}
                                 onKeyDown={blockInvalidNumberChars}
-                                onChange={(event) => handlePriceChange(setMaxPrice, event.target.value)}
+                                onChange={(event) =>
+                                    handlePriceChange(
+                                        setMaxPrice,
+                                        event.target.value
+                                    )
+                                }
                             />
                         </div>
-                        {priceRangeError && <p className="price-range-error">{priceRangeError}</p>}
+                        {priceRangeError && (
+                            <p className="price-range-error">
+                                {priceRangeError}
+                            </p>
+                        )}
                     </div>
                 </aside>
 
@@ -335,12 +400,17 @@ function ShopPage({ defaultCategoryName = "" }) {
                     {/* SEARCH & SORTING TOOLBAR */}
                     <div className="shop-toolbar">
                         {/* Search */}
-                        <form className="shop-search-form" onSubmit={handleSearchSubmit}>
+                        <form
+                            className="shop-search-form"
+                            onSubmit={handleSearchSubmit}
+                        >
                             <input
                                 type="text"
                                 placeholder="Search perfumes or fragrance family..."
                                 value={searchInput}
-                                onChange={(event) => setSearchInput(event.target.value)}
+                                onChange={(event) =>
+                                    setSearchInput(event.target.value)
+                                }
                             />
                             {searchInput && (
                                 <button
@@ -362,18 +432,26 @@ function ShopPage({ defaultCategoryName = "" }) {
                             <span className="shop-count">{total} Products</span>
                             <select
                                 value={sort}
-                                onChange={(event) => handleSortChange(event.target.value)}
+                                onChange={(event) =>
+                                    handleSortChange(event.target.value)
+                                }
                             >
                                 <option value="newest">Newest</option>
-                                <option value="price_asc">Price: Low to High</option>
-                                <option value="price_desc">Price: High to Low</option>
+                                <option value="price_asc">
+                                    Price: Low to High
+                                </option>
+                                <option value="price_desc">
+                                    Price: High to Low
+                                </option>
                                 <option value="name_asc">Name: A - Z</option>
                                 <option value="name_desc">Name: Z - A</option>
                             </select>
                         </div>
                     </div>
 
-                    {wishlistMessage && <div className="shop-toast">{wishlistMessage}</div>}
+                    {wishlistMessage && (
+                        <div className="shop-toast">{wishlistMessage}</div>
+                    )}
 
                     {/* PRODUCT GRID */}
                     {loading ? (
@@ -381,41 +459,81 @@ function ShopPage({ defaultCategoryName = "" }) {
                     ) : products.length === 0 ? (
                         <div className="shop-status">
                             <p>No fragrances found matching your filters.</p>
-                            <button type="button" className="clear-filters-btn" onClick={handleResetFilters}>
+                            <button
+                                type="button"
+                                className="clear-filters-btn"
+                                onClick={handleResetFilters}
+                            >
                                 Reset Filters
                             </button>
                         </div>
                     ) : (
                         <div className="shop-grid">
                             {products.map((product) => {
-                                const hasDiscount = product.discountPrice !== null && product.discountPrice < product.price
-                                const displayPrice = hasDiscount ? product.discountPrice : product.price
-                                const isWishlisted = isAuthenticated && wishlistIds.includes(product._id)
+                                const hasDiscount =
+                                    product.discountPrice !== null &&
+                                    product.discountPrice < product.price
+                                const displayPrice = hasDiscount
+                                    ? product.discountPrice
+                                    : product.price
+                                const isWishlisted =
+                                    isAuthenticated &&
+                                    wishlistIds.includes(product._id)
 
                                 return (
-                                    <div key={product._id} className="shop-card">
+                                    <div
+                                        key={product._id}
+                                        className="shop-card"
+                                    >
                                         <div className="shop-card-img-wrap">
-                                            <Link to={`/product/${product._id}`} className="shop-card-link">
-                                                <img src={product.imageUrl} alt={product.name} />
+                                            <Link
+                                                to={`/product/${product._id}`}
+                                                className="shop-card-link"
+                                            >
+                                                <img
+                                                    src={product.imageUrl}
+                                                    alt={product.name}
+                                                />
                                             </Link>
                                             {product.stock === 0 && (
-                                                <span className="shop-badge out-of-stock">Out of Stock</span>
+                                                <span className="shop-badge out-of-stock">
+                                                    Out of Stock
+                                                </span>
                                             )}
-                                            {hasDiscount && product.stock > 0 && (
-                                                <span className="shop-badge sale">Offer</span>
-                                            )}
+                                            {hasDiscount &&
+                                                product.stock > 0 && (
+                                                    <span className="shop-badge sale">
+                                                        Offer
+                                                    </span>
+                                                )}
                                             <button
                                                 type="button"
                                                 className="shop-wishlist-btn"
-                                                onClick={() => handleToggleWishlist(product._id)}
-                                                aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+                                                onClick={() =>
+                                                    handleToggleWishlist(
+                                                        product._id
+                                                    )
+                                                }
+                                                aria-label={
+                                                    isWishlisted
+                                                        ? 'Remove from wishlist'
+                                                        : 'Add to wishlist'
+                                                }
                                             >
                                                 <svg
                                                     width="18"
                                                     height="18"
                                                     viewBox="0 0 24 24"
-                                                    fill={isWishlisted ? "#E12D39" : "none"}
-                                                    stroke={isWishlisted ? "#E12D39" : "#102A43"}
+                                                    fill={
+                                                        isWishlisted
+                                                            ? '#E12D39'
+                                                            : 'none'
+                                                    }
+                                                    stroke={
+                                                        isWishlisted
+                                                            ? '#E12D39'
+                                                            : '#102A43'
+                                                    }
                                                     strokeWidth="1.8"
                                                     strokeLinecap="round"
                                                     strokeLinejoin="round"
@@ -424,19 +542,40 @@ function ShopPage({ defaultCategoryName = "" }) {
                                                 </svg>
                                             </button>
                                         </div>
-                                        <Link to={`/product/${product._id}`} className="shop-card-link">
+                                        <Link
+                                            to={`/product/${product._id}`}
+                                            className="shop-card-link"
+                                        >
                                             <div className="shop-card-body">
                                                 <span className="shop-card-cat">
-                                                    {product.subcategoryId?.categoryId?.name} • {product.subcategoryId?.name}
+                                                    {
+                                                        product.subcategoryId
+                                                            ?.categoryId?.name
+                                                    }{' '}
+                                                    •{' '}
+                                                    {
+                                                        product.subcategoryId
+                                                            ?.name
+                                                    }
                                                 </span>
-                                                <h3 className="shop-card-title">{product.name}</h3>
+                                                <h3 className="shop-card-title">
+                                                    {product.name}
+                                                </h3>
                                                 {product.fragranceFamily && (
-                                                    <p className="shop-card-family">{product.fragranceFamily}</p>
+                                                    <p className="shop-card-family">
+                                                        {
+                                                            product.fragranceFamily
+                                                        }
+                                                    </p>
                                                 )}
                                                 <div className="shop-card-price">
-                                                    <span className="current-price">₹{displayPrice}</span>
+                                                    <span className="current-price">
+                                                        ₹{displayPrice}
+                                                    </span>
                                                     {hasDiscount && (
-                                                        <span className="original-price">₹{product.price}</span>
+                                                        <span className="original-price">
+                                                            ₹{product.price}
+                                                        </span>
                                                     )}
                                                 </div>
                                             </div>
@@ -453,15 +592,21 @@ function ShopPage({ defaultCategoryName = "" }) {
                             <button
                                 type="button"
                                 disabled={page === 1}
-                                onClick={() => setPage((previousPage) => previousPage - 1)}
+                                onClick={() =>
+                                    setPage((previousPage) => previousPage - 1)
+                                }
                             >
                                 Prev
                             </button>
-                            <span>Page {page} of {totalPages}</span>
+                            <span>
+                                Page {page} of {totalPages}
+                            </span>
                             <button
                                 type="button"
                                 disabled={page === totalPages}
-                                onClick={() => setPage((previousPage) => previousPage + 1)}
+                                onClick={() =>
+                                    setPage((previousPage) => previousPage + 1)
+                                }
                             >
                                 Next
                             </button>

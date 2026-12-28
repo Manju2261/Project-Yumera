@@ -1,20 +1,20 @@
 // Admin Login credentials.
 const adminLoginValidator = (email, password) => {
-    const errors = {}
+    const errors = {};
 
     if (!email || !email.trim()) {
-        errors.email = "Email is required"
+        errors.email = "Email is required";
     }
 
     if (!password || !password.trim()) {
-        errors.password = "Password is required"
+        errors.password = "Password is required";
     }
 
     return {
         errors,
-        isValid: Object.keys(errors).length === 0
-    }
-}
+        isValid: Object.keys(errors).length === 0,
+    };
+};
 
 //-----------------------------------------------------------
-export default adminLoginValidator
+export default adminLoginValidator;

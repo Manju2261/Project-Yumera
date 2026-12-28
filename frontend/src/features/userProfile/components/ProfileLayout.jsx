@@ -11,7 +11,9 @@ function ProfileLayout({ children, title, subtitle }) {
                     ← Back to Shop
                 </Link>
                 {title && <h1 className="profile-main-title">{title}</h1>}
-                {subtitle && <p className="profile-main-subtitle">{subtitle}</p>}
+                {subtitle && (
+                    <p className="profile-main-subtitle">{subtitle}</p>
+                )}
             </div>
 
             {/* Two-Column Master Layout */}
@@ -20,9 +22,7 @@ function ProfileLayout({ children, title, subtitle }) {
                     <ProfileSidebar />
                 </aside>
 
-                <main className="profile-layout-content">
-                    {children}
-                </main>
+                <main className="profile-layout-content">{children}</main>
             </div>
         </div>
     )

@@ -15,7 +15,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: #E5C99B;
+    color: #e5c99b;
     text-decoration: none;
     font-size: 13px;
     font-weight: 600;
@@ -30,13 +30,13 @@
 .profile-main-title {
     font-family: Georgia, serif;
     font-size: 28px;
-    color: #FAF8F4;
+    color: #faf8f4;
     margin: 0;
     font-weight: 600;
 }
 
 .profile-main-subtitle {
-    color: #E5C99B;
+    color: #e5c99b;
     font-size: 13px;
     margin: 6px 0 0;
 }

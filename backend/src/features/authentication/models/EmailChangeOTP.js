@@ -1,36 +1,36 @@
-import mongoose from "mongoose"
+import mongoose from "mongoose";
 
 const emailChangeOTPSchema = new mongoose.Schema({
     userId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",
-        required: true
+        required: true,
     },
     email: {
         type: String,
         required: true,
         unique: true,
         lowercase: true,
-        trim: true
+        trim: true,
     },
     otpHash: {
         type: String,
-        required: true
+        required: true,
     },
     expiresAt: {
         type: Date,
         required: true,
-        expires: 0
+        expires: 0,
     },
     attempts: {
         type: Number,
-        default: 0
+        default: 0,
     },
     stage: {
         type: String,
         enum: ["CURRENT_EMAIL", "NEW_EMAIL"],
-        default: "CURRENT_EMAIL"
-    }
+        default: "CURRENT_EMAIL",
+    },
 });
 
-export default mongoose.model("EmailChangeOTP", emailChangeOTPSchema)
+export default mongoose.model("EmailChangeOTP", emailChangeOTPSchema);

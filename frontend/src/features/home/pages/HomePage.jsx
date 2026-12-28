@@ -11,7 +11,8 @@ import './HomePage.css'
 
 function getProductInfo(product) {
     const firstVariant =
-        product.variants?.find((variant) => variant.isFeatured) || product.variants?.[0]
+        product.variants?.find((variant) => variant.isFeatured) ||
+        product.variants?.[0]
     const price = firstVariant?.price ?? product.discountPrice ?? product.price
     const originalPrice = firstVariant?.originalPrice ?? product.price
     const hasDiscount = originalPrice > price
@@ -20,7 +21,14 @@ function getProductInfo(product) {
         : 0
     const image = product.images?.[0] || product.imageUrl || ''
 
-    return { firstVariant, price, originalPrice, hasDiscount, discountPercent, image }
+    return {
+        firstVariant,
+        price,
+        originalPrice,
+        hasDiscount,
+        discountPercent,
+        image
+    }
 }
 
 //--------------------------------------------------------------------------------
@@ -43,7 +51,9 @@ function HomePage() {
         const fetchHomeData = async () => {
             try {
                 // 1. Trending products
-                const trendingResponse = await api.get('/products', { params: { limit: 4 } })
+                const trendingResponse = await api.get('/products', {
+                    params: { limit: 4 }
+                })
                 setTrendingProducts(trendingResponse.data.products || [])
 
                 // 2. Men & Women category images
@@ -57,10 +67,14 @@ function HomePage() {
                 )
 
                 const menResponse = menCategory
-                    ? await api.get('/products', { params: { category: menCategory._id, limit: 1 } })
+                    ? await api.get('/products', {
+                          params: { category: menCategory._id, limit: 1 }
+                      })
                     : null
                 const womenResponse = womenCategory
-                    ? await api.get('/products', { params: { category: womenCategory._id, limit: 1 } })
+                    ? await api.get('/products', {
+                          params: { category: womenCategory._id, limit: 1 }
+                      })
                     : null
 
                 const menProduct = menResponse?.data?.products?.[0]
@@ -68,13 +82,18 @@ function HomePage() {
 
                 setCategoryImages({
                     men: menProduct?.images?.[0] || menProduct?.imageUrl || '',
-                    women: womenProduct?.images?.[0] || womenProduct?.imageUrl || ''
+                    women:
+                        womenProduct?.images?.[0] ||
+                        womenProduct?.imageUrl ||
+                        ''
                 })
 
-                // 3. Wishlist 
+                // 3. Wishlist
                 if (isAuthenticated) {
                     const wishlistResponse = await api.get('/wishlist')
-                    const ids = (wishlistResponse.data.items || []).map((item) => item.productId)
+                    const ids = (wishlistResponse.data.items || []).map(
+                        (item) => item.productId
+                    )
                     setWishlistIds(ids)
                 } else {
                     setWishlistIds([])
@@ -98,15 +117,20 @@ function HomePage() {
             const { data } = await api.post('/wishlist/toggle', { productId })
             if (!data.success) return
 
-            window.dispatchEvent(new Event("updateNavbarCounts"))
+            window.dispatchEvent(new Event('updateNavbarCounts'))
             setWishlistIds((previousIds) =>
                 data.added
                     ? [...previousIds, productId]
                     : previousIds.filter((id) => id !== productId)
             )
-            showToast(data.message || (data.added ? 'Added to wishlist' : 'Removed from wishlist'))
+            showToast(
+                data.message ||
+                    (data.added ? 'Added to wishlist' : 'Removed from wishlist')
+            )
         } catch (error) {
-            showToast(error.response?.data?.message || 'Could not update wishlist')
+            showToast(
+                error.response?.data?.message || 'Could not update wishlist'
+            )
         }
     }
     //-----------------------------------------------------------------------------
@@ -118,7 +142,9 @@ function HomePage() {
         }
 
         const defaultVariant =
-            product.variants?.find((variant) => variant.isFeatured && variant.stock > 0) ||
+            product.variants?.find(
+                (variant) => variant.isFeatured && variant.stock > 0
+            ) ||
             product.variants?.find((variant) => variant.stock > 0) ||
             product.variants?.[0]
 
@@ -134,7 +160,7 @@ function HomePage() {
                 quantity: 1
             })
             if (data.success) {
-                window.dispatchEvent(new Event("updateNavbarCounts"))
+                window.dispatchEvent(new Event('updateNavbarCounts'))
                 showToast(`${product.name} added to cart`)
             }
         } catch (error) {
@@ -167,17 +193,21 @@ function HomePage() {
 
                 <div className="hero-content">
                     <div className="hero-tagline-wrapper">
-                        <span className="hero-tagline">DISCOVER YOUR SIGNATURE SCENT</span>
+                        <span className="hero-tagline">
+                            DISCOVER YOUR SIGNATURE SCENT
+                        </span>
                         <span className="hero-tagline-line"></span>
                     </div>
 
                     <h1 className="hero-heading">
-                        A Fragrance<br />
+                        A Fragrance
+                        <br />
                         That Feels Like You.
                     </h1>
 
                     <p className="hero-description">
-                        Express your individuality<br />
+                        Express your individuality
+                        <br />
                         through a scent that stays with you.
                     </p>
 
@@ -195,7 +225,9 @@ function HomePage() {
                 {/* Shop by Category */}
                 <section className="home-section home-category-section">
                     <div className="home-section-header">
-                        <span className="home-eyebrow">CURATED COLLECTIONS</span>
+                        <span className="home-eyebrow">
+                            CURATED COLLECTIONS
+                        </span>
                         <h2 className="home-section-title">Shop by Category</h2>
                     </div>
 
@@ -213,8 +245,13 @@ function HomePage() {
                             <div className="category-card-content">
                                 <span className="category-tag">FOR HIM</span>
                                 <h3>MEN</h3>
-                                <p>Woody, spicy, and bold signature scents crafted for lasting presence.</p>
-                                <span className="category-cta">Explore Collection →</span>
+                                <p>
+                                    Woody, spicy, and bold signature scents
+                                    crafted for lasting presence.
+                                </p>
+                                <span className="category-cta">
+                                    Explore Collection →
+                                </span>
                             </div>
                         </Link>
 
@@ -231,8 +268,13 @@ function HomePage() {
                             <div className="category-card-content">
                                 <span className="category-tag">FOR HER</span>
                                 <h3>WOMEN</h3>
-                                <p>Floral, radiant, and timeless fragrances designed for effortless elegance.</p>
-                                <span className="category-cta">Explore Collection →</span>
+                                <p>
+                                    Floral, radiant, and timeless fragrances
+                                    designed for effortless elegance.
+                                </p>
+                                <span className="category-cta">
+                                    Explore Collection →
+                                </span>
                             </div>
                         </Link>
                     </div>
@@ -250,7 +292,9 @@ function HomePage() {
                         </Link>
                     </div>
 
-                    {cartMessage && <div className="home-toast">{cartMessage}</div>}
+                    {cartMessage && (
+                        <div className="home-toast">{cartMessage}</div>
+                    )}
 
                     {loadingTrending ? (
                         <div className="trending-grid">
@@ -259,39 +303,79 @@ function HomePage() {
                             ))}
                         </div>
                     ) : trendingProducts.length === 0 ? (
-                        <p className="trending-empty">No fragrances available right now.</p>
+                        <p className="trending-empty">
+                            No fragrances available right now.
+                        </p>
                     ) : (
                         <div className="trending-grid">
                             {trendingProducts.map((product) => {
-                                const { firstVariant, price, originalPrice, hasDiscount, discountPercent, image } = getProductInfo(product)
-                                const isWishlisted = wishlistIds.includes(product._id)
+                                const {
+                                    firstVariant,
+                                    price,
+                                    originalPrice,
+                                    hasDiscount,
+                                    discountPercent,
+                                    image
+                                } = getProductInfo(product)
+                                const isWishlisted = wishlistIds.includes(
+                                    product._id
+                                )
 
                                 return (
-                                    <div key={product._id} className="trending-card">
+                                    <div
+                                        key={product._id}
+                                        className="trending-card"
+                                    >
                                         <div className="trending-card-media">
-                                            <Link to={`/product/${product._id}`} className="trending-image-wrap">
+                                            <Link
+                                                to={`/product/${product._id}`}
+                                                className="trending-image-wrap"
+                                            >
                                                 {hasDiscount && (
-                                                    <span className="trending-badge">{discountPercent}% OFF</span>
+                                                    <span className="trending-badge">
+                                                        {discountPercent}% OFF
+                                                    </span>
                                                 )}
                                                 {image ? (
-                                                    <img src={image} alt={product.name} />
+                                                    <img
+                                                        src={image}
+                                                        alt={product.name}
+                                                    />
                                                 ) : (
-                                                    <div className="trending-no-image">YUMERA</div>
+                                                    <div className="trending-no-image">
+                                                        YUMERA
+                                                    </div>
                                                 )}
                                             </Link>
 
                                             <button
                                                 type="button"
                                                 className={`trending-wishlist-btn ${isWishlisted ? 'active' : ''}`}
-                                                onClick={() => handleToggleWishlist(product._id)}
-                                                aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+                                                onClick={() =>
+                                                    handleToggleWishlist(
+                                                        product._id
+                                                    )
+                                                }
+                                                aria-label={
+                                                    isWishlisted
+                                                        ? 'Remove from wishlist'
+                                                        : 'Add to wishlist'
+                                                }
                                             >
                                                 <svg
                                                     width="18"
                                                     height="18"
                                                     viewBox="0 0 24 24"
-                                                    fill={isWishlisted ? '#E12D39' : 'none'}
-                                                    stroke={isWishlisted ? '#E12D39' : '#102A43'}
+                                                    fill={
+                                                        isWishlisted
+                                                            ? '#E12D39'
+                                                            : 'none'
+                                                    }
+                                                    stroke={
+                                                        isWishlisted
+                                                            ? '#E12D39'
+                                                            : '#102A43'
+                                                    }
                                                     strokeWidth="1.8"
                                                     strokeLinecap="round"
                                                     strokeLinejoin="round"
@@ -303,24 +387,42 @@ function HomePage() {
 
                                         <div className="trending-info">
                                             <span className="trending-meta">
-                                                {product.fragranceFamily || 'EAU DE PARFUM'}
-                                                {firstVariant?.size ? ` | ${firstVariant.size}` : ''}
+                                                {product.fragranceFamily ||
+                                                    'EAU DE PARFUM'}
+                                                {firstVariant?.size
+                                                    ? ` | ${firstVariant.size}`
+                                                    : ''}
                                             </span>
-                                            <Link to={`/product/${product._id}`} className="trending-name">
+                                            <Link
+                                                to={`/product/${product._id}`}
+                                                className="trending-name"
+                                            >
                                                 {product.name}
                                             </Link>
 
                                             <div className="trending-price-row">
-                                                <span className="trending-price">₹{price?.toLocaleString('en-IN')}</span>
+                                                <span className="trending-price">
+                                                    ₹
+                                                    {price?.toLocaleString(
+                                                        'en-IN'
+                                                    )}
+                                                </span>
                                                 {hasDiscount && (
-                                                    <span className="trending-mrp">₹{originalPrice?.toLocaleString('en-IN')}</span>
+                                                    <span className="trending-mrp">
+                                                        ₹
+                                                        {originalPrice?.toLocaleString(
+                                                            'en-IN'
+                                                        )}
+                                                    </span>
                                                 )}
                                             </div>
 
                                             <button
                                                 type="button"
                                                 className="trending-add-btn"
-                                                onClick={() => handleAddToCart(product)}
+                                                onClick={() =>
+                                                    handleAddToCart(product)
+                                                }
                                             >
                                                 ADD TO CART
                                             </button>
