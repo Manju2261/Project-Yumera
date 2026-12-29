@@ -96,7 +96,7 @@ function CheckoutPage() {
             } catch (error) {
                 setErrorMsg(
                     error.response?.data?.message ||
-                        'Unable to load checkout details'
+                    'Unable to load checkout details'
                 )
             } finally {
                 setLoading(false)
@@ -309,7 +309,7 @@ function CheckoutPage() {
         } catch (error) {
             setErrorMsg(
                 error.response?.data?.message ||
-                    'Failed to update default address'
+                'Failed to update default address'
             )
         }
     }
@@ -470,7 +470,7 @@ function CheckoutPage() {
             setPlacingOrder(false)
             setErrorMsg(
                 error.response?.data?.message ||
-                    'Unable to start online payment'
+                'Unable to start online payment'
             )
         }
     }
@@ -564,7 +564,7 @@ function CheckoutPage() {
                     } catch (err) {
                         setErrorMsg(
                             err.response?.data?.message ||
-                                'Wallet top-up verification failed'
+                            'Wallet top-up verification failed'
                         )
                     } finally {
                         setAddingWalletMoney(false)
@@ -618,7 +618,9 @@ function CheckoutPage() {
             const discountedSubtotal = summary.subtotal - summary.discount
             const res = await api.post('/coupons/apply', {
                 code: codeToApply,
-                orderAmount: discountedSubtotal
+                orderAmount: discountedSubtotal,
+                originalSubtotal: summary.subtotal,
+                offerDiscount: summary.discount
             })
             setAppliedCoupon(res.data.coupon)
             setCouponInput(res.data.coupon.code)
@@ -1292,7 +1294,7 @@ function CheckoutPage() {
                                                 >
                                                     {c.code} (
                                                     {c.discountType ===
-                                                    'percentage'
+                                                        'percentage'
                                                         ? `${c.discountValue}%`
                                                         : `₹${c.discountValue}`}{' '}
                                                     OFF)
@@ -1355,10 +1357,10 @@ function CheckoutPage() {
                                 {placingOrder
                                     ? 'PROCESSING...'
                                     : paymentMethod === 'RAZORPAY'
-                                      ? `PAY NOW — ₹${summary.total} →`
-                                      : paymentMethod === 'WALLET'
-                                        ? `PAY WITH WALLET — ₹${summary.total} →`
-                                        : `PLACE ORDER — ₹${summary.total} →`}
+                                        ? `PAY NOW — ₹${summary.total} →`
+                                        : paymentMethod === 'WALLET'
+                                            ? `PAY WITH WALLET — ₹${summary.total} →`
+                                            : `PLACE ORDER — ₹${summary.total} →`}
                             </button>
                         </aside>
                     </div>

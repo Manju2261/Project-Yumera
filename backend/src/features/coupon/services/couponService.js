@@ -14,8 +14,10 @@ export const calculateCouponDiscount = (coupon, orderAmount) => {
         discount = Math.round(coupon.discountValue);
     }
 
-    // Discount should never exceed orderAmount
-    if (discount > orderAmount) {
+    // Discount should never make the final payable amount 0
+    if (orderAmount > 1 && discount >= orderAmount) {
+        discount = orderAmount - 1;
+    } else if (discount > orderAmount) {
         discount = orderAmount;
     }
 

@@ -101,8 +101,8 @@ const calculateOrderSummary = async (cartItems, couponCode = "") => {
             );
             const offerPrice = bestOffer
                 ? Math.round(
-                      originalPrice * (1 - bestOffer.discountPercentage / 100)
-                  )
+                    originalPrice * (1 - bestOffer.discountPercentage / 100)
+                )
                 : baseUnitPrice;
 
             // Apply whichever gives the customer the lowest price (largest discount)
@@ -158,7 +158,17 @@ const calculateOrderSummary = async (cartItems, couponCode = "") => {
             discountedSubtotal
         );
         appliedCoupon = result.coupon;
-        couponDiscount = result.couponDiscount;
+
+        // Cap combined discount (offer + coupon) at 80% of original subtotal
+        const maxAllowedTotalDiscount = Math.round(subtotal * 0.8);
+        const remainingDiscountAllowance = Math.max(
+            0,
+            maxAllowedTotalDiscount - discount
+        );
+        couponDiscount = Math.min(
+            result.couponDiscount,
+            remainingDiscountAllowance
+        );
     }
 
     const total = Math.max(
@@ -427,9 +437,9 @@ export const cancelOrderService = async (
     const reasonMap = new Map(
         hasSelection
             ? selectedItems.map((entry) => [
-                  String(entry.itemId),
-                  entry.reason || "",
-              ])
+                String(entry.itemId),
+                entry.reason || "",
+            ])
             : []
     );
 
@@ -609,9 +619,9 @@ export const returnOrderService = async (
     const reasonMap = new Map(
         hasSelection
             ? selectedItems.map((entry) => [
-                  String(entry.itemId),
-                  entry.reason.trim(),
-              ])
+                String(entry.itemId),
+                entry.reason.trim(),
+            ])
             : []
     );
 

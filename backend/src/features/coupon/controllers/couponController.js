@@ -29,7 +29,7 @@ export const getAvailableCouponsController = async (req, res) => {
 // User: apply/validate a coupon code
 export const applyCouponController = async (req, res) => {
     try {
-        const { code, orderAmount } = req.body;
+        const { code, orderAmount, originalSubtotal, offerDiscount } = req.body;
         const amount = Number(orderAmount);
 
         if (!amount || amount <= 0) {
@@ -39,18 +39,49 @@ export const applyCouponController = async (req, res) => {
             });
         }
 
-        const { coupon, couponDiscount } =
+        const { coupon, couponDiscount: rawCouponDiscount } =
             await validateAndCalculateCouponService(code, amount);
+
+        let finalCouponDiscount = rawCouponDiscount;
+        let isCapped = false;
+
+        const totalBeforeOffer = Number(originalSubtotal || 0);
+        const existingOfferDiscount = Number(offerDiscount || 0);
+
+        if (totalBeforeOffer > 0) {
+            const maxAllowedTotalDiscount = Math.round(totalBeforeOffer * 0.8);
+            const remainingAllowance = Math.max(
+                0,
+                maxAllowedTotalDiscount - existingOfferDiscount
+            );
+
+            if (remainingAllowance <= 0) {
+                return res.status(HttpStatus.BAD_REQUEST).json({
+                    success: false,
+                    message:
+                        "Maximum 80% combined discount (Offer + Coupon) is already applied to this order.",
+                });
+            }
+
+            if (finalCouponDiscount > remainingAllowance) {
+                finalCouponDiscount = remainingAllowance;
+                isCapped = true;
+            }
+        }
+
+        const message = isCapped
+            ? `Coupon ${coupon.code} applied! You saved ₹${finalCouponDiscount} (capped at 80% maximum combined discount).`
+            : `Coupon ${coupon.code} applied! You saved ₹${finalCouponDiscount}`;
 
         return res.status(HttpStatus.OK).json({
             success: true,
-            message: `Coupon ${coupon.code} applied! You saved ₹${couponDiscount}`,
+            message,
             coupon: {
                 _id: coupon._id,
                 code: coupon.code,
                 discountType: coupon.discountType,
                 discountValue: coupon.discountValue,
-                couponDiscount,
+                couponDiscount: finalCouponDiscount,
             },
         });
     } catch (err) {

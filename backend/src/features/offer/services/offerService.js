@@ -71,6 +71,14 @@ export const adminCreateOfferService = async (data) => {
         throw new Error("Please select a valid future expiry date");
     }
 
+    const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const existingNameOffer = await Offer.findOne({
+        name: { $regex: new RegExp(`^${escapedName}$`, "i") },
+    });
+    if (existingNameOffer) {
+        throw new Error("An offer with this name already exists");
+    }
+
     let productId = null;
     let categoryId = null;
 
@@ -82,6 +90,15 @@ export const adminCreateOfferService = async (data) => {
         if (!product) {
             throw new Error("Selected product not found");
         }
+        const existingProductOffer = await Offer.findOne({
+            offerType: "product",
+            productId: product._id,
+            isActive: true,
+            expiryDate: { $gte: new Date() },
+        });
+        if (existingProductOffer) {
+            throw new Error("This product already has an active offer");
+        }
         productId = product._id;
     } else {
         if (!mongoose.Types.ObjectId.isValid(data.categoryId)) {
@@ -90,6 +107,15 @@ export const adminCreateOfferService = async (data) => {
         const category = await Category.findById(data.categoryId);
         if (!category) {
             throw new Error("Selected category not found");
+        }
+        const existingCategoryOffer = await Offer.findOne({
+            offerType: "category",
+            categoryId: category._id,
+            isActive: true,
+            expiryDate: { $gte: new Date() },
+        });
+        if (existingCategoryOffer) {
+            throw new Error("This category already has an active offer");
         }
         categoryId = category._id;
     }
