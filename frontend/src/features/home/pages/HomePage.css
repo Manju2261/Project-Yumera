@@ -5,11 +5,9 @@
     justify-content: space-between;
     padding: 0 48px;
     height: 81px;
-    background: linear-gradient(
-        to bottom,
-        rgba(16, 42, 67, 0.38) 0%,
-        rgba(16, 42, 67, 0) 100%
-    );
+    background: linear-gradient(to bottom,
+            rgba(16, 42, 67, 0.38) 0%,
+            rgba(16, 42, 67, 0) 100%);
     position: absolute;
     top: 0;
     left: 0;
@@ -129,12 +127,10 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background: linear-gradient(
-        90deg,
-        rgba(6, 10, 20, 0.7) 0%,
-        rgba(6, 10, 20, 0.25) 48%,
-        transparent 75%
-    );
+    background: linear-gradient(90deg,
+            rgba(6, 10, 20, 0.7) 0%,
+            rgba(6, 10, 20, 0.25) 48%,
+            transparent 75%);
     z-index: 1;
 }
 
@@ -655,7 +651,7 @@
     }
 
     .hero {
-        padding: 60px 30px;
+        padding: 110px 30px 50px;
     }
 
     .category-section,
@@ -676,6 +672,22 @@
 @media (max-width: 768px) {
     .hero {
         flex-direction: column;
+        justify-content: flex-end;
+        padding: 110px 20px 36px;
+        min-height: 480px;
+        background-color: #060a14;
+    }
+
+    .hero-video {
+        object-fit: contain;
+        object-position: center 70px;
+    }
+
+    .hero-overlay {
+        background: linear-gradient(to top,
+                rgba(6, 10, 20, 0.9) 0%,
+                rgba(6, 10, 20, 0.35) 55%,
+                rgba(6, 10, 20, 0.45) 100%);
     }
 
     .hero-heading {
@@ -852,12 +864,10 @@
 .category-card.has-image .category-card-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-        to top,
-        rgba(16, 42, 67, 0.88) 0%,
-        rgba(16, 42, 67, 0.35) 55%,
-        rgba(16, 42, 67, 0.1) 100%
-    );
+    background: linear-gradient(to top,
+            rgba(16, 42, 67, 0.88) 0%,
+            rgba(16, 42, 67, 0.35) 55%,
+            rgba(16, 42, 67, 0.1) 100%);
     z-index: 1;
 }
 
@@ -1123,6 +1133,7 @@
 }
 
 @media (max-width: 768px) {
+
     .category-grid,
     .trending-grid {
         grid-template-columns: 1fr;

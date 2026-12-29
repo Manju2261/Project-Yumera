@@ -229,10 +229,10 @@ function CartPage() {
                                                 <span>₹{item.unitPrice}</span>
                                                 {item.originalPrice >
                                                     item.unitPrice && (
-                                                    <del>
-                                                        ₹{item.originalPrice}
-                                                    </del>
-                                                )}
+                                                        <del>
+                                                            ₹{item.originalPrice}
+                                                        </del>
+                                                    )}
                                             </div>
 
                                             {!item.isAvailable && (
@@ -294,7 +294,7 @@ function CartPage() {
                                                     +
                                                 </button>
                                             </div>
-                                            <p>{item.stock}</p>
+
                                             <div className="cw-item-total">
                                                 ₹{item.itemTotal}
                                             </div>
@@ -355,8 +355,8 @@ function CartPage() {
                                     {selectedSubtotal === 0
                                         ? '₹0'
                                         : shippingFee === 0
-                                          ? 'FREE'
-                                          : '₹99'}
+                                            ? 'FREE'
+                                            : '₹99'}
                                 </span>
                             </div>
                             <div className="cw-summary-total">

@@ -362,18 +362,33 @@
 }
 
 @media (max-width: 600px) {
+    .cw-page {
+        padding: 24px 16px 60px;
+    }
+
     .cw-wishlist-grid {
         grid-template-columns: 1fr;
+        gap: 16px;
     }
 
     .cw-cart-item {
-        grid-template-columns: 80px 1fr;
+        grid-template-columns: 24px 80px 1fr;
+        gap: 12px;
+        padding: 16px;
+    }
+
+    .cw-cart-thumb {
+        width: 80px;
+        height: 80px;
     }
 
     .cw-cart-controls {
-        grid-column: span 2;
+        grid-column: 1 / -1;
         flex-direction: row;
+        flex-wrap: wrap;
         justify-content: space-between;
         align-items: center;
+        padding-top: 10px;
+        border-top: 1px solid #f0ece4;
     }
 }
